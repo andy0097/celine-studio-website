@@ -15,7 +15,7 @@ export type HomeTestimonial = {
   client: { name: string; initials: string };
   image: { src: string; alt: string; position?: string } | null;
 };
-import { revealLines } from "@/components/motion/revealLines";
+import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -27,20 +27,11 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  */
 const STAGGER = "382px";
 
-/*
- * Desktop pacing, in % of the screen height scrolled. The headline only starts
- * once the section reaches the top of the screen (the Process collage has
- * gone), rises over REVEAL, then holds alone for HOLD before the first card
- * enters from the bottom of the screen.
- */
-const REVEAL = 25;
-const HOLD = 25;
-
 /**
  * "Kind words from our clients".
  * 1. Once the section reaches the top of the screen, the headline rises in
  *    line by line, stays alone for a moment, then stays put (sticky) while
- *    the testimonials scroll up over it (see REVEAL / HOLD).
+ *    the testimonials scroll up over it (pacing in motion/overHeadline).
  * 2. Each testimonial draws itself in as it enters the screen, scrubbed by
  *    scroll: crop marks, the image wiped in from its bottom edge, the
  *    dimension line and FIG label, then the text.
@@ -68,40 +59,14 @@ export default function Testimonials({ title, items: TESTIMONIALS }: { title: st
         },
       );
 
-      // 1. Headline rises in line by line. Desktop: only after the section
-      // has reached the top (the cards are spaced to arrive after the hold).
-      const desktop = window.matchMedia("(min-width: 1024px)").matches;
-      revealLines(
-        q("[data-t-headline]")[0],
-        desktop
-          ? {
-              trigger: section,
-              start: "top top",
-              end: () => `+=${(window.innerHeight * REVEAL) / 100}`,
-              scrub: 0.8,
-            }
-          : { trigger: section, start: "top 75%", end: "top top", scrub: 0.8 },
-      );
+      // 1. Headline rises in line by line (desktop: once the section has
+      // reached the top; the cards are spaced to arrive after the hold).
+      revealOverHeadline(q("[data-t-headline]")[0], section);
 
       // 2. Each testimonial, as it enters
       q("[data-t-card]").forEach((card) => {
         const f = gsap.utils.selector(card);
-        gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: { trigger: card, start: "top 90%", end: "top 35%", scrub: 0.8 },
-          })
-          .fromTo(f("[data-t-line='v']"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut" }, 0)
-          .fromTo(f("[data-t-line='h']"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0)
-          .fromTo(
-            f("[data-t-image]"),
-            { clipPath: "inset(100% 0% 0% 0%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.inOut" },
-            0.25,
-          )
-          .fromTo(f("[data-t-image] img"), { scale: 1.08 }, { scale: 1, duration: 0.9, ease: "power2.out" }, 0.25)
-          .fromTo(f("[data-t-dim-line]"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.45)
-          .fromTo(f("[data-t-tick]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.85)
+        drawInCard(card, "t")
           .fromTo(f("[data-t-fig]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7)
           .fromTo(f("[data-t-text]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.8)
           .fromTo(
@@ -124,7 +89,7 @@ export default function Testimonials({ title, items: TESTIMONIALS }: { title: st
       style={
         {
           "--t-stagger": STAGGER,
-          "--t-delay": `${REVEAL + HOLD}svh`,
+          "--t-delay": OVER_HEADLINE_DELAY,
         } as CSSProperties
       }
     >

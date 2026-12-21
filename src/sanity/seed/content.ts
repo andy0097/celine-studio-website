@@ -29,6 +29,10 @@ const A = {
   lighting: { id: "image-seed-lighting", path: "images/custom-elements/lighting.png", width: 1080, height: 1440 },
   kitchenJoinery: { id: "image-seed-kitchen-joinery", path: "images/custom-elements/kitchen-joinery.png", width: 1440, height: 1920 },
   staircase: { id: "image-seed-staircase", path: "images/custom-elements/staircase.png", width: 1440, height: 1920 },
+  streetCoffeeBar: { id: "image-seed-street-coffee-bar", path: "images/projects/horeca/street-coffee-bar.jpg", width: 1800, height: 2400 },
+  pizzaLabSeating: { id: "image-seed-pizza-lab-seating", path: "images/projects/horeca/pizza-lab-seating.jpg", width: 2880, height: 1920 },
+  pizzaLabCounter: { id: "image-seed-pizza-lab-counter", path: "images/projects/horeca/pizza-lab-counter.jpg", width: 1600, height: 2400 },
+  pizzaLabOwners: { id: "image-seed-pizza-lab-owners", path: "images/projects/horeca/pizza-lab-owners.jpg", width: 1200, height: 1600 },
 } satisfies Record<string, SeedAsset>;
 
 export const SEED_ASSETS: SeedAsset[] = Object.values(A);
@@ -141,6 +145,37 @@ const photos: Doc[] = [
     ),
     { hotspot: { x: 0.5, y: 0.4 } },
   ),
+  photo(
+    "photo-street-coffee-bar",
+    "Street Coffee — bar",
+    A.streetCoffeeBar,
+    L(
+      "Bar din lemn și piatră închisă la culoare la Street Coffee, sub un corp de iluminat oval din oțel",
+      "Wood and dark stone bar at Street Coffee, under an oval steel light fixture",
+    ),
+    { project: "caseStudy-street-coffee" },
+  ),
+  photo(
+    "photo-pizza-lab-seating",
+    "Pizza Lab — seating",
+    A.pizzaLabSeating,
+    L("Mese din lemn și scaune cu spătar din ratan, în lumina ferestrelor de la Pizza Lab", "Wooden tables and cane-back chairs in the window light at Pizza Lab"),
+    { hotspot: { x: 0.5, y: 0.6 }, project: "caseStudy-pizza-lab" },
+  ),
+  photo(
+    "photo-pizza-lab-counter",
+    "Pizza Lab — counter",
+    A.pizzaLabCounter,
+    L("Bar curbat din inox și bănci din lemn la Pizza Lab, cu rafturi arcuite în fundal", "Curved steel counter and wooden benches at Pizza Lab, with arched shelving behind"),
+    { project: "caseStudy-pizza-lab" },
+  ),
+  photo(
+    "photo-pizza-lab-owners",
+    "Pizza Lab — portrait",
+    A.pizzaLabOwners,
+    L("Doi oameni în fața rafturilor arcuite de la Pizza Lab", "Two people in front of the arched shelving at Pizza Lab"),
+    { project: "caseStudy-pizza-lab" },
+  ),
 ];
 
 /* ---------- Testimonials ---------- */
@@ -182,6 +217,18 @@ const testimonials: Doc[] = [
     "MP",
     L("Proprietar | Street Coffee, Oradea", "Owner | Street Coffee, Oradea"),
     { caseStudy: ref("caseStudy-street-coffee") },
+  ),
+  // Placeholder: the name and the quote are to be replaced with the owners' own
+  testimonial(
+    "testimonial-pizza-lab",
+    L(
+      "Oaspeții noștri observă mai întâi lumina. Corpul de iluminat unicat a devenit semnătura cafenelei, iar tot proiectul s-a încadrat în termen.",
+      "Our guests notice the light first. The custom fixture became the signature of our café, and the whole project ran on schedule.",
+    ),
+    "Nume Prenume",
+    "NP",
+    L("Proprietari, Pizza Lab", "Owners, Pizza Lab"),
+    { image: fig("photo-pizza-lab-owners"), caseStudy: ref("caseStudy-pizza-lab") },
   ),
   testimonial(
     "testimonial-pavel-kitchen",
@@ -455,12 +502,13 @@ const caseStudies: Doc[] = [
     title: L("Street Coffee", "Street Coffee"),
     slug: slugs("street-coffee", "street-coffee"),
     category: "horeca",
+    kind: L("Cafenea", "Café"),
     number: "01",
     summary: L(
       "O cafenea reorganizată după viteza barului și valoarea fiecărui loc, cu un corp de iluminat unicat.",
       "A café reorganised around how fast the bar serves and how much every seat counts, with a custom light fixture.",
     ),
-    location: L("Oradea", "Oradea"),
+    location: L("Timișoara", "Timișoara"),
     area: "XX m²",
     cover: fig("photo-lighting"),
     hasPage: true,
@@ -471,7 +519,7 @@ const caseStudies: Doc[] = [
     hero: fig("photo-lighting"),
     specs: [
       spec(RES.type, L("HORECA — Cafenea", "HORECA — Café")),
-      spec(RES.location, L("Oradea, Bihor", "Oradea, Bihor")),
+      spec(RES.location, L("Timișoara, Timiș", "Timișoara, Timiș")),
       spec(RES.area, L("XX m²", "XX m²")),
       spec(L("Locuri", "Seats"), L("XX la mese + bar", "XX at tables + bar")),
       spec(RES.scope, L("Design complet + iluminat unicat", "Full design + custom lighting")),
@@ -539,6 +587,23 @@ const caseStudies: Doc[] = [
     next: ref("caseStudy-apartment-oradea"),
   },
   {
+    _id: "caseStudy-pizza-lab",
+    _type: "caseStudy",
+    title: L("Pizza Lab", "Pizza Lab"),
+    slug: slugs("pizza-lab", "pizza-lab"),
+    category: "horeca",
+    kind: L("Restaurant", "Restaurant"),
+    number: "04",
+    summary: L(
+      "Un restaurant luminos, cu un bar curbat din inox, bănci din lemn și rafturi arcuite, luminate din interior.",
+      "A bright restaurant with a curved steel counter, wooden benches and arched shelving lit from within.",
+    ),
+    cover: fig("photo-pizza-lab-seating"),
+    hasPage: false,
+    lead: L("Un restaurant luminos, organizat în jurul unui bar curbat din inox.", "A bright restaurant, organised around a curved steel counter."),
+    hero: fig("photo-pizza-lab-seating"),
+  },
+  {
     _id: "caseStudy-restaurant",
     _type: "caseStudy",
     title: L("Restaurant — exemplu", "Restaurant — placeholder"),
@@ -554,9 +619,10 @@ const caseStudies: Doc[] = [
   {
     _id: "caseStudy-bistro-bar",
     _type: "caseStudy",
-    title: L("Bistro bar — exemplu", "Bistro bar — placeholder"),
+    title: L("Bistro bar", "Bistro bar"),
     slug: slugs("bistro-bar", "bistro-bar"),
     category: "horeca",
+    kind: L("Bar", "Bar"),
     number: "03",
     summary: L("Exemplu — se înlocuiește cu un proiect real.", "Placeholder — replace with a real project."),
     cover: fig("photo-kitchen"),
@@ -773,34 +839,41 @@ const horecaPage: Doc = {
   _id: "horecaPage",
   _type: "horecaPage",
   hero: {
-    eyebrow: L("Proiecte / HORECA", "Projects / HORECA"),
     title: L("HORECA", "HORECA"),
     intro: L("Un spațiu la fel de unic ca ideea ta.", "A space as unique as your idea."),
-    text: L(
-      "Cafenele, restaurante și hoteluri gândite după cum funcționează cu adevărat servirea — fluxul clienților, traseele personalului, orele de vârf — și construite ca să rămână în minte.",
-      "Cafés, restaurants and hotels planned around how service really runs — guest flow, staff routes, peak hours — and built to be remembered.",
-    ),
     ctaLabel: BOOK_CTA,
-    image: fig("photo-lighting", L("FIG. 01 — Corp de iluminat unicat", "FIG. 01 — Custom fixture")),
-    imageNote: L("Street Coffee, Oradea", "Street Coffee, Oradea"),
+    image: fig("photo-pizza-lab-seating"),
   },
-  venues: {
-    title: L("Localuri", "Venues"),
-    note: L("Cafenele — Restaurante — Hoteluri", "Cafés — Restaurants — Hotels"),
-    items: [
-      item("venue", { title: L("Street Coffee, Oradea", "Street Coffee, Oradea"), caseStudy: ref("caseStudy-street-coffee"), image: fig("photo-lighting"), tall: true }),
-      item("venue", { title: L("Restaurant — exemplu", "Restaurant — placeholder"), image: fig("photo-dining"), tall: false }),
-      item("venue", { title: L("Bistro bar — exemplu", "Bistro bar — placeholder"), image: fig("photo-kitchen"), tall: false }),
-      item("venue", { title: L("Hotel boutique — exemplu", "Boutique hotel — placeholder"), image: fig("photo-staircase"), tall: true }),
+  projects: [
+    item("horecaProject", {
+      caseStudy: ref("caseStudy-street-coffee"),
+      image: fig("photo-street-coffee-bar", L("Bar și corp de iluminat unicat", "Bar and custom light fixture")),
+    }),
+    item("horecaProject", {
+      caseStudy: ref("caseStudy-pizza-lab"),
+      image: fig("photo-pizza-lab-counter", L("Bar curbat din inox", "Curved steel counter")),
+    }),
+    // Placeholder until there is a third real project
+    item("horecaProject", { caseStudy: ref("caseStudy-bistro-bar") }),
+  ],
+  numbers: {
+    title: L("Peste 20 de localuri\ndeschise, 500+ locuri.", "Over 20 venues\nopened, 500+ seats."),
+  },
+  timeline: {
+    title: L("De la concept\nla deschidere în 10 săptămâni.", "From concept\nto opening in 10 weeks."),
+    steps: [
+      titled(L("Concept", "Concept"), L("Fluxul clienților, zonele de lucru și atmosfera localului.", "Guest flow, work areas and the atmosphere of the venue.")),
+      titled(L("Planuri", "Plans"), L("Desene tehnice, randări, materiale și mobilier pe măsură.", "Technical drawings, renders, materials and made-to-measure furniture.")),
+      titled(L("Avize", "Permits"), L("Documentația pentru avize și autorizații.", "The documentation for permits and approvals.")),
+      titled(L("Șantier", "On site"), L("Vizite pe șantier și decizii luate la timp.", "Site visits and decisions made on time.")),
+      titled(L("Deschidere", "Opening"), L("Ultimele detalii, apoi primii clienți.", "The last details, then the first guests.")),
     ],
   },
-  services: {
-    title: L("Ce este inclus", "What’s included"),
-    text: L("Șase etape. Vezi ce primești la fiecare înainte să semnezi.", "Six stages. You see what you get at each one before you sign."),
-  },
-  testimonial: {
-    eyebrow: L("Ce spune un proprietar", "What an owner says"),
-    testimonial: ref("testimonial-mihai-pop-light"),
+  testimonial: ref("testimonial-pizza-lab"),
+  cta: {
+    fig: L("FIG. 00 — Localul tău, înainte de prima schiță", "FIG. 00 — Your venue, before the first sketch"),
+    title: L("Planifici un\nlocal nou?", "Planning a\nnew venue?"),
+    buttonLabel: L("Programează o vizită pe șantier", "Book a site visit"),
   },
   seo: {
     title: L("HORECA — Celine Studio", "HORECA — Celine Studio"),

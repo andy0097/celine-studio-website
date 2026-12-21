@@ -1695,14 +1695,6 @@
         "value": {
           "type": "object",
           "attributes": {
-            "eyebrow": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
-              },
-              "optional": true
-            },
             "title": {
               "type": "objectAttribute",
               "value": {
@@ -1712,14 +1704,6 @@
               "optional": true
             },
             "intro": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeText"
-              },
-              "optional": true
-            },
-            "text": {
               "type": "objectAttribute",
               "value": {
                 "type": "inline",
@@ -1742,119 +1726,63 @@
                 "name": "figure"
               },
               "optional": true
-            },
-            "imageNote": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
-              },
-              "optional": true
             }
           }
         },
         "optional": true
       },
-      "venues": {
+      "projects": {
         "type": "objectAttribute",
         "value": {
-          "type": "object",
-          "attributes": {
-            "title": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
+          "type": "array",
+          "of": {
+            "type": "object",
+            "attributes": {
+              "caseStudy": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "inline",
+                  "name": "caseStudy.reference"
+                },
+                "optional": true
               },
-              "optional": true
-            },
-            "note": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
+              "image": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "inline",
+                  "name": "figure"
+                },
+                "optional": true
               },
-              "optional": true
+              "_type": {
+                "type": "objectAttribute",
+                "value": {
+                  "type": "string",
+                  "value": "horecaProject"
+                }
+              }
             },
-            "items": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "array",
-                "of": {
-                  "type": "object",
-                  "attributes": {
-                    "title": {
-                      "type": "objectAttribute",
-                      "value": {
-                        "type": "inline",
-                        "name": "localeString"
-                      },
-                      "optional": true
-                    },
-                    "caseStudy": {
-                      "type": "objectAttribute",
-                      "value": {
-                        "type": "inline",
-                        "name": "caseStudy.reference"
-                      },
-                      "optional": true
-                    },
-                    "image": {
-                      "type": "objectAttribute",
-                      "value": {
-                        "type": "inline",
-                        "name": "figure"
-                      },
-                      "optional": true
-                    },
-                    "tall": {
-                      "type": "objectAttribute",
-                      "value": {
-                        "type": "boolean"
-                      },
-                      "optional": true
-                    },
-                    "_type": {
-                      "type": "objectAttribute",
-                      "value": {
-                        "type": "string",
-                        "value": "venue"
-                      }
-                    }
-                  },
-                  "rest": {
-                    "type": "object",
-                    "attributes": {
-                      "_key": {
-                        "type": "objectAttribute",
-                        "value": {
-                          "type": "string"
-                        }
-                      }
-                    }
+            "rest": {
+              "type": "object",
+              "attributes": {
+                "_key": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
                   }
                 }
-              },
-              "optional": true
+              }
             }
           }
         },
         "optional": true
       },
-      "services": {
+      "numbers": {
         "type": "objectAttribute",
         "value": {
           "type": "object",
           "attributes": {
             "title": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
-              },
-              "optional": true
-            },
-            "text": {
               "type": "objectAttribute",
               "value": {
                 "type": "inline",
@@ -1866,12 +1794,59 @@
         },
         "optional": true
       },
-      "testimonial": {
+      "timeline": {
         "type": "objectAttribute",
         "value": {
           "type": "object",
           "attributes": {
-            "eyebrow": {
+            "title": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "inline",
+                "name": "localeText"
+              },
+              "optional": true
+            },
+            "steps": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "array",
+                "of": {
+                  "type": "object",
+                  "attributes": {
+                    "_key": {
+                      "type": "objectAttribute",
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "rest": {
+                    "type": "inline",
+                    "name": "titledText"
+                  }
+                }
+              },
+              "optional": true
+            }
+          }
+        },
+        "optional": true
+      },
+      "testimonial": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "testimonial.reference"
+        },
+        "optional": true
+      },
+      "cta": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "object",
+          "attributes": {
+            "fig": {
               "type": "objectAttribute",
               "value": {
                 "type": "inline",
@@ -1879,11 +1854,19 @@
               },
               "optional": true
             },
-            "testimonial": {
+            "title": {
               "type": "objectAttribute",
               "value": {
                 "type": "inline",
-                "name": "testimonial.reference"
+                "name": "localeText"
+              },
+              "optional": true
+            },
+            "buttonLabel": {
+              "type": "objectAttribute",
+              "value": {
+                "type": "inline",
+                "name": "localeString"
               },
               "optional": true
             }
@@ -3554,6 +3537,14 @@
         "value": {
           "type": "inline",
           "name": "localeText"
+        },
+        "optional": true
+      },
+      "kind": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "inline",
+          "name": "localeString"
         },
         "optional": true
       },

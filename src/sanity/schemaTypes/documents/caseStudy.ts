@@ -127,6 +127,7 @@ export const caseStudy = defineType({
       group: "overview",
       description: "One or two sentences for the project lists.",
     }),
+    localized("kind", "Kind of venue", { group: "overview", description: "HORECA only: the tag on the HORECA page, e.g. “Cafenea”." }),
     localized("location", "Location", { group: "overview", description: "e.g. “Oradea”." }),
     defineField({ name: "year", type: "number", group: "overview", validation: (rule) => rule.integer().min(2000).max(2100) }),
     defineField({ name: "area", type: "string", group: "overview", description: "e.g. “120 m²”." }),
@@ -135,7 +136,7 @@ export const caseStudy = defineType({
       title: "Cover image",
       type: "figure",
       group: "overview",
-      description: "Used in lists, the home categories and the HORECA venues.",
+      description: "Used in lists, the home categories and, without a tall photo, the HORECA page.",
       validation: (rule) => rule.required(),
     }),
     defineField({

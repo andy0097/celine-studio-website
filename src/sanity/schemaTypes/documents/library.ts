@@ -27,7 +27,7 @@ export const testimonial = defineType({
       description: "e.g. “Homeowner | Residential — Living room, Oradea” or “Owner, Street Coffee — Oradea”.",
     }),
     defineField({ name: "caseStudy", title: "Case study", type: "reference", to: [{ type: "caseStudy" }] }),
-    defineField({ name: "image", type: "figure", description: "Shown beside the quote on the home page." }),
+    defineField({ name: "image", type: "figure", description: "Shown beside the quote on the home and HORECA pages." }),
   ],
   preview: {
     select: { title: "clientName", subtitle: "quote.ro", media: "image.photo.image" },

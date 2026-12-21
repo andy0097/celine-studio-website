@@ -4,6 +4,8 @@
     "process": "Process",
     "studio": "Studio",
     "contact": "Contact",
+    "residential": "Residential",
+    "horeca": "HORECA",
     "home": "Celine Studio, home",
     "main": "Main"
   },
@@ -21,7 +23,8 @@
     "faq": "FAQ",
     "residential": "Residential",
     "horeca": "HORECA",
-    "projects": "Projects"
+    "projects": "Projects",
+    "viewCaseStudy": "View the case study"
   },
   "Home": {
     "referenceProjects": "Reference projects",

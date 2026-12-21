@@ -13,6 +13,7 @@ import { NAV as NAV_LINKS, ROUTES, type Href } from "@/i18n/links";
 import type { SketchImageData } from "@/components/ui/SketchImage";
 import { Link } from "@/i18n/navigation";
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
+import NavItem from "@/components/layout/NavItem";
 
 gsap.registerPlugin(ScrambleTextPlugin, ScrollTrigger, useGSAP);
 
@@ -106,7 +107,12 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
             paused: true,
             defaults: { ease: "none" },
             onComplete: () => lock.disable(),
-            onReverseComplete: () => lock.disable(),
+            // Back on the first screen the header is always ink, even if
+            // another section's tone switch got in the way of the reverse.
+            onReverseComplete: () => {
+              lock.disable();
+              gsap.set(header, { clearProps: "color" });
+            },
           })
           // 1. Full height, hero content steps aside
           .fromTo(
@@ -539,22 +545,12 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
         {/* Nav */}
         <nav
           data-nav
-          aria-label="Main"
+          aria-label={t("main")}
           className="pointer-events-auto absolute right-[calc(var(--page-guide)+var(--spacing-space-sm))] top-[calc(var(--section-border-offset)+var(--spacing-space-xs))]"
         >
           <ul className="flex flex-col items-end gap-space-md">
-            {NAV_LINKS.map(({ key, href }) => (
-              <li key={key}>
-                <Link
-                  href={href}
-                  aria-label={t(key)}
-                  data-intro
-                  data-nav-item
-                  className="type-label block min-h-[1lh]"
-                >
-                  {t(key)}
-                </Link>
-              </li>
+            {NAV_LINKS.map((item) => (
+              <NavItem key={item.key} item={item} linkProps={{ "data-intro": true, "data-nav-item": true }} />
             ))}
             <li className="pt-space-xs">
               <LanguageSwitch data-intro data-lang-switch />

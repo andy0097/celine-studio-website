@@ -7,14 +7,18 @@ import type { CaseStudyCard, Seo, Settings } from "./content-types";
 import { getContent, type FetchMode } from "./fetch";
 import { SETTINGS_QUERY } from "./queries";
 
-/** Site settings (contact, stages, closing CTA, footer, default SEO). */
+/**
+ * Site settings (contact, stages, closing CTA, footer, default SEO).
+ * Null when the dataset has no `siteSettings` document in the current
+ * perspective: preview never falls back to the seed (see fetch.ts).
+ */
 export function getSettings(locale: Locale, mode?: FetchMode) {
-  return getContent<Settings>(SETTINGS_QUERY, locale, mode);
+  return getContent<Settings | null>(SETTINGS_QUERY, locale, mode);
 }
 
 /** Props for the closing CTA (CtaConversation) from Site settings. */
-export function ctaProps(settings: Settings) {
-  const cta = settings.cta;
+export function ctaProps(settings: Settings | null) {
+  const cta = settings?.cta;
   return cta ? { title: cta.title, fig: cta.fig ?? "", cta: cta.buttonLabel } : {};
 }
 
@@ -26,13 +30,14 @@ export function cardHref(card: Pick<CaseStudyCard, "slug" | "hasPage" | "categor
 const PAGE_LINKS: Record<string, StaticPathname> = Object.fromEntries(Object.values(ROUTES).map((r) => [r, r]));
 
 /** The footer's props from Site settings. */
-export function footerContent(settings: Settings): FooterContent {
-  const f = settings.footer;
+export function footerContent(settings: Settings | null): FooterContent {
+  const f = settings?.footer;
+  const contact = settings?.contact;
   return {
     contact: {
-      email: settings.contact?.email ?? "",
-      phone: settings.contact?.phone ?? null,
-      address: settings.contact?.address ?? null,
+      email: contact?.email ?? "",
+      phone: contact?.phone ?? null,
+      address: contact?.address ?? null,
     },
     projects: (f?.projects ?? []).filter(Boolean).map((p) => ({
       key: p._id,

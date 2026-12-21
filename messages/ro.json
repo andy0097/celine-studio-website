@@ -4,6 +4,8 @@
     "process": "Proces",
     "studio": "Studio",
     "contact": "Contact",
+    "residential": "Rezidențial",
+    "horeca": "HORECA",
     "home": "Celine Studio, prima pagină",
     "main": "Principal"
   },
@@ -21,7 +23,8 @@
     "faq": "Întrebări frecvente",
     "residential": "Rezidențial",
     "horeca": "HORECA",
-    "projects": "Proiecte"
+    "projects": "Proiecte",
+    "viewCaseStudy": "Vezi studiul de caz"
   },
   "Home": {
     "referenceProjects": "Proiecte de referință",

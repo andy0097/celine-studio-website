@@ -41,7 +41,7 @@
 
 /* ---------------------------------------------------------------------------
  * Layout utilities
- * container-page: centred 1240px content box, with the page margin as padding.
+ * container-page: centred 1600px content box, with the page margin as padding.
  * grid-12: the 12-column grid; place children with col-span-* / col-start-*.
  * Anything full screen simply doesn't go inside container-page.
  * ------------------------------------------------------------------------- */

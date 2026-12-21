@@ -22,6 +22,9 @@ export type CaseStudyCard = {
   image: Img | null;
 };
 
+/** A case study card plus its first gallery images (Residential project rows). */
+export type CaseStudyRow = CaseStudyCard & { gallery: (Img | null)[] | null };
+
 export type Testimonial = {
   _id: string;
   quote: string;
@@ -68,25 +71,22 @@ export type HomeContent = {
 
 export type ResidentialContent = {
   hero: { eyebrow: string | null; title: string; intro: string | null; services: string[] | null; ctaLabel: string | null; image: Img | null } | null;
-  projects: { title: string | null; items: CaseStudyCard[] | null } | null;
+  projects: { title: string | null; items: CaseStudyRow[] | null } | null;
   onSite: { title: string; text: string | null; ctaLabel: string | null; image: Img | null } | null;
   testimonial: Testimonial | null;
   seo: Seo;
 };
 
+/** A project on the HORECA page: its case study, with what kind of venue it is and an optional tall photo. */
+export type HorecaProject = { _key: string; image: Img | null; project: CaseStudyCard & { kind: string | null } };
+
 export type HorecaContent = {
-  hero: {
-    eyebrow: string | null;
-    title: string;
-    intro: string | null;
-    text: string | null;
-    ctaLabel: string | null;
-    image: Img | null;
-    imageNote: string | null;
-  } | null;
-  venues: { title: string | null; note: string | null; items: { _key: string; title: string; image: Img | null; tall: boolean | null; slug: CaseLink }[] | null } | null;
-  services: { title: string | null; text: string | null } | null;
-  testimonial: { eyebrow: string | null; item: Testimonial | null } | null;
+  hero: { title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
+  projects: HorecaProject[] | null;
+  numbers: { title: string | null } | null;
+  timeline: { title: string | null; steps: ({ _key: string } & Titled)[] | null } | null;
+  testimonial: Testimonial | null;
+  cta: { fig: string | null; title: string | null; buttonLabel: string | null } | null;
   seo: Seo;
 };
 

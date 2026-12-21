@@ -1,5 +1,6 @@
 import { ButtonLink } from "@/components/ui/links";
 import { Fig } from "@/components/ui/labels";
+import Lines from "@/components/ui/Lines";
 import { ROUTES } from "@/i18n/links";
 
 /* The drawing, in the design's 1440 × 760 frame. It stretches with the
@@ -71,7 +72,7 @@ export default function CtaConversation({
           <Fig>{fig}</Fig>
         </span>
         <h2 id="cta-title" data-lines className="type-heading-sm">
-          {title}
+          <Lines text={title} />
         </h2>
         <div data-cta-button>
           <ButtonLink href={ROUTES.book}>{cta}</ButtonLink>

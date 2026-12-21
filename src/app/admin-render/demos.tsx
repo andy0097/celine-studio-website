@@ -13,6 +13,10 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, PlusMinus } from "@/components/ui/
 import CtaConversation from "@/components/sections/CtaConversation";
 import ProjectRows from "@/components/sections/ProjectRows";
 import VenueCard from "@/components/sections/VenueCard";
+import ProjectShowcase from "@/components/sections/ProjectShowcase";
+import GuidedHeadline from "@/components/sections/GuidedHeadline";
+import TimelineStrip from "@/components/sections/TimelineStrip";
+import QuotePhoto from "@/components/sections/QuotePhoto";
 import ServicesGrid from "@/components/sections/ServicesGrid";
 import FourColumns from "@/components/sections/FourColumns";
 import SpecRow from "@/components/sections/SpecRow";
@@ -196,6 +200,38 @@ export const DEMOS: Record<string, Demo> = {
           })}
         />
       </div>
+    ),
+  },
+  ProjectShowcase: {
+    frame: "page",
+    render: (l) => (
+      <ProjectShowcase
+        title={str(s("ProjectShowcase", l).title, "Projects")}
+        projects={list<{ title: string; kind: string; summary: string; location?: string }>(s("ProjectShowcase", l).projects).map((p, i) => {
+          const image = (i % 2 ? IMAGES.kitchen : IMAGES.dining)(l);
+          return {
+            key: `demo-${i}`,
+            image: { src: image.src, alt: image.alt, sketch: null, hotspot: null, caption: null },
+            project: { title: p.title, slug: "demo", hasPage: false, summary: p.summary, location: p.location ?? null, year: null, kind: p.kind },
+          };
+        })}
+      />
+    ),
+  },
+  GuidedHeadline: {
+    frame: "page",
+    render: (l) => <GuidedHeadline title={str(s("GuidedHeadline", l).title)} fig={str(s("GuidedHeadline", l).fig)} />,
+  },
+  TimelineStrip: {
+    frame: "page",
+    render: (l) => (
+      <TimelineStrip title={str(s("TimelineStrip", l).title)} steps={list<{ title: string; text: string }>(s("TimelineStrip", l).steps)} />
+    ),
+  },
+  QuotePhoto: {
+    frame: "page",
+    render: (l) => (
+      <QuotePhoto quote={str(s("QuotePhoto", l).quote)} name={who(l).name} project={who(l).project} image={IMAGES.dining(l)} fig={str(s("QuotePhoto", l).fig)} />
     ),
   },
   ServicesGrid: {

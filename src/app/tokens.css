@@ -11,12 +11,12 @@
 
   --color-surface: #f5efe9;
   --color-surface-alt: #d7d0ca;
-  --color-ink: #191618;
-  --color-ink-muted: #191618b3;
-  --color-ink-subtle: #19161880;
+  --color-ink: #121212;
+  --color-ink-muted: #121212b3;
+  --color-ink-subtle: #12121280;
   --color-on-dark: #d7d0ca;
   --color-on-dark-muted: #d7d0ca6b;
-  --color-line: #0000007a;
+  --color-line: #0000001a;
   --color-line-on-dark: rgba(219, 215, 214, 0.48);
   --color-line-on-photo: #ffffff;
   --color-line-on-photo-frame: #ffffffcc;
@@ -40,7 +40,7 @@
 }
 
 :root {
-  --content-max: 1240px;
+  --content-max: 1600px;
   --grid-columns: 12;
   --grid-gutter: 16px;
   --page-margin: 44px;
@@ -98,6 +98,15 @@
   font-weight: 300;
   font-size: clamp(64px, 11.4vw, 164px);
   line-height: 0.683;
+  letter-spacing: -0.03em;
+}
+
+/* Statement headlines set on drawn guides (HORECA numbers and timeline). */
+@utility type-headline {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(52px, 8.89vw, 128px);
+  line-height: 1.1719;
   letter-spacing: -0.03em;
 }
 

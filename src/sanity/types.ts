@@ -307,33 +307,33 @@ export type HorecaPage = {
   _updatedAt: string;
   _rev: string;
   hero?: {
-    eyebrow?: LocaleString;
     title?: LocaleString;
     intro?: LocaleText;
-    text?: LocaleText;
     ctaLabel?: LocaleString;
     image?: Figure;
-    imageNote?: LocaleString;
   };
-  venues?: {
-    title?: LocaleString;
-    note?: LocaleString;
-    items?: Array<{
-      title?: LocaleString;
-      caseStudy?: CaseStudyReference;
-      image?: Figure;
-      tall?: boolean;
-      _type: "venue";
-      _key: string;
-    }>;
+  projects?: Array<{
+    caseStudy?: CaseStudyReference;
+    image?: Figure;
+    _type: "horecaProject";
+    _key: string;
+  }>;
+  numbers?: {
+    title?: LocaleText;
   };
-  services?: {
-    title?: LocaleString;
-    text?: LocaleText;
+  timeline?: {
+    title?: LocaleText;
+    steps?: Array<
+      {
+        _key: string;
+      } & TitledText
+    >;
   };
-  testimonial?: {
-    eyebrow?: LocaleString;
-    testimonial?: TestimonialReference;
+  testimonial?: TestimonialReference;
+  cta?: {
+    fig?: LocaleString;
+    title?: LocaleText;
+    buttonLabel?: LocaleString;
   };
   seo?: Seo;
 };
@@ -627,6 +627,7 @@ export type CaseStudy = {
   category?: "residential" | "horeca";
   number?: string;
   summary?: LocaleText;
+  kind?: LocaleString;
   location?: LocaleString;
   year?: number;
   area?: string;

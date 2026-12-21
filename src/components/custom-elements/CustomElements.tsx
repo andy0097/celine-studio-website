@@ -8,32 +8,35 @@ import { useGSAP } from "@gsap/react";
 
 /** A close-up of a piece the studio designed (homePage.customElements in Sanity). 3:4 detail shots. */
 export type CustomElement = { key: string; number: string; title: string; image: { src: string; alt: string; position?: string } };
-import { revealLines } from "@/components/motion/revealLines";
+import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /*
- * Placement of the three floating images, one per 4-column third of the grid
- * (from the Paper design at 1440 × 1024). The outer two sit 30px in from the
- * content edge, the middle one is centred. Images are the design's 320 × 420
- * (narrower only if a third of the grid can't fit them). Vertical offsets
- * are from the section's centre line, as in the design.
+ * Placement of the three images from 1024px, one per 4-column third of the
+ * grid (Paper design, 1440 wide): the outer two 30px in from the content
+ * edge, the middle one centred, at the design's 320 × 420. They share one
+ * row and cascade down left / centre / right, STEP apart, so they scroll up
+ * over the headline one after another (as the testimonials do).
  * ovL / ovR: how far the top and bottom crop marks run past the image.
  */
+const STEP = "32svh";
 const PLACEMENT = [
-  { className: "justify-self-start ml-[var(--frame-overshoot-outer)]", top: "-52px", ovL: "var(--frame-overshoot-outer)", ovR: "var(--frame-overshoot-inner)" },
-  { className: "justify-self-center", top: "-12px", ovL: "var(--frame-overshoot-inner)", ovR: "var(--frame-overshoot-inner)" },
-  { className: "justify-self-end mr-[var(--frame-overshoot-outer)]", top: "-92px", ovL: "var(--frame-overshoot-inner)", ovR: "var(--frame-overshoot-outer)" },
+  { className: "lg:justify-self-start lg:ml-[var(--frame-overshoot-outer)]", step: 0, ovL: "var(--frame-overshoot-outer)", ovR: "var(--frame-overshoot-inner)" },
+  { className: "lg:justify-self-center", step: 1, ovL: "var(--frame-overshoot-inner)", ovR: "var(--frame-overshoot-inner)" },
+  { className: "lg:justify-self-end lg:mr-[var(--frame-overshoot-outer)]", step: 2, ovL: "var(--frame-overshoot-inner)", ovR: "var(--frame-overshoot-outer)" },
 ];
 
 /**
- * "Custom elements that we have designed".
- * 1. As it scrolls in, the page guides keep drawing down from the section
- *    above, and the headline rises in line by line.
- * 2. Then it pins, and scrolling brings in the three images one at a time
- *    over the headline: crop marks draw on, the image is wiped in from its
- *    bottom edge up, then its dimension line and caption. Scrolling back up
- *    plays it in reverse.
+ * "Custom elements that we have designed", with the testimonials' motion
+ * (src/components/motion/overHeadline.ts).
+ * 1. The page guides keep drawing down from the section above. Once the
+ *    section reaches the top of the screen, the headline rises in line by
+ *    line, holds alone for a moment, then stays put (sticky) while the three
+ *    images scroll up over it, left / centre / right.
+ * 2. Each image draws itself in as it enters, scrubbed by scroll: crop marks,
+ *    the image wiped in from its bottom edge, the dimension line, the caption.
+ * Under 1024px it is a single column and the headline scrolls normally.
  * With prefers-reduced-motion everything is simply shown.
  */
 export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { title: string; items: CustomElement[] }) {
@@ -51,59 +54,56 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
       const onDark = css.getPropertyValue("--color-on-dark").trim();
       if (header) {
         // Switch as soon as the cream starts: at the SectionGap above, if any.
+        // Only this switch's own tween is replaced: overwrite "auto" would also
+        // cut the colour out of the hero's timeline, and the header would stay
+        // light on the hero's cream first screen once that reversed.
         const prev = section.previousElementSibling;
+        let tone: gsap.core.Tween | undefined;
+        const toTone = (color: string) => {
+          tone?.kill();
+          tone = gsap.to(header, { color, duration: 0.4 });
+        };
         ScrollTrigger.create({
           trigger: prev?.matches("[data-section-gap]") ? prev : section,
           start: "top 64px",
-          onEnter: () => gsap.to(header, { color: ink, duration: 0.4, overwrite: "auto" }),
-          onLeaveBack: () => gsap.to(header, { color: onDark, duration: 0.4, overwrite: "auto" }),
+          onEnter: () => toTone(ink),
+          // Back up over the hero: light only while its dark projects overlay
+          // is showing (not after a jump to the top, where it is reversing).
+          onLeaveBack: () => {
+            const overlay = document.querySelector("[data-proj-overlay]");
+            const overlayShown = overlay && Number(getComputedStyle(overlay).opacity) > 0.5;
+            toTone(overlayShown && window.scrollY > 8 ? onDark : ink);
+          },
         });
       }
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      // 1a. Guides continue down from the section above
+      // 1a. Guides continue down from the section above, their ends
+      // following the bottom of the screen
       gsap.fromTo(
         q("[data-ce-guide]"),
         { scaleY: 0 },
         {
           scaleY: 1,
           ease: "none",
-          scrollTrigger: { trigger: section, start: "top bottom", end: "top top", scrub: true },
+          scrollTrigger: { trigger: section, start: "top bottom", end: "bottom bottom", scrub: true },
         },
       );
 
-      // 1b. Headline rises in line by line
-      revealLines(q("[data-ce-headline]")[0], {
-        trigger: section,
-        start: "top 70%",
-        end: "top top",
-        scrub: 0.8,
-      });
+      // 1b. Headline rises in line by line (desktop: once the section has
+      // reached the top; the images are spaced to arrive after the hold)
+      revealOverHeadline(q("[data-ce-headline]")[0], section);
 
-      // 2. Pinned: the images, one after another
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: { trigger: section, start: "top top", end: "+=200%", pin: true, scrub: 0.8 },
+      // 2. Each image, as it enters
+      q("[data-ce-figure]").forEach((figure) => {
+        drawInCard(figure, "ce").fromTo(
+          gsap.utils.selector(figure)("figcaption"),
+          { autoAlpha: 0, y: 8 },
+          { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" },
+          0.7,
+        );
       });
-      q("[data-ce-figure]").forEach((figure, i) => {
-        const f = gsap.utils.selector(figure);
-        const at = i;
-        tl.fromTo(f("[data-ce-line='v']"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut" }, at)
-          .fromTo(f("[data-ce-line='h']"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, at)
-          .fromTo(
-            f("[data-ce-image]"),
-            { clipPath: "inset(100% 0% 0% 0%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.inOut" },
-            at + 0.25,
-          )
-          .fromTo(f("[data-ce-image] img"), { scale: 1.08 }, { scale: 1, duration: 0.9, ease: "power2.out" }, at + 0.25)
-          .fromTo(f("[data-ce-dim-line]"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, at + 0.45)
-          .fromTo(f("[data-ce-tick]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, at + 0.85)
-          .fromTo(f("figcaption"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, at + 0.7);
-      });
-      // Hold the finished composition for a moment before unpinning
-      tl.to({}, { duration: 0.4 });
     },
     { scope: root },
   );
@@ -113,7 +113,8 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
       ref={root}
       id="custom-elements"
       aria-labelledby="custom-elements-title"
-      className="relative h-svh min-h-[640px] w-full overflow-clip bg-surface"
+      className="relative w-full overflow-clip bg-surface"
+      style={{ "--ce-delay": OVER_HEADLINE_DELAY, "--ce-step": STEP } as CSSProperties}
     >
       {/* Page guides, continuing from the section above */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -121,26 +122,32 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
         <span data-ce-guide className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)] origin-top" />
       </div>
 
-      <h2
-        id="custom-elements-title"
-        data-ce-headline
-        className="type-display absolute top-1/2 left-1/2 w-[min(918px,calc(100%-2*var(--content-inset)))] -translate-x-1/2 -translate-y-1/2 text-center"
-      >
-        {title}
-      </h2>
+      {/* Headline: sticky at the centre of the screen on desktop, so the
+          images scroll up over it */}
+      <div className="pt-space-5xl lg:sticky lg:top-0 lg:flex lg:h-svh lg:min-h-[640px] lg:items-center lg:justify-center lg:pt-0">
+        <h2
+          id="custom-elements-title"
+          data-ce-headline
+          className="type-display mx-auto w-[min(918px,calc(100%-2*var(--content-inset)))] text-center"
+        >
+          {title}
+        </h2>
+      </div>
 
-      {/* Floating images, one per 4-column third, over the headline */}
-      {/* Anchored at the centre line; on screens under ~900px tall it moves up
-          so the lowest caption (centre + ~434px) stays inside the section. */}
-      <div className="container-page grid-12 absolute inset-x-0 top-[min(50%,calc(100%-450px))] items-start">
+      {/* The images. Desktop: they start a screen (the sticky headline) plus
+          --ce-delay below the section top, so the first only enters once the
+          headline has risen and held. Bottom space is padding on the grid,
+          not the section, so the headline stays until the last caption has
+          passed it. */}
+      <div className="container-page grid-12 relative z-10 mt-space-4xl items-start gap-y-space-5xl pb-space-5xl lg:mt-[var(--ce-delay)] lg:pb-[25svh]">
         {CUSTOM_ELEMENTS.map((item, i) => {
-          const p = PLACEMENT[i];
+          const p = PLACEMENT[i % PLACEMENT.length];
           return (
             <figure
               key={item.key}
               data-ce-figure
-              className={`relative col-span-4 row-start-1 w-[min(calc(100%-var(--frame-overshoot-outer)),320px)] ${p.className}`}
-              style={{ marginTop: p.top, "--ov-l": p.ovL, "--ov-r": p.ovR } as CSSProperties}
+              className={`relative col-span-12 w-[min(320px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center lg:col-span-4 lg:row-start-1 lg:mt-[calc(var(--ce-step)*var(--ce-i))] lg:w-[min(calc(100%-var(--frame-overshoot-outer)),320px)] ${p.className}`}
+              style={{ "--ce-i": p.step, "--ov-l": p.ovL, "--ov-r": p.ovR } as CSSProperties}
             >
               <div className="relative aspect-[320/420]">
                 <div data-ce-image className="absolute inset-0 overflow-clip">
@@ -148,7 +155,7 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
                     src={item.image.src}
                     alt={item.image.alt}
                     fill
-                    sizes="(min-width: 1024px) 320px, 30vw"
+                    sizes="(min-width: 1024px) 320px, 90vw"
                     className="object-cover"
                     style={{ objectPosition: item.image.position }}
                   />
@@ -169,7 +176,8 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
                   </div>
                 </div>
               </div>
-              <figcaption className="type-label mt-[var(--caption-gap)]">
+              {/* Backed with the surface so it reads cleanly over the headline */}
+              <figcaption className="type-label mt-[var(--caption-gap)] bg-surface pb-space-xs">
                 {item.number} — {item.title}
               </figcaption>
             </figure>

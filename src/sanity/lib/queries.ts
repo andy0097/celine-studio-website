@@ -34,6 +34,9 @@ const CARD_FIELDS = `
 `;
 export const CASE_STUDY_CARD = `{${CARD_FIELDS}}`;
 
+/** A card plus its first gallery images, for rows that open into a strip of photos. */
+export const CASE_STUDY_ROW = `{${CARD_FIELDS}, "gallery": gallery[0...3].image${IMAGE}}`;
+
 const TESTIMONIAL = `{
   _id,
   "quote": ${t("quote")},
@@ -113,7 +116,7 @@ export const RESIDENTIAL_QUERY = `*[_id == "residentialPage"][0]{
   },
   "projects": projects{
     "title": ${t("title")},
-    "items": coalesce(items[]->${CASE_STUDY_CARD}, *[_type == "caseStudy" && category == "residential"] | order(number asc)${CASE_STUDY_CARD})
+    "items": coalesce(items[]->${CASE_STUDY_ROW}, *[_type == "caseStudy" && category == "residential"] | order(number asc)${CASE_STUDY_ROW})
   },
   "onSite": onSite{ "title": ${t("title")}, "text": ${t("text")}, "ctaLabel": ${t("ctaLabel")}, "image": image${IMAGE} },
   "testimonial": testimonial->${TESTIMONIAL},
@@ -122,27 +125,20 @@ export const RESIDENTIAL_QUERY = `*[_id == "residentialPage"][0]{
 
 export const HORECA_QUERY = `*[_id == "horecaPage"][0]{
   "hero": hero{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
-    "text": ${t("text")},
     "ctaLabel": ${t("ctaLabel")},
-    "image": image${IMAGE},
-    "imageNote": ${t("imageNote")}
+    "image": image${IMAGE}
   },
-  "venues": venues{
-    "title": ${t("title")},
-    "note": ${t("note")},
-    "items": items[]{
-      _key,
-      "title": ${t("title")},
-      "image": image${IMAGE},
-      tall,
-      "slug": caseStudy->{"s": coalesce(select($locale == "en" => slug.en.current), slug.ro.current), "p": hasPage != false}
-    }
+  "projects": projects[defined(caseStudy->_id)]{
+    _key,
+    "image": select(defined(image.photo) => image${IMAGE}),
+    "project": caseStudy->{${CARD_FIELDS}, "kind": ${t("kind")}}
   },
-  "services": services${TITLED},
-  "testimonial": testimonial{ "eyebrow": ${t("eyebrow")}, "item": testimonial->${TESTIMONIAL} },
+  "numbers": numbers{ "title": ${t("title")} },
+  "timeline": timeline{ "title": ${t("title")}, "steps": steps[]{ _key, "title": ${t("title")}, "text": ${t("text")} } },
+  "testimonial": testimonial->${TESTIMONIAL},
+  "cta": cta{ "fig": ${t("fig")}, "title": ${t("title")}, "buttonLabel": ${t("buttonLabel")} },
   ${SEO}
 }`;
 

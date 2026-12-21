@@ -22,13 +22,25 @@ export const ROUTES = {
   privacy: "/privacy",
 } as const satisfies Record<string, StaticPathname>;
 
-/** `key` is the label's key in messages (Nav.<key>). */
+/**
+ * `key` is the label's key in messages (Nav.<key>). `children` open as a
+ * submenu under their entry on hover / focus (components/layout/NavItem).
+ */
 export const NAV = [
-  { key: "projects", href: ROUTES.residential },
+  {
+    key: "projects",
+    href: ROUTES.residential,
+    children: [
+      { key: "residential", href: ROUTES.residential },
+      { key: "horeca", href: ROUTES.horeca },
+    ],
+  },
   { key: "process", href: ROUTES.process },
   { key: "studio", href: ROUTES.studio },
   { key: "contact", href: ROUTES.book },
 ] as const;
+
+export type NavEntry = (typeof NAV)[number];
 
 /** A case study's page, by its slug in the current language. */
 export function caseStudyHref(slug: string): Href {

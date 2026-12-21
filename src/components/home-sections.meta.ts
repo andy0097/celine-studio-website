@@ -45,7 +45,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     name: "CustomElements",
     kind: "section",
     group: "Home",
-    summary: "\"Custom elements that we have designed\": headline, then three framed detail images drawn in one by one while pinned.",
+    summary: "\"Custom elements that we have designed\": sticky headline with three framed detail images scrolling up over it (left / centre / right), as in Testimonials.",
     source: { file: "src/components/custom-elements/CustomElements.tsx" },
     uses: [],
     props: {
@@ -58,7 +58,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
       ro: { title: "Elemente unicat proiectate de noi" },
     },
     pages: ["/"],
-    motion: "Pinned; crop marks, image wipe, dimension line and caption per image (scrubbed).",
+    motion: "Sticky headline (motion/overHeadline, shared with Testimonials); crop marks, image wipe, dimension line and caption per image as it enters (scrubbed).",
   },
   {
     name: "Categories",

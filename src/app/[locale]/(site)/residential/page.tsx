@@ -3,12 +3,9 @@ import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
-import SectionBorder from "@/components/layout/SectionBorder";
-import ProjectRows from "@/components/sections/ProjectRows";
+import ProjectAccordion from "@/components/sections/ProjectAccordion";
 import QuoteCentred from "@/components/sections/QuoteCentred";
 import CtaConversation from "@/components/sections/CtaConversation";
-import { DimensionLine } from "@/components/ui/drawing";
-import { Eyebrow } from "@/components/ui/labels";
 import { TextLink } from "@/components/ui/links";
 import { ROUTES } from "@/i18n/links";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
@@ -24,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/resident
   return seoMetadata("/residential", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
 }
 
-/** Paper "Residential — A v2 (comments applied)". */
+/** Paper "Residential (from code)" with the project rows of Variant B. */
 export default async function ResidentialPage({ params }: PageProps<"/[locale]/residential">) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
@@ -34,48 +31,22 @@ export default async function ResidentialPage({ params }: PageProps<"/[locale]/r
   const onSite = page?.onSite;
   return (
     <PageShell>
-      {/* 01 Hero */}
-      <section className="container-page pt-[calc(var(--header-h)+var(--spacing-space-4xl))]">
-        <div className="flex flex-col gap-space-lg">
-          <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
-          <h1 data-page-intro data-intro-lines className="type-display">
-            {hero?.title}
-          </h1>
-        </div>
-
-        <div className="grid-12 mt-[56px] gap-y-space-2xl">
-          <p data-page-intro data-intro-item className="type-lead col-span-12 max-w-[560px] lg:col-span-6">
-            {hero?.intro}
-          </p>
-          <div className="col-span-12 flex flex-col gap-space-xl lg:col-span-5 lg:col-start-8">
-            <ol className="flex flex-col border-b border-dashed border-ink/20">
-              {(hero?.services ?? []).map((s, i) => (
-                <li
-                  key={s}
-                  data-page-intro
-                  data-intro-item
-                  className={`flex gap-space-lg border-t border-dashed py-[14px] ${i === 0 ? "border-ink/50" : "border-ink/20"}`}
-                >
-                  <span className="type-label w-space-xl shrink-0 leading-5 text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="type-link-list">{s}</span>
-                </li>
-              ))}
-            </ol>
-            <div data-page-intro data-intro-item>
-              <TextLink href={ROUTES.book}>{hero?.ctaLabel}</TextLink>
-            </div>
+      {/* 01 Hero: title, with the intro and the booking link to its right */}
+      <section className="container-page flex flex-wrap items-end justify-between gap-x-space-2xl gap-y-space-xl pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] pb-space-xl">
+        <h1 data-page-intro data-intro-lines className="type-display">
+          {hero?.title}
+        </h1>
+        {(hero?.intro || hero?.ctaLabel) && (
+          <div data-page-intro data-intro-item className="flex max-w-[18rem] flex-col items-start gap-space-xl pb-space-xs lg:mr-space-2xl">
+            {hero?.intro && <p className="type-link-list max-w-[15rem] tracking-[0.14em]">{hero.intro}</p>}
+            {hero?.ctaLabel && <TextLink href={ROUTES.book}>{hero.ctaLabel}</TextLink>}
           </div>
-        </div>
+        )}
       </section>
 
-      {/* 02 Hero image */}
-      <section aria-label={hero?.image?.alt ?? undefined} className="pt-space-4xl">
-        <div className="container-page">
-          <div data-dim>
-            <DimensionLine fig={hero?.image?.caption ?? ""} />
-          </div>
-        </div>
-        <div data-wipe className="relative mt-[28px] aspect-[1440/712] min-h-[360px] w-full overflow-clip">
+      {/* 02 Hero image, full bleed */}
+      <section aria-label={hero?.image?.alt ?? undefined}>
+        <div data-wipe className="relative aspect-[1440/523] min-h-[320px] w-full overflow-clip">
           <div data-parallax className="absolute inset-0">
             {hero?.image?.src && (
               <Image src={hero.image.src} alt={hero.image.alt ?? ""} fill sizes="100vw" className="object-cover" style={{ objectPosition: objectPosition(hero.image) }} />
@@ -84,18 +55,17 @@ export default async function ResidentialPage({ params }: PageProps<"/[locale]/r
         </div>
       </section>
 
-      {/* 03 Completed projects */}
-      <section id="projects" aria-labelledby="completed-title" className="relative mt-space-4xl pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
-        <SectionBorder />
-        <div className="container-page flex flex-col gap-[72px]">
-          <h2 id="completed-title" data-lines className="type-display">
-            {page?.projects?.title}
-          </h2>
-          <ProjectRows projects={(page?.projects?.items ?? []).filter(Boolean)} />
-        </div>
-      </section>
+      {/* 03 Completed projects: rows that open into three photos on hover */}
+      <ProjectAccordion
+        id="projects"
+        title={page?.projects?.title ?? ""}
+        projects={(page?.projects?.items ?? []).filter(Boolean)}
+      />
 
-      {/* 04 On-site consultancy, full bleed */}
+      {/* 04 Testimonial */}
+      {page?.testimonial && <QuoteCentred {...quoteProps(page.testimonial)} />}
+
+      {/* 05 On-site consultancy, full bleed */}
       <section
         data-tone="dark"
         aria-labelledby="onsite-title"
@@ -121,9 +91,6 @@ export default async function ResidentialPage({ params }: PageProps<"/[locale]/r
           </div>
         </div>
       </section>
-
-      {/* 05 Testimonial */}
-      {page?.testimonial && <QuoteCentred {...quoteProps(page.testimonial)} />}
 
       {/* 06 CTA */}
       <CtaConversation {...ctaProps(settings)} />

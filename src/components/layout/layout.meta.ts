@@ -9,7 +9,7 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     summary: "Inner-page header: the homepage header in its scrolled state — wordmark top left, vertical nav top right; light over dark bands.",
     source: { file: "src/components/layout/SiteHeader.tsx" },
     uses: [],
-    props: { nav: { type: "list", label: "Nav items", of: "{ label (localized), href }", min: 1, max: 5 } },
+    props: { nav: { type: "list", label: "Nav items", of: "{ label (localized), href, children? }", min: 1, max: 5 } },
     design: {
       logoStyle: { type: "typeStyle", label: "Wordmark style", value: "type-nav-logo" },
       navStyle: { type: "typeStyle", label: "Nav style", value: "type-label" },
@@ -21,7 +21,7 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     },
     pages: ["all inner pages"],
     motion: "Nav scrambles in on first load; colour switches over [data-tone] bands (PageMotion).",
-    notes: "Home builds the same header into its hero (components/hero/Hero.tsx).",
+    notes: "Home builds the same header into its hero (components/hero/Hero.tsx). Both render entries with NavItem: Projects opens a submenu (Residential, HORECA, type-fig, bullet on the right) on hover / focus, first tap on touch.",
   },
   {
     name: "PageShell",
