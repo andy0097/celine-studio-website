@@ -17,7 +17,7 @@ export default function FourColumns({ cells, strong = false }: { cells: ReactNod
       {cells.map((cell, i) => (
         <div
           key={i}
-          className={`flex flex-col gap-space-md border-dashed pt-space-xl pb-[calc(40*var(--u))] ${rule} ${
+          className={`flex flex-col gap-space-md border-dashed pt-space-xl pb-[40px] ${rule} ${
             i % 2 === 0 ? "sm:pr-space-lg" : "sm:border-l sm:px-space-lg"
           } ${i % 4 === 0 ? "lg:border-l-0 lg:pl-0" : "lg:border-l lg:pl-space-lg"} ${i % 4 === 3 ? "lg:pr-0" : "lg:pr-space-lg"}`}
         >

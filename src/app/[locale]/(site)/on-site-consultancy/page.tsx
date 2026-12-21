@@ -44,17 +44,17 @@ export default async function OnSitePage({ params }: PageProps<"/[locale]/on-sit
       <section className="container-page grid-12 items-start gap-y-space-3xl pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
         <div className="col-span-12 flex flex-col gap-space-xl lg:col-span-7">
           <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
-          <h1 data-page-intro data-intro-lines className="type-heading max-w-[calc(620*var(--u))]">
+          <h1 data-page-intro data-intro-lines className="type-heading max-w-[620px]">
             {hero?.title}
           </h1>
-          <p data-page-intro data-intro-item className="type-link-list max-w-[calc(440*var(--u))] pt-space-md">
+          <p data-page-intro data-intro-item className="type-link-list max-w-[440px] pt-space-md">
             {hero?.intro}
           </p>
           <div data-page-intro data-intro-item className="pt-space-md">
             <ButtonLink href={ROUTES.book}>{hero?.ctaLabel}</ButtonLink>
           </div>
         </div>
-        <figure className="col-span-12 flex flex-col gap-space-md sm:col-span-8 lg:col-span-4 lg:col-start-9 lg:pt-[calc(72*var(--u))]">
+        <figure className="col-span-12 flex flex-col gap-space-md sm:col-span-8 lg:col-span-4 lg:col-start-9 lg:pt-[72px]">
           <div data-page-intro data-intro-media className="relative aspect-[396/520] overflow-clip">
             {hero?.image?.src && (
               <Image
@@ -75,12 +75,12 @@ export default async function OnSitePage({ params }: PageProps<"/[locale]/on-sit
       {/* 02 How a visit works */}
       <section aria-labelledby="visit-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
         <SectionBorder />
-        <div className="container-page flex flex-col gap-[calc(56*var(--u))]">
+        <div className="container-page flex flex-col gap-[56px]">
           <div className="flex flex-wrap items-end justify-between gap-space-xl">
             <h2 id="visit-title" data-lines className="type-heading-sm">{page?.visit?.title}</h2>
             <dl data-stagger className="flex gap-space-2xl pb-space-xs">
               {facts.map((f) => (
-                <div key={f.label} className="flex flex-col gap-[calc(6*var(--u))]">
+                <div key={f.label} className="flex flex-col gap-[6px]">
                   <dt className="type-label text-ink-muted">{f.label}</dt>
                   <dd className="type-link-list">{f.value}</dd>
                 </div>

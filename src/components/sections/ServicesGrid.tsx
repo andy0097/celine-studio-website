@@ -18,7 +18,7 @@ export default function ServicesGrid({ items }: { items: { title: string; text: 
       {items.map((s, i) => (
         <li
           key={s.title}
-          className={`flex flex-col gap-space-md border-b border-dashed border-ink/20 pt-space-xl pb-[calc(40*var(--u))] ${cellClass(i)}`}
+          className={`flex flex-col gap-space-md border-b border-dashed border-ink/20 pt-space-xl pb-[40px] ${cellClass(i)}`}
         >
           <span className="type-label text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
           <h3 className="type-lead">{s.title}</h3>

@@ -123,7 +123,7 @@ export default function Process({
 
         <div
           data-pr-copy
-          className="col-span-12 mt-[calc(var(--spacing-space-5xl)+var(--spacing-space-xs))] lg:col-span-5 lg:col-start-8 lg:max-w-[calc(472*var(--u))]"
+          className="col-span-12 mt-[calc(var(--spacing-space-5xl)+var(--spacing-space-xs))] lg:col-span-5 lg:col-start-8 lg:max-w-[472px]"
         >
           <div className="flex flex-col gap-space-lg">
             {PROCESS.paragraphs.map((text) => (

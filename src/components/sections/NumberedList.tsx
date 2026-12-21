@@ -1,7 +1,7 @@
 /** Numbered points between dashed dividers (first divider at 50%, rest 20%). */
 export default function NumberedList({
   items,
-  rowPadding = "py-[calc(20*var(--u))]",
+  rowPadding = "py-[20px]",
   className = "",
 }: {
   items: string[];

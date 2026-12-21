@@ -9,7 +9,7 @@ import { submitLead, type LeadState } from "@/app/[locale]/(site)/book-a-consult
 
 function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-[calc(10*var(--u))] border-b border-ink pb-[calc(10*var(--u))] transition-colors focus-within:border-ink">
+    <div className="flex flex-col gap-[10px] border-b border-ink pb-[10px] transition-colors focus-within:border-ink">
       <label htmlFor={id} className="type-label text-ink-muted">
         {label}
       </label>
@@ -44,7 +44,7 @@ export default function ConsultationForm({ email }: { email: string }) {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex max-w-[calc(524*var(--u))] flex-col gap-space-lg border-t border-dashed border-ink/50 pt-space-xl">
+      <div role="status" className="flex max-w-[524px] flex-col gap-space-lg border-t border-dashed border-ink/50 pt-space-xl">
         <p className="type-lead">{t("thanks")}</p>
         <p className="type-body">{t("thanksText", { kind: type })}</p>
       </div>
@@ -52,7 +52,7 @@ export default function ConsultationForm({ email }: { email: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} data-stagger className="flex max-w-[calc(524*var(--u))] flex-col gap-space-xl">
+    <form onSubmit={onSubmit} data-stagger className="flex max-w-[524px] flex-col gap-space-xl">
       <input type="hidden" name="sourcePage" value={pathname} />
       {/* Spam trap: hidden from people, bots fill it in. Named so browser
           autofill never recognises it (a "company" field can be autofilled,
@@ -83,7 +83,7 @@ export default function ConsultationForm({ email }: { email: string }) {
             return (
               <label
                 key={value}
-                className={`type-label cursor-pointer border border-ink px-space-md py-[calc(10*var(--u))] transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-offset-2 ${
+                className={`type-label cursor-pointer border border-ink px-space-md py-[10px] transition-colors duration-300 has-[:focus-visible]:outline has-[:focus-visible]:outline-offset-2 ${
                   on ? "bg-ink text-surface" : "hover:bg-ink/5"
                 }`}
               >
@@ -119,7 +119,7 @@ export default function ConsultationForm({ email }: { email: string }) {
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="type-link group flex w-full items-center justify-between bg-ink px-[calc(22*var(--u))] py-space-md text-surface disabled:opacity-60"
+        className="type-link group flex w-full items-center justify-between bg-ink px-[22px] py-space-md text-surface disabled:opacity-60"
       >
         {pending ? t("sending") : t("submit")}
         <span className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">

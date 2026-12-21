@@ -99,7 +99,7 @@ export default function Footer({ content }: { content: FooterContent }) {
         <div className="grid grid-cols-1 gap-x-space-3xl gap-y-space-2xl sm:grid-cols-2 lg:flex lg:items-start">
           {/* Contact + CTA */}
           <div className="flex flex-col items-start gap-space-xl sm:col-span-2 lg:flex-1">
-            <address className="flex flex-col gap-[calc(6*var(--u))] not-italic">
+            <address className="flex flex-col gap-[6px] not-italic">
               <a href={`mailto:${CONTACT.email}`} className="type-link-list">
                 {CONTACT.email}
               </a>
@@ -112,7 +112,7 @@ export default function Footer({ content }: { content: FooterContent }) {
             </address>
             <Link
               href={ROUTES.book}
-              className="type-link flex items-center gap-[calc(14*var(--u))] bg-ink px-[calc(22*var(--u))] py-space-md text-surface"
+              className="type-link flex items-center gap-[14px] bg-ink px-[22px] py-space-md text-surface"
             >
               {c("bookConsultation")}
               <ArrowUpRight />
@@ -120,7 +120,7 @@ export default function Footer({ content }: { content: FooterContent }) {
           </div>
 
           {/* Explore */}
-          <nav aria-labelledby="footer-explore" className="flex flex-col gap-space-lg lg:w-[calc(160*var(--u))] lg:shrink-0 lg:pt-[calc(6*var(--u))]">
+          <nav aria-labelledby="footer-explore" className="flex flex-col gap-space-lg lg:w-[160px] lg:shrink-0 lg:pt-[6px]">
             <Heading id="footer-explore">{f("explore")}</Heading>
             <ul className="flex flex-col gap-space-sm">
               {EXPLORE_LINKS.map((link) => (
@@ -134,7 +134,7 @@ export default function Footer({ content }: { content: FooterContent }) {
           </nav>
 
           {/* Projects */}
-          <div className="flex flex-col gap-space-lg lg:w-[calc(232*var(--u))] lg:shrink-0 lg:pt-[calc(6*var(--u))]">
+          <div className="flex flex-col gap-space-lg lg:w-[232px] lg:shrink-0 lg:pt-[6px]">
             <Heading>{f("projects")}</Heading>
             <ul className="flex flex-col gap-space-sm">
               {content.projects.map((project) => (
@@ -150,14 +150,14 @@ export default function Footer({ content }: { content: FooterContent }) {
 
           {/* Newsletter */}
           <form
-            className="flex flex-col gap-space-lg sm:col-span-2 lg:w-[calc(260*var(--u))] lg:shrink-0 lg:pt-[calc(6*var(--u))]"
+            className="flex flex-col gap-space-lg sm:col-span-2 lg:w-[260px] lg:shrink-0 lg:pt-[6px]"
             onSubmit={(e) => {
               // TODO: connect to the newsletter provider.
               e.preventDefault();
             }}
           >
             <Heading htmlFor="footer-newsletter-email">{content.newsletterTitle}</Heading>
-            <div className="flex items-center gap-space-sm border-b border-ink pb-[calc(10*var(--u))]">
+            <div className="flex items-center gap-space-sm border-b border-ink pb-[10px]">
               <input
                 id="footer-newsletter-email"
                 type="email"
@@ -183,7 +183,7 @@ export default function Footer({ content }: { content: FooterContent }) {
           <p
             aria-hidden
             data-footer-wordmark
-            className="type-wordmark text-center text-[length:min(calc(500*var(--u)),calc((100vw-2*var(--page-margin))/2.4))] text-ink opacity-64"
+            className="type-wordmark text-center text-[length:min(500px,calc((100vw-2*var(--page-margin))/2.4))] text-ink opacity-64"
           >
             Celine
           </p>
@@ -193,7 +193,7 @@ export default function Footer({ content }: { content: FooterContent }) {
       {/* 3. Bottom bar */}
       <div className="relative">
         <span aria-hidden className="guide-h absolute inset-x-0 top-0" />
-        <div className="container-page type-label flex flex-col gap-space-md pt-[calc(22*var(--u))] pb-space-2xl lg:flex-row lg:items-center lg:justify-between">
+        <div className="container-page type-label flex flex-col gap-space-md pt-[22px] pb-space-2xl lg:flex-row lg:items-center lg:justify-between">
           <p>{f("copyright", { year: 2026 })}</p>
           <p>{content.tagline}</p>
           <ul className="flex gap-space-xl">

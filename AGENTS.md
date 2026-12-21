@@ -28,7 +28,6 @@ These rules apply to every agent: the admin's website Agent (`/admin/agent`, ser
 ## How to change things well
 
 - Use the design system: token values only (colours, type styles, spacing steps), never raw hex or pixel values in components.
-- Wide screens: past 1440 wide the whole design scales up (to 1.33× at 1920) through `--u`, one design pixel. A size that has no token is written in design pixels, `calc(N*var(--u))` (e.g. `max-w-[calc(540*var(--u))]`), never `Npx`, so it scales with the rest.
 - Both languages, always. Romanian with correct diacritics (ă â î ș ț, comma below). If you translate, say the other language is a draft to review.
 - Brand voice: calm, precise, warm; no hype, no exclamation marks.
 - Small, focused pull requests: one request, one branch (`agent/…` for the admin Agent), a title and a body that say what changed, why, and what to check in the preview at 390, 768 and 1440 wide in RO and EN.

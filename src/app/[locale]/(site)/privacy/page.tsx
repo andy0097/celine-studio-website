@@ -59,7 +59,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
             <Contents label={t("contents")} items={sections.map(({ id, title }) => ({ id, title }))} />
           </div>
 
-          <div className="col-span-12 flex max-w-[calc(576*var(--u))] flex-col gap-space-3xl lg:col-span-6 lg:col-start-5">
+          <div className="col-span-12 flex max-w-[576px] flex-col gap-space-3xl lg:col-span-6 lg:col-start-5">
             {sections.map((s, i) => (
               <article key={s._key} id={s.id} data-stagger className="flex scroll-mt-[calc(var(--header-h)+var(--spacing-space-4xl))] flex-col gap-space-md">
                 <h2 className="type-lead">

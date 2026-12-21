@@ -35,18 +35,18 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
   return (
     <PageShell>
       {/* 01 Hero */}
-      <section className="container-page flex flex-col gap-[calc(56*var(--u))] pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
+      <section className="container-page flex flex-col gap-[56px] pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
         <div className="flex flex-col gap-space-lg">
           <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
-          <h1 data-page-intro data-intro-lines className="type-display max-w-[calc(900*var(--u))]">
+          <h1 data-page-intro data-intro-lines className="type-display max-w-[900px]">
             {hero?.title}
           </h1>
         </div>
         <div className="grid-12 gap-y-space-xl">
-          <p data-page-intro data-intro-item className="type-lead col-span-12 max-w-[calc(560*var(--u))] lg:col-span-6">
+          <p data-page-intro data-intro-item className="type-lead col-span-12 max-w-[560px] lg:col-span-6">
             {hero?.intro}
           </p>
-          <div className="col-span-12 flex max-w-[calc(400*var(--u))] flex-col gap-space-lg lg:col-span-4 lg:col-start-9">
+          <div className="col-span-12 flex max-w-[400px] flex-col gap-space-lg lg:col-span-4 lg:col-start-9">
             <p data-page-intro data-intro-item className="type-body">
               {hero?.note}
             </p>

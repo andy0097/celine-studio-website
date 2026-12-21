@@ -41,8 +41,7 @@
 
 /* ---------------------------------------------------------------------------
  * Layout utilities
- * container-page: centred 1240px content box (scaled up past 1440 wide, see
- *   --u in tokens.css), with the page margin as padding.
+ * container-page: centred 1240px content box, with the page margin as padding.
  * grid-12: the 12-column grid; place children with col-span-* / col-start-*.
  * Anything full screen simply doesn't go inside container-page.
  * ------------------------------------------------------------------------- */
@@ -122,8 +121,8 @@
    --band-inset is the clipped-off height above / below the visible part;
    the band's dotted lines sit on those edges. */
 @utility process-stage {
-  --band: min(calc(640 * var(--u)), 70svh);
-  --stripe: calc(56 * var(--u));
+  --band: min(640px, 70svh);
+  --stripe: 56px;
   --visible: calc(
     var(--stripe) + (var(--band) - var(--stripe)) * var(--appear-y, 1) +
       (100% - var(--band)) * var(--grow, 0)

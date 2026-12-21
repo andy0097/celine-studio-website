@@ -100,7 +100,7 @@ export default function TestimonialSlider({ quotes }: { quotes: Quote[] }) {
       {/* Keyed so each quote is a fresh element: SplitText rewrites its
           children, which React must not try to update in place. */}
       <figure data-fade aria-live="polite" className="flex flex-col gap-space-2xl">
-        <blockquote key={shown} data-slide-quote className="type-quote max-w-[calc(1100*var(--u))]">
+        <blockquote key={shown} data-slide-quote className="type-quote max-w-[1100px]">
           “{q.quote}”
         </blockquote>
         <Attribution data-slide-who initials={q.initials} name={q.name} project={q.project} />

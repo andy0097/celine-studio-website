@@ -20,7 +20,7 @@ export default function QuoteCentred({
       <figure className="container-page flex flex-col items-center gap-space-3xl">
         <blockquote
           data-lines
-          className="type-lead max-w-[calc(602*var(--u))] text-center leading-[calc(37*var(--u))] tracking-[-0.02em]"
+          className="type-lead max-w-[602px] text-center leading-[37px] tracking-[-0.02em]"
         >
           “{quote}”
         </blockquote>

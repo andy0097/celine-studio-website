@@ -123,7 +123,7 @@ export function CookieConsent() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="cookie-consent-title"
-          className="fixed inset-x-space-md bottom-space-md z-[60] max-w-[calc(520*var(--u))] border border-line bg-surface p-space-lg text-ink shadow-[0_8px_32px_rgba(25,22,24,0.12)] sm:left-space-lg sm:right-auto sm:bottom-space-lg"
+          className="fixed inset-x-space-md bottom-space-md z-[60] max-w-[520px] border border-line bg-surface p-space-lg text-ink shadow-[0_8px_32px_rgba(25,22,24,0.12)] sm:left-space-lg sm:right-auto sm:bottom-space-lg"
         >
           <h2 id="cookie-consent-title" className="type-label">
             {t("title")}
@@ -135,10 +135,10 @@ export function CookieConsent() {
             </Link>
           </p>
           <div className="mt-space-lg flex flex-wrap gap-space-sm">
-            <button type="button" onClick={() => decide("granted")} className="type-link bg-ink px-[calc(22*var(--u))] py-space-md text-surface">
+            <button type="button" onClick={() => decide("granted")} className="type-link bg-ink px-[22px] py-space-md text-surface">
               {t("accept")}
             </button>
-            <button type="button" onClick={() => decide("denied")} className="type-link border border-ink px-[calc(22*var(--u))] py-space-md">
+            <button type="button" onClick={() => decide("denied")} className="type-link border border-ink px-[22px] py-space-md">
               {t("decline")}
             </button>
           </div>
