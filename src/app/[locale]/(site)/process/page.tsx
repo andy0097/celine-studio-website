@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -7,7 +8,6 @@ import SplitHeading from "@/components/sections/SplitHeading";
 import ServicesGrid from "@/components/sections/ServicesGrid";
 import FaqSplit from "@/components/sections/FaqSplit";
 import CtaConversation from "@/components/sections/CtaConversation";
-import { Eyebrow } from "@/components/ui/labels";
 import { TextLink } from "@/components/ui/links";
 import { ROUTES } from "@/i18n/links";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
@@ -20,6 +20,20 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/process"
   const [page, settings] = await Promise.all([getContent<ProcessContent>(PROCESS_QUERY, locale), getSettings(locale)]);
   return seoMetadata("/process", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
 }
+
+/**
+ * One image per stage, in order. Placeholders from existing projects until
+ * each stage has its own image in Sanity; decorative, so no alt text.
+ */
+const STEP_IMAGES = [
+  "/images/custom-elements/staircase.png",
+  "/images/hero/living-room_sketch.png",
+  "/images/hero/living-room.png",
+  "/images/projects/kitchen.png",
+];
+
+/** Empty cells among the services, by position in the 3-column grid. */
+const EMPTY_CELLS = [1, 5, 6];
 
 /** Paper "Process — A Editorial". */
 export default async function ProcessPage({ params }: PageProps<"/[locale]/process">) {
@@ -36,16 +50,10 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
     <PageShell>
       {/* 01 Hero */}
       <section className="container-page flex flex-col gap-[56px] pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
-        <div className="flex flex-col gap-space-lg">
-          <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
-          <h1 data-page-intro data-intro-lines className="type-display max-w-[900px]">
-            {hero?.title}
-          </h1>
-        </div>
+        <h1 data-page-intro data-intro-lines className="type-display max-w-[900px]">
+          {hero?.title}
+        </h1>
         <div className="grid-12 gap-y-space-xl">
-          <p data-page-intro data-intro-item className="type-lead col-span-12 max-w-[560px] lg:col-span-6">
-            {hero?.intro}
-          </p>
           <div className="col-span-12 flex max-w-[400px] flex-col gap-space-lg lg:col-span-4 lg:col-start-9">
             <p data-page-intro data-intro-item className="type-body">
               {hero?.note}
@@ -75,6 +83,11 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
                   <span className="sr-only">{t("stage", { number: i + 1 })}</span>
                   {step.title}
                 </h2>
+                {STEP_IMAGES[i] && (
+                  <div className="relative aspect-[3/2] w-full overflow-clip">
+                    <Image src={STEP_IMAGES[i]} alt="" fill sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" className="object-cover" />
+                  </div>
+                )}
                 <p className="type-body text-ink-muted">{step.text}</p>
               </div>
               <div data-stagger className="col-span-12 flex flex-col gap-space-sm sm:col-span-9 sm:col-start-4 lg:col-span-4 lg:col-start-9 lg:pl-space-2xl">
@@ -101,14 +114,13 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
             title={page?.services?.title ?? ""}
             titleClass="type-heading"
             titleWidth="max-w-none"
-            text={page?.services?.text ?? undefined}
           />
-          <ServicesGrid items={settings?.services ?? []} />
+          <ServicesGrid items={(settings?.services ?? []).map((s) => ({ title: s.title, text: null }))} emptyCells={EMPTY_CELLS} />
         </div>
       </section>
 
       {/* 04 FAQ */}
-      <FaqSplit title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />
+      <FaqSplit eyebrow={false} title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />
 
       {/* 05 CTA (as on Residential) */}
       <CtaConversation {...ctaProps(settings)} />

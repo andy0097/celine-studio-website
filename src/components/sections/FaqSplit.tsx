@@ -7,11 +7,14 @@ export default function FaqSplit({
   title,
   items,
   stone = false,
+  eyebrow = true,
 }: {
   title: string;
   items: FaqItem[];
   /** Stone band (On-site). */
   stone?: boolean;
+  /** The small “FAQ” label above the title. */
+  eyebrow?: boolean;
 }) {
   const t = useTranslations("Common");
   return (
@@ -22,7 +25,7 @@ export default function FaqSplit({
       <span aria-hidden data-line-x className={`guide-h pointer-events-none absolute inset-x-0 origin-left ${stone ? "top-0" : "top-[var(--section-border-offset)]"}`} />
       <div className="container-page grid-12 gap-y-space-2xl">
         <div className="col-span-12 flex flex-col gap-space-lg lg:col-span-4">
-          <Eyebrow data-fade>{t("faq")}</Eyebrow>
+          {eyebrow && <Eyebrow data-fade>{t("faq")}</Eyebrow>}
           <h2 id="faq-title" data-lines className="type-heading-sm">
             {title}
           </h2>
