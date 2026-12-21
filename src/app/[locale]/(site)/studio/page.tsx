@@ -64,7 +64,7 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
                   alt={hero.image.alt ?? ""}
                   fill
                   priority
-                  sizes="(min-width: 1290px) 1240px, 100vw"
+                  sizes="(min-width: 1700px) 1600px, 100vw"
                   className="object-cover"
                   style={{ objectPosition: objectPosition(hero.image) }}
                 />
