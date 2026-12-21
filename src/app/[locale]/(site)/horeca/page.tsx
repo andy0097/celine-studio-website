@@ -45,18 +45,18 @@ export default async function HorecaPage({ params }: PageProps<"/[locale]/horeca
     <PageShell>
       {/* 01 Hero: title + portrait */}
       <section className="container-page grid-12 items-end gap-y-space-3xl pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
-        <div className="col-span-12 flex flex-col gap-[56px] lg:col-span-7">
+        <div className="col-span-12 flex flex-col gap-[calc(56*var(--u))] lg:col-span-7">
           <div className="flex flex-col gap-space-lg">
             <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
             <h1 data-page-intro data-intro-lines className="type-display">{hero?.title}</h1>
           </div>
-          <p data-page-intro data-intro-item className="type-lead max-w-[480px]">{hero?.intro}</p>
-          <p data-page-intro data-intro-item className="type-body max-w-[460px]">{hero?.text}</p>
+          <p data-page-intro data-intro-item className="type-lead max-w-[calc(480*var(--u))]">{hero?.intro}</p>
+          <p data-page-intro data-intro-item className="type-body max-w-[calc(460*var(--u))]">{hero?.text}</p>
           <div data-page-intro data-intro-item>
             <TextLink href={ROUTES.book}>{hero?.ctaLabel}</TextLink>
           </div>
         </div>
-        <figure className="col-span-12 flex w-full max-w-[440px] flex-col gap-space-md sm:col-span-8 lg:col-span-5 lg:col-start-8 lg:justify-self-end">
+        <figure className="col-span-12 flex w-full max-w-[calc(440*var(--u))] flex-col gap-space-md sm:col-span-8 lg:col-span-5 lg:col-start-8 lg:justify-self-end">
           <div data-page-intro data-intro-media className="relative aspect-[440/620] overflow-clip">
             {hero?.image?.src && (
               <Image
@@ -85,9 +85,9 @@ export default async function HorecaPage({ params }: PageProps<"/[locale]/horeca
             <h2 id="venues-title" data-lines className="type-display">{page?.venues?.title}</h2>
             <p data-fade className="type-label pb-space-md text-ink-muted">{page?.venues?.note}</p>
           </div>
-          <div className="grid-12 gap-y-[40px]">
+          <div className="grid-12 gap-y-[calc(40*var(--u))]">
             {columns.map((column, c) => (
-              <div key={c} className={`col-span-12 flex flex-col gap-[40px] lg:col-span-6 ${c === 1 ? "lg:pt-[160px]" : ""}`}>
+              <div key={c} className={`col-span-12 flex flex-col gap-[calc(40*var(--u))] lg:col-span-6 ${c === 1 ? "lg:pt-[calc(160*var(--u))]" : ""}`}>
                 {column.map(({ key, ...venue }) => (
                   <VenueCard key={key} {...venue} />
                 ))}
@@ -103,7 +103,7 @@ export default async function HorecaPage({ params }: PageProps<"/[locale]/horeca
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-space-xl pb-space-3xl">
             <h2 id="included-title" data-lines className="type-heading">{page?.services?.title}</h2>
-            <p data-fade className="type-body max-w-[340px] pb-space-xs">{page?.services?.text}</p>
+            <p data-fade className="type-body max-w-[calc(340*var(--u))] pb-space-xs">{page?.services?.text}</p>
           </div>
           <ServicesGrid items={settings?.services ?? []} />
         </div>

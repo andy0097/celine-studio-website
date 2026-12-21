@@ -23,7 +23,7 @@ export default function Attribution({
       >
         {initials}
       </span>
-      <span className="flex flex-col gap-[2px]">
+      <span className="flex flex-col gap-[calc(2*var(--u))]">
         <span className="type-link">{name}</span>
         <span className={`type-label ${onDark ? "text-on-dark-muted" : "text-ink-muted"}`}>{project}</span>
       </span>

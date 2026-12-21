@@ -11,7 +11,7 @@ export default function SplitHeading({
   title,
   text,
   titleClass = "type-heading-sm",
-  titleWidth = "max-w-[720px]",
+  titleWidth = "max-w-[calc(720*var(--u))]",
   eyebrowClass,
 }: {
   id: string;
@@ -35,7 +35,7 @@ export default function SplitHeading({
         </h2>
       </div>
       {text && (
-        <p data-fade className="type-body max-w-[360px] pb-space-xs">
+        <p data-fade className="type-body max-w-[calc(360*var(--u))] pb-space-xs">
           {text}
         </p>
       )}

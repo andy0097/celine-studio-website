@@ -66,7 +66,7 @@ export default function Faq({ items, className = "" }: { items: FaqItem[]; class
               </button>
             </h3>
             <div id={id} data-faq-panel role="region" className={`overflow-hidden ${i === 0 ? "" : "h-0"}`}>
-              <p className="type-link-list max-w-[640px] pb-space-xl text-ink-muted">{item.a}</p>
+              <p className="type-link-list max-w-[calc(640*var(--u))] pb-space-xl text-ink-muted">{item.a}</p>
             </div>
           </div>
         );

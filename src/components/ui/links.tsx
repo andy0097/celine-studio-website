@@ -27,7 +27,7 @@ export function ButtonLink({ children, className = "", ...props }: LinkProps) {
   return (
     <Link
       {...props}
-      className={`type-link group/link flex w-max items-center gap-[14px] bg-ink px-[22px] py-space-md text-surface ${className}`}
+      className={`type-link group/link flex w-max items-center gap-[calc(14*var(--u))] bg-ink px-[calc(22*var(--u))] py-space-md text-surface ${className}`}
     >
       {children}
       <span className="transition-transform duration-500 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5">

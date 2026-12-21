@@ -44,7 +44,7 @@ export default function ProjectRows({ projects }: { projects: CaseStudyCard[] })
               )}
             </div>
 
-            <span className="type-label col-span-2 leading-[28px] lg:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+            <span className="type-label col-span-2 leading-[calc(28*var(--u))] lg:col-span-1">{String(i + 1).padStart(2, "0")}</span>
 
             <div data-stagger className="col-span-10 flex flex-col justify-between gap-space-lg lg:col-span-4">
               <div className="flex flex-col gap-space-sm">

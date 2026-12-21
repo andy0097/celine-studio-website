@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/studio">
 }
 
 /* Work grid: each column starts a little lower than the last one. */
-const COLUMN_OFFSET = ["", "sm:pt-[80px]", "sm:pt-space-lg"];
+const COLUMN_OFFSET = ["", "sm:pt-[calc(80*var(--u))]", "sm:pt-space-lg"];
 
 /** Splits the images, in order, into three columns. */
 function columns<T>(items: T[]): T[][] {
@@ -45,10 +45,10 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
       {/* 01 Hero, centred */}
       <section className="container-page flex flex-col items-center gap-space-xl pt-[calc(var(--header-h)+var(--spacing-space-5xl))] pb-space-4xl text-center">
         <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
-        <h1 data-page-intro data-intro-lines className="type-display max-w-[1192px] text-[length:clamp(56px,9.72vw,140px)]">
+        <h1 data-page-intro data-intro-lines className="type-display max-w-[calc(1192*var(--u))] text-[length:clamp(calc(56*var(--u)),9.72vw,calc(140*var(--u)))]">
           {hero?.title}
         </h1>
-        <p data-page-intro data-intro-item className="type-body max-w-[520px]">
+        <p data-page-intro data-intro-item className="type-body max-w-[calc(520*var(--u))]">
           {hero?.intro}
         </p>
       </section>
@@ -56,7 +56,7 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
       {/* 02 Image */}
       <section aria-label={hero?.eyebrow ?? undefined} className="container-page pb-space-5xl">
         <figure className="flex flex-col gap-space-md">
-          <div data-page-intro data-intro-media className="relative aspect-[1192/640] min-h-[320px] overflow-clip">
+          <div data-page-intro data-intro-media className="relative aspect-[1192/640] min-h-[calc(320*var(--u))] overflow-clip">
             <div data-parallax className="absolute inset-0">
               {hero?.image?.src && (
                 <Image
@@ -85,13 +85,13 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
           <div className="col-span-12 flex flex-col gap-space-lg lg:col-span-6">
             <Eyebrow data-fade>{philosophy?.eyebrow}</Eyebrow>
             <h2 id="philosophy-title" data-lines className="type-heading">{philosophy?.title}</h2>
-            <p data-fade className="type-body max-w-[480px] pt-space-md">
+            <p data-fade className="type-body max-w-[calc(480*var(--u))] pt-space-md">
               {philosophy?.intro}
             </p>
           </div>
           <ol data-stagger className="col-span-12 border-b border-dashed border-ink/20 lg:col-span-6">
             {(philosophy?.principles ?? []).map((p, i) => (
-              <li key={p.title} className={`flex gap-space-lg border-t border-dashed py-[28px] ${i === 0 ? "border-ink/50" : "border-ink/20"}`}>
+              <li key={p.title} className={`flex gap-space-lg border-t border-dashed py-[calc(28*var(--u))] ${i === 0 ? "border-ink/50" : "border-ink/20"}`}>
                 <span className="type-label w-10 shrink-0 leading-7 text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
                 <div className="flex flex-col gap-space-xs">
                   <h3 className="type-lead">{p.title}</h3>
@@ -138,11 +138,11 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
         <div className="container-page grid-12 gap-y-space-2xl">
           <div className="col-span-12 flex flex-col gap-space-lg lg:col-span-6">
             <p data-fade className="type-label">{team?.eyebrow}</p>
-            <h2 id="team-title" data-lines className="type-heading max-w-[584px]">{team?.title}</h2>
+            <h2 id="team-title" data-lines className="type-heading max-w-[calc(584*var(--u))]">{team?.title}</h2>
           </div>
           <ul className="col-span-12 grid grid-cols-2 gap-space-lg lg:col-span-6">
             {(team?.members ?? []).filter(Boolean).map((person, i) => (
-              <li key={person._id} className={`flex flex-col gap-space-md ${i === 1 ? "pt-[80px]" : ""}`}>
+              <li key={person._id} className={`flex flex-col gap-space-md ${i === 1 ? "pt-[calc(80*var(--u))]" : ""}`}>
                 <div data-wipe aria-hidden className="relative flex aspect-[280/350] items-center justify-center overflow-clip bg-ink">
                   {person.portrait?.src ? (
                     <Image

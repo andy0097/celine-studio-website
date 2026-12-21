@@ -43,7 +43,7 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
       <section aria-label={common("bookConsultation")} className="grid grid-cols-1 lg:min-h-svh lg:grid-cols-2">
         <div
           data-tone="dark-start"
-          className="relative flex min-h-[640px] flex-col justify-between gap-space-3xl overflow-clip pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[72px] text-surface"
+          className="relative flex min-h-[calc(640*var(--u))] flex-col justify-between gap-space-3xl overflow-clip pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[calc(72*var(--u))] text-surface"
           style={{ paddingLeft: INSET, paddingRight: `max(var(--spacing-space-3xl), ${INSET})` }}
         >
           <div data-page-intro data-intro-media className="absolute inset-0">
@@ -62,12 +62,12 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
           </div>
           <p data-page-intro data-intro-item className="type-label relative text-on-dark">{hero?.eyebrow}</p>
           <div className="relative flex flex-col gap-space-xl">
-            <h1 data-page-intro data-intro-lines className="type-heading max-w-[540px]">
+            <h1 data-page-intro data-intro-lines className="type-heading max-w-[calc(540*var(--u))]">
               {hero?.title}
             </h1>
-            <dl data-page-intro data-intro-item className="flex flex-wrap gap-x-[40px] gap-y-space-md">
+            <dl data-page-intro data-intro-item className="flex flex-wrap gap-x-[calc(40*var(--u))] gap-y-space-md">
               {contact?.phone && (
-                <div className="flex flex-col gap-[6px]">
+                <div className="flex flex-col gap-[calc(6*var(--u))]">
                   <dt className="type-label text-on-dark-muted">{t("call")}</dt>
                   <dd>
                     <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className="type-link-list">{contact.phone}</a>
@@ -75,7 +75,7 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
                 </div>
               )}
               {contact?.email && (
-                <div className="flex flex-col gap-[6px]">
+                <div className="flex flex-col gap-[calc(6*var(--u))]">
                   <dt className="type-label text-on-dark-muted">{t("write")}</dt>
                   <dd>
                     <a href={`mailto:${contact.email}`} className="type-link-list">{contact.email}</a>
@@ -87,10 +87,10 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
         </div>
 
         <div
-          className="flex flex-col gap-space-xl py-[72px] pl-[var(--page-margin)] lg:pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] lg:pl-[72px]"
+          className="flex flex-col gap-space-xl py-[calc(72*var(--u))] pl-[var(--page-margin)] lg:pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] lg:pl-[calc(72*var(--u))]"
           style={{ paddingRight: INSET }}
         >
-          <p data-page-intro data-intro-item className="type-body max-w-[420px]">
+          <p data-page-intro data-intro-item className="type-body max-w-[calc(420*var(--u))]">
             {hero?.intro}
           </p>
           <ConsultationForm email={contact?.email ?? ""} />
@@ -112,9 +112,9 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
         <div className="container-page flex flex-col items-center gap-space-2xl">
           <div className="flex flex-col items-center gap-space-lg text-center">
             <Eyebrow data-fade>{page?.faq?.eyebrow ?? common("faq")}</Eyebrow>
-            <h2 id="faq-title" data-lines className="type-heading-sm max-w-[620px]">{page?.faq?.title}</h2>
+            <h2 id="faq-title" data-lines className="type-heading-sm max-w-[calc(620*var(--u))]">{page?.faq?.title}</h2>
           </div>
-          <Faq items={(page?.faq?.items ?? []).filter(Boolean)} className="w-full max-w-[664px]" />
+          <Faq items={(page?.faq?.items ?? []).filter(Boolean)} className="w-full max-w-[calc(664*var(--u))]" />
         </div>
       </section>
     </PageShell>

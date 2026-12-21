@@ -54,8 +54,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 const GALLERY_LAYOUT = [
   { cell: "lg:col-span-8 lg:self-end", ratio: "aspect-[768/520]" },
   { cell: "lg:col-span-4 lg:self-end", ratio: "aspect-[4/5]" },
-  { cell: "lg:col-span-4 lg:col-start-3 lg:mt-[56px]", ratio: "aspect-[4/5]" },
-  { cell: "lg:col-span-6 lg:mt-[56px]", ratio: "aspect-[568/420]" },
+  { cell: "lg:col-span-4 lg:col-start-3 lg:mt-[calc(56*var(--u))]", ratio: "aspect-[4/5]" },
+  { cell: "lg:col-span-6 lg:mt-[calc(56*var(--u))]", ratio: "aspect-[568/420]" },
 ];
 
 /** Two lines: everything before the last word, then the last word ("Street / Coffee"). */
@@ -100,7 +100,7 @@ export default async function CaseStudyPage({ params }: Params) {
       <AlternateSlugs slugs={page.slugs} />
 
       {/* 01 Project hero */}
-      <section className="container-page flex flex-col gap-space-3xl pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[72px]">
+      <section className="container-page flex flex-col gap-space-3xl pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[calc(72*var(--u))]">
         <div className="grid-12 items-end gap-y-space-xl">
           <div className={`col-span-12 flex flex-col gap-space-lg ${horeca ? "lg:col-span-7" : "lg:col-span-8"}`}>
             <Eyebrow data-page-intro data-intro-item>
@@ -121,7 +121,7 @@ export default async function CaseStudyPage({ params }: Params) {
               data-page-intro
               data-intro-item
               className={`type-lead col-span-12 pb-space-sm ${
-                horeca ? "max-w-[440px] lg:col-span-5 lg:col-start-8 lg:justify-self-end" : "max-w-[380px] lg:col-span-4 lg:col-start-9"
+                horeca ? "max-w-[calc(440*var(--u))] lg:col-span-5 lg:col-start-8 lg:justify-self-end" : "max-w-[calc(380*var(--u))] lg:col-span-4 lg:col-start-9"
               }`}
             >
               {page.lead}
@@ -137,7 +137,7 @@ export default async function CaseStudyPage({ params }: Params) {
           aria-label={page.hero.alt || t("heroImage")}
           data-page-intro
           data-intro-media
-          className="relative aspect-[1440/860] max-h-[100svh] min-h-[380px] w-full overflow-clip"
+          className="relative aspect-[1440/860] max-h-[100svh] min-h-[calc(380*var(--u))] w-full overflow-clip"
         >
           <div data-parallax className="absolute inset-0">
             <Image
@@ -165,7 +165,7 @@ export default async function CaseStudyPage({ params }: Params) {
             <ul className="grid-12 gap-y-space-lg">
               {gallery.map((g) => (
                 <li key={g._key} className={`col-span-12 ${g.wide ? "sm:col-span-8" : "sm:col-span-4"}`}>
-                  <div data-wipe className="relative aspect-[400/520] overflow-clip bg-surface-alt sm:h-[min(520px,60vw)] sm:aspect-auto">
+                  <div data-wipe className="relative aspect-[400/520] overflow-clip bg-surface-alt sm:h-[min(calc(520*var(--u)),60vw)] sm:aspect-auto">
                     <Image
                       src={g.image!.src!}
                       alt={g.image!.alt ?? ""}
@@ -184,7 +184,7 @@ export default async function CaseStudyPage({ params }: Params) {
           <section aria-labelledby="gallery-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
             <SectionBorder />
             <div className="container-page">
-              <div className="flex flex-wrap justify-between gap-space-md pb-[64px]">
+              <div className="flex flex-wrap justify-between gap-space-md pb-[calc(64*var(--u))]">
                 <h2 id="gallery-title" className="type-label text-ink-muted">
                   {t("galleryNumbered", { number: String(body.length + 1).padStart(2, "0") })}
                 </h2>
@@ -249,16 +249,16 @@ function Section({ section: s }: { section: CaseStudySection }) {
     case "conceptSection":
       return (
         <section aria-labelledby={`${s._key}-title`} className="container-page grid-12 gap-y-space-4xl py-space-5xl">
-          <div className="col-span-12 flex flex-col gap-[40px] lg:col-span-7">
+          <div className="col-span-12 flex flex-col gap-[calc(40*var(--u))] lg:col-span-7">
             {s.intro?.eyebrow && <Eyebrow data-fade>{s.intro.eyebrow}</Eyebrow>}
-            <h2 id={`${s._key}-title`} data-lines className="type-heading-sm max-w-[640px]">
+            <h2 id={`${s._key}-title`} data-lines className="type-heading-sm max-w-[calc(640*var(--u))]">
               {s.intro?.title}
             </h2>
-            {s.intro?.text && <p data-fade className="type-body max-w-[520px]">{s.intro.text}</p>}
-            {s.points?.length ? <NumberedList items={s.points} className="mt-space-md max-w-[584px]" /> : null}
+            {s.intro?.text && <p data-fade className="type-body max-w-[calc(520*var(--u))]">{s.intro.text}</p>}
+            {s.points?.length ? <NumberedList items={s.points} className="mt-space-md max-w-[calc(584*var(--u))]" /> : null}
           </div>
           {s.sketch?.src && (
-            <figure className="col-span-12 flex flex-col gap-space-md sm:col-span-8 lg:col-span-4 lg:col-start-9 lg:pt-[180px]">
+            <figure className="col-span-12 flex flex-col gap-space-md sm:col-span-8 lg:col-span-4 lg:col-start-9 lg:pt-[calc(180*var(--u))]">
               <div className="border border-dashed border-line p-[var(--inset-frame-padding)]">
                 <div data-wipe className="relative aspect-[418/528] overflow-clip bg-surface">
                   <Image

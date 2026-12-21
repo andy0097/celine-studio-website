@@ -58,7 +58,7 @@ export default function CtaConversation({
     <section
       data-cta
       aria-labelledby="cta-title"
-      className="relative flex min-h-[600px] items-center justify-center overflow-clip py-space-5xl lg:h-[760px]"
+      className="relative flex min-h-[calc(600*var(--u))] items-center justify-center overflow-clip py-space-5xl lg:h-[calc(760*var(--u))]"
     >
       <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
       <Drawing d={RAYS} data-cta-rays="" />
@@ -66,7 +66,7 @@ export default function CtaConversation({
         <Drawing d={ROOM} />
       </div>
 
-      <div className="relative flex w-[min(760px,calc(100%-2*var(--content-inset)))] flex-col items-center gap-[28px] text-center">
+      <div className="relative flex w-[min(calc(760*var(--u)),calc(100%-2*var(--content-inset)))] flex-col items-center gap-[calc(28*var(--u))] text-center">
         <span data-cta-fig>
           <Fig>{fig}</Fig>
         </span>

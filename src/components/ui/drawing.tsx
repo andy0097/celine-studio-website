@@ -8,7 +8,7 @@ import { Fig } from "./labels";
  */
 export function DimensionLine({ fig, className = "" }: { fig?: ReactNode; className?: string }) {
   return (
-    <div className={`relative h-[18px] ${className}`}>
+    <div className={`relative h-[calc(18*var(--u))] ${className}`}>
       <span data-dim-line className="absolute inset-x-0 top-1/2 h-[var(--stroke-hairline)] origin-left bg-current" />
       <span data-tick className="absolute top-1/2 left-0 h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-current" />
       <span data-tick className="absolute top-1/2 left-full h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-current" />
@@ -49,7 +49,7 @@ export function CropMarks({
       {dimension && (
         <DimensionLine
           fig={dimension === true ? undefined : dimension}
-          className="absolute inset-x-0 top-[calc(-1*var(--dimension-line-offset)-9px)] text-ink"
+          className="absolute inset-x-0 top-[calc(-1*var(--dimension-line-offset)-9*var(--u))] text-ink"
         />
       )}
     </div>
