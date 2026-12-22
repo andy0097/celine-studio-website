@@ -1,46 +1,38 @@
-import { DocumentIcon } from "@sanity/icons/Document";
 import { HomeIcon } from "@sanity/icons/Home";
-import { defineArrayMember, defineField, defineType, type FieldDefinition } from "sanity";
+import { defineArrayMember, defineField, type FieldDefinition } from "sanity";
+import { button, headline, image, images, imageSide, limit, linked, linkedOne, page, section, subheadline } from "../fields";
 import { localized } from "../localized";
 
 /**
- * One singleton per static page. Fields mirror the page's sections, in
- * order, and hold only text and content choices; layout and motion stay in
- * the components. Document id = type name (see structure.ts).
+ * One singleton per static page, made of the sections you see on it, in
+ * order (see ../fields.ts). Layout and motion stay in the components.
  */
 
-/* ---------- Helpers ---------- */
+type Member = { type: string; name?: string; fields?: unknown[]; preview?: { select: Record<string, string> } };
 
-function refs(name: string, title: string, to: string, options: { max?: number; description?: string } = {}): FieldDefinition {
-  return defineField({
+const list = (name: string, title: string, member: Member, description?: string, max?: number) =>
+  defineField({
     name,
     title,
     type: "array",
-    description: options.description,
-    of: [defineArrayMember({ type: "reference", to: [{ type: to }] })],
-    validation: (rule) => (options.max ? rule.max(options.max).unique() : rule.unique()),
+    description,
+    of: [defineArrayMember(member as never)],
+    validation: (rule) => (max ? rule.max(max) : rule),
   }) as FieldDefinition;
-}
 
-function section(name: string, title: string, fields: FieldDefinition[], description?: string): FieldDefinition {
-  return defineField({ name, title, type: "object", description, options: { collapsible: true }, fields }) as FieldDefinition;
-}
+/* ---------- Sections shared by several pages ---------- */
 
-const titleField = (required = true) => localized("title", "Title", { required });
-const intro = () => localized("intro", "Intro", { kind: "text" });
-const ctaLabel = (description?: string) => localized("ctaLabel", "Button label", { description });
-const image = (title = "Image") => defineField({ name: "image", title, type: "figure" }) as FieldDefinition;
-
-function page(name: string, title: string, fields: FieldDefinition[], icon = DocumentIcon) {
-  return defineType({
-    name,
-    title,
-    type: "document",
-    icon,
-    fields: [...fields, defineField({ name: "seo", type: "seo" })],
-    preview: { prepare: () => ({ title }) },
+const closing = (backgrounds: "all" | "light" = "all") =>
+  section("cta", "Closing invitation", [headline({ multiline: true }), subheadline("Optional: a line under the headline."), button()], {
+    backgrounds,
+    description: "Anything left empty comes from Site settings, where the invitation shared by every page is written.",
   });
-}
+
+const faq = () =>
+  section("faq", "Questions", [headline(), subheadline(), linked("items", "Linked questions", "faq"), button()], {
+    backgrounds: "all",
+    settings: [limit(20)],
+  });
 
 /* ---------- Pages ---------- */
 
@@ -48,222 +40,229 @@ export const homePage = page(
   "homePage",
   "Home",
   [
-    section("hero", "Hero", [
-      localized("tagline", "Tagline", { description: "“Residential & HORECA interior design”." }),
-      ctaLabel(),
-      defineField({
-        name: "slides",
-        title: "Reference projects",
-        type: "array",
-        description: "Shown over the full-screen hero image. The first photo is the hero render; its sketch is drawn during the intro.",
-        of: [
-          defineArrayMember({
+    section(
+      "hero",
+      "Opening",
+      [
+        headline({ description: "Beside the image, e.g. “Residential & HORECA interior design”." }),
+        button(),
+        list(
+          "slides",
+          "Reference projects",
+          {
             name: "heroSlide",
             type: "object",
             fields: [
               localized("title", "Title", { required: true }),
-              localized("location", "Location"),
-              defineField({ name: "image", title: "Photo (full screen)", type: "figure", validation: (rule) => rule.required() }),
-              defineField({
-                name: "panel",
-                title: "Panel image",
-                type: "figure",
-                description: "The framed image beside the list: the sketch when there is one, otherwise a detail crop. Never a filtered photo.",
-              }),
-              defineField({ name: "caseStudy", title: "Case study", type: "reference", to: [{ type: "caseStudy" }] }),
+              localized("location", "City"),
+              image("image", "Photo (full screen)", { required: true }),
+              image("panel", "Framed image", { description: "Beside the list. Empty = the photo’s drawing." }),
+              linkedOne("project", "Linked project", "caseStudy"),
             ],
-            preview: { select: { title: "title.ro", subtitle: "location.ro", media: "image.photo.image" } },
-          }),
-        ],
-        validation: (rule) => rule.min(1).max(5),
-      }) as FieldDefinition,
-    ]),
-    section("categories", "Residential / HORECA", [
-      refs("residential", "Residential projects", "caseStudy", { max: 3 }),
-      refs("horeca", "HORECA projects", "caseStudy", { max: 3 }),
-    ]),
-    section("customElements", "Custom elements", [
-      titleField(),
-      defineField({
-        name: "items",
-        type: "array",
-        of: [
-          defineArrayMember({
-            name: "customElement",
-            type: "object",
-            fields: [localized("title", "Title", { required: true }), image("Detail photo (3:4)")],
-            preview: { select: { title: "title.ro", media: "image.photo.image" } },
-          }),
-        ],
-      }) as FieldDefinition,
-    ]),
-    section("process", "Our process", [
-      titleField(),
-      defineField({ name: "paragraphs", type: "array", of: [defineArrayMember({ type: "localeText" })] }) as FieldDefinition,
-      ctaLabel("Links to the Process page."),
-      image("Showcase image"),
-    ]),
-    section("testimonials", "Testimonials", [titleField(), refs("items", "Testimonials", "testimonial")]),
+            preview: { select: { title: "title.ro", subtitle: "location.ro", media: "image.image" } },
+          },
+          "Over the full-screen photo, five at most. The first photo opens the site, and its drawing is drawn while the page loads.",
+          5,
+        ),
+      ],
+      { canHide: false },
+    ),
+    section(
+      "customElements",
+      "Custom elements",
+      [
+        headline(),
+        subheadline(),
+        list("items", "Pieces", {
+          name: "customElement",
+          type: "object",
+          fields: [localized("title", "Title", { required: true }), image("image", "Detail photo (3:4)", { required: true })],
+          preview: { select: { title: "title.ro", media: "image.image" } },
+        }),
+        button(),
+      ],
+      { backgrounds: "light" },
+    ),
+    section(
+      "projects",
+      "Residential / HORECA",
+      [
+        linked("residential", "Linked Residential projects", "caseStudy", { max: 3, category: "residential", description: "Three at most, in this order." }),
+        linked("horeca", "Linked HORECA projects", "caseStudy", { max: 3, category: "horeca", description: "Three at most, in this order." }),
+      ],
+      { backgrounds: "light" },
+    ),
+    section(
+      "process",
+      "Our process",
+      [headline(), list("paragraphs", "Paragraphs", { type: "localeText" }), button(), image("image", "Large image")],
+      { backgrounds: "light" },
+    ),
+    section(
+      "testimonials",
+      "Testimonials",
+      [headline(), subheadline(), linked("items", "Linked testimonials", "testimonial"), button()],
+      { backgrounds: "light", settings: [limit(12)] },
+    ),
+    closing("light"),
   ],
   HomeIcon,
 );
 
 export const residentialPage = page("residentialPage", "Residential", [
-  section("hero", "Hero", [
-    titleField(),
-    intro(),
-    defineField({ name: "services", title: "What we do", type: "localeStringList" }) as FieldDefinition,
-    ctaLabel(),
-    image("Hero image"),
-  ]),
-  section("projects", "Completed projects", [
-    titleField(),
-    refs("items", "Projects", "caseStudy", { description: "Order on the page; empty = all residential case studies." }),
-  ]),
-  section("onSite", "On-site consultancy band", [
-    titleField(),
-    localized("text", "Paragraph", { kind: "text" }),
-    ctaLabel(),
-    image("Background image"),
-  ]),
-  defineField({ name: "testimonial", type: "reference", to: [{ type: "testimonial" }] }) as FieldDefinition,
+  section("hero", "Opening", [headline({ required: true }), subheadline(), button(), image()], { canHide: false, backgrounds: "all" }),
+  section(
+    "projects",
+    "Completed projects",
+    [
+      headline({ description: "Not shown on the page: screen readers announce the list with it." }),
+      linked("items", "Linked projects", "caseStudy", { category: "residential", description: "In this order. Empty = all Residential projects." }),
+    ],
+    { backgrounds: "all", settings: [limit(12)] },
+  ),
+  section("testimonial", "Testimonial", [linkedOne("item", "Linked testimonial", "testimonial")], { backgrounds: "all" }),
+  section("onSite", "On-site consultancy", [headline(), subheadline(), button(), image("image", "Background image")]),
+  closing(),
 ]);
 
 export const horecaPage = page("horecaPage", "HORECA", [
-  section("hero", "Hero", [titleField(), intro(), ctaLabel(), image("Hero image")]),
-  defineField({
-    name: "projects",
-    title: "Projects",
-    type: "array",
-    description: "Three rows beside a full-height photo. The first one is open when the page loads.",
-    of: [
-      defineArrayMember({
-        name: "horecaProject",
-        type: "object",
-        fields: [
-          defineField({
-            name: "caseStudy",
-            title: "Case study",
-            type: "reference",
-            to: [{ type: "caseStudy" }],
-            options: { filter: 'category == "horeca"' },
-            validation: (rule) => rule.required(),
-          }),
-          defineField({
-            name: "image",
-            title: "Full-height photo",
-            type: "figure",
-            description: "A tall photo works best. Empty = the case study’s cover. The caption is shown under it, after “FIG. 01”.",
-          }),
-        ],
-        preview: { select: { title: "caseStudy.title.ro", subtitle: "caseStudy.kind.ro", media: "image.photo.image" } },
+  section("hero", "Opening", [headline({ required: true }), subheadline(), button(), image()], { canHide: false, backgrounds: "all" }),
+  section(
+    "projects",
+    "Projects",
+    [
+      headline({ description: "Not shown on the page: screen readers announce the list with it." }),
+      linked("items", "Linked projects", "caseStudy", {
+        max: 3,
+        category: "horeca",
+        description: "Three rows beside a full-height photo (each project’s “Tall photo”). The first is open when the page loads.",
       }),
     ],
-    validation: (rule) => rule.max(3),
-  }) as FieldDefinition,
-  section("numbers", "Numbers", [
-    localized("title", "Headline", { kind: "text", description: "One sentence, about two lines. A new line here is a new line on the page." }),
-  ]),
-  section("timeline", "Timeline", [
-    localized("title", "Headline", { kind: "text", description: "A new line here is a new line on the page." }),
-    defineField({
-      name: "steps",
-      type: "array",
-      of: [defineArrayMember({ type: "titledText" })],
-      validation: (rule) => rule.max(5).warning("The line has room for five steps"),
-    }) as FieldDefinition,
-  ]),
-  defineField({
-    name: "testimonial",
-    type: "reference",
-    to: [{ type: "testimonial" }],
-    description: "Shown beside the testimonial’s own photo (3:4), for example the owner.",
-  }) as FieldDefinition,
-  section(
-    "cta",
-    "Closing invitation",
-    [localized("fig", "FIG. label"), localized("title", "Title", { kind: "text" }), localized("buttonLabel", "Button label")],
-    "Empty = the shared one from Site settings.",
+    { backgrounds: "all" },
   ),
+  section("numbers", "Numbers", [headline({ multiline: true, description: "One sentence, about two lines. A new line here is a new line on the page." }), subheadline()], {
+    backgrounds: "all",
+  }),
+  section(
+    "timeline",
+    "Timeline",
+    [headline({ multiline: true }), subheadline(), list("steps", "Steps", { type: "titledText" }, "The line has room for five.", 5), button()],
+    { backgrounds: "all" },
+  ),
+  section(
+    "testimonial",
+    "Testimonial",
+    [linkedOne("item", "Linked testimonial", "testimonial", { description: "Shown beside its own photo (3:4), for example the owner." })],
+    { backgrounds: "all", settings: [imageSide()] },
+  ),
+  closing(),
 ]);
 
 export const processPage = page("processPage", "Process", [
-  section("hero", "Hero", [titleField(), intro(), localized("note", "Note", { kind: "text" }), ctaLabel()]),
-  defineField({
-    name: "steps",
-    type: "array",
-    of: [
-      defineArrayMember({
+  section("hero", "Opening", [headline({ required: true }), subheadline(), button()], { canHide: false, backgrounds: "all" }),
+  section(
+    "steps",
+    "Stages",
+    [
+      list("items", "Stages", {
         name: "processStep",
         type: "object",
         fields: [
           localized("title", "Title", { required: true }),
           localized("text", "Text", { kind: "text" }),
           defineField({ name: "receive", title: "What you receive", type: "localeStringList" }),
-          defineField({ name: "image", title: "Image", type: "figure", description: "Shown at 3:2. Empty = the placeholder that is there now." }),
+          image("image", "Image (3:2)"),
         ],
-        preview: { select: { title: "title.ro", subtitle: "text.ro" } },
+        preview: { select: { title: "title.ro", subtitle: "text.ro", media: "image.image" } },
       }),
     ],
-  }) as FieldDefinition,
-  section("services", "All our services", [titleField(false), localized("text", "Paragraph", { kind: "text" })], "The stages come from Site settings → Services."),
-  section("faq", "FAQ", [titleField(false), refs("items", "Questions", "faq")]),
+    { backgrounds: "all" },
+  ),
+  section(
+    "services",
+    "All our services",
+    [
+      headline(),
+      subheadline(),
+      defineField({ name: "items", title: "Services", type: "localeStringList" }) as FieldDefinition,
+      images("photos", "Photos between the services", { max: 3, description: "Three fill the empty cells of the grid on wide screens. Bright photos work best." }),
+      button(),
+    ],
+    { backgrounds: "all" },
+  ),
+  faq(),
+  closing(),
 ]);
 
 export const studioPage = page("studioPage", "Studio", [
-  section("hero", "Hero", [titleField(), intro(), image("Studio portrait"), localized("since", "Since", { description: "“Since 2015”." })]),
-  section("philosophy", "Our philosophy", [
-    titleField(false),
-    intro(),
-    defineField({ name: "principles", type: "array", of: [defineArrayMember({ type: "titledText" })] }) as FieldDefinition,
-  ]),
+  section("hero", "Opening", [headline({ required: true }), subheadline(), image(), localized("since", "Since", { description: "At the end of the image’s line, e.g. “Since 2015”." })], {
+    canHide: false,
+    backgrounds: "all",
+  }),
+  section("philosophy", "Philosophy", [headline(), subheadline(), defineField({ name: "principles", title: "Principles", type: "localeStringList" }) as FieldDefinition], {
+    backgrounds: "all",
+  }),
   section("work", "Our work", [
-    titleField(false),
-    defineField({
-      name: "images",
-      type: "array",
-      description: "Three staggered columns of two, filled left to right.",
-      of: [
-        defineArrayMember({
-          name: "workImage",
-          type: "object",
-          fields: [image(), defineField({ name: "tall", title: "Tall", type: "boolean", initialValue: false })],
-          preview: { select: { title: "image.photo.name", media: "image.photo.image" } },
-        }),
-      ],
-      validation: (rule) => rule.max(6),
-    }) as FieldDefinition,
-    ctaLabel("“See all projects”."),
+    headline({ description: "Not shown on the page: screen readers announce the photos with it." }),
+    list(
+      "images",
+      "Images",
+      {
+        name: "workImage",
+        type: "object",
+        fields: [
+          image("image", "Image", { required: true }),
+          defineField({ name: "tall", title: "Tall", type: "boolean", initialValue: false }),
+        ],
+        preview: { select: { title: "image.name", subtitle: "image.description.ro", media: "image.image" } },
+      },
+      "Six at most: three columns of two, filled left to right.",
+      6,
+    ),
+    button(),
   ]),
-  section("team", "Team", [titleField(false), refs("members", "Members", "teamMember")]),
+  section("team", "Team", [headline(), subheadline(), linked("items", "Linked team members", "teamMember"), button()], { backgrounds: "all" }),
+  closing(),
 ]);
 
 export const onSitePage = page("onSitePage", "On-site consultancy", [
-  section("hero", "Hero", [titleField(), intro(), ctaLabel(), image()]),
+  section("hero", "Opening", [headline({ required: true }), subheadline(), button(), image()], { canHide: false, backgrounds: "all" }),
   section(
     "visit",
     "How a visit works",
-    [titleField(), defineField({ name: "steps", type: "array", of: [defineArrayMember({ type: "titledText" })] }) as FieldDefinition],
-    "Duration and fee come from Site settings → Services.",
+    [
+      headline(),
+      subheadline(),
+      localized("duration", "Duration", { description: "e.g. “2 hours”." }),
+      localized("fee", "Fee", { description: "e.g. “450 lei”." }),
+      list("steps", "Steps", { type: "titledText" }),
+      button(),
+    ],
+    { backgrounds: "all" },
   ),
-  section("faq", "FAQ", [titleField(false), refs("items", "Questions", "faq")]),
+  faq(),
+  closing(),
 ]);
 
 export const bookPage = page("bookPage", "Book a consultation", [
-  section("hero", "Hero", [titleField(), intro(), image()], "Form labels are interface text (message files), not content."),
-  refs("testimonials", "Testimonials", "testimonial", { description: "The slider under the form." }) as FieldDefinition,
-  section("faq", "FAQ", [titleField(false), refs("items", "Questions", "faq")]),
+  section("hero", "Form", [headline({ required: true }), subheadline("Above the form."), image()], {
+    canHide: false,
+    description: "The form’s own words (labels, thank-you message) are in Site settings → Website texts.",
+    settings: [imageSide()],
+  }),
+  section("testimonials", "Testimonials", [linked("items", "Linked testimonials", "testimonial")], { backgrounds: "all", settings: [limit(12)] }),
+  faq(),
 ]);
 
 export const privacyPage = page("privacyPage", "Privacy policy", [
-  titleField(),
-  defineField({ name: "updated", title: "Last updated", type: "date" }) as FieldDefinition,
-  defineField({
-    name: "sections",
-    type: "array",
-    of: [
-      defineArrayMember({
-        name: "privacySection",
+  section(
+    "text",
+    "Text",
+    [
+      headline({ required: true }),
+      defineField({ name: "updated", title: "Last updated", type: "date" }) as FieldDefinition,
+      list("chapters", "Chapters", {
+        name: "privacyChapter",
         type: "object",
         fields: [
           localized("title", "Title", { required: true }),
@@ -271,15 +270,16 @@ export const privacyPage = page("privacyPage", "Privacy policy", [
             name: "anchor",
             type: "slug",
             description: "The #link in the contents list.",
-            options: { source: (_doc, ctx) => (ctx.parent as { title?: { en?: string } })?.title?.en ?? "" },
+            options: { source: (_doc: unknown, ctx: { parent?: unknown }) => (ctx.parent as { title?: { en?: string } })?.title?.en ?? "" },
           }),
           localized("body", "Text", { kind: "blocks", required: true }),
         ],
         preview: { select: { title: "title.ro" } },
       }),
+      localized("note", "Note", { kind: "text", description: "Small print under the last chapter." }),
     ],
-  }) as FieldDefinition,
-  localized("note", "Note", { kind: "text", description: "Small print under the last section." }),
+    { canHide: false },
+  ),
 ]);
 
 export const pageTypes = [homePage, residentialPage, horecaPage, processPage, studioPage, onSitePage, bookPage, privacyPage];

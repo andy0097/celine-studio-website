@@ -11,9 +11,10 @@ import { Badge, Box, Button, Card, Container, Flex, Grid, Heading, Select, Spinn
 import { useToast } from "@sanity/ui/toast";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useClient } from "sanity";
-import { useRouter } from "sanity/router";
+import { useOpenDocument } from "../../components/useOpenDocument";
 import { apiVersion } from "../../env";
 import { useAdminApi } from "../leads/useAdminApi";
+import { takeWaitingPhoto } from "./open";
 
 type Provider = { id: string; title: string; model: string; cost: string; ready: boolean };
 type Status = {
@@ -47,7 +48,7 @@ const imageRef = (assetId: string) => ({ _type: "image", asset: { _type: "refere
 export function DrawingTool() {
   const api = useAdminApi();
   const toast = useToast();
-  const router = useRouter();
+  const openDocument = useOpenDocument();
   const client = useClient({ apiVersion });
   const drafts = useMemo(() => client.withConfig({ perspective: "drafts" }), [client]);
 
@@ -75,11 +76,23 @@ export function DrawingTool() {
       ),
     [api],
   );
-  const loadPhotos = useCallback(() => drafts.fetch<Photo[]>(PHOTOS_QUERY).then(setPhotos), [drafts]);
+  const loadPhotos = useCallback(
+    () =>
+      drafts.fetch<Photo[]>(PHOTOS_QUERY).then((list) => {
+        setPhotos(list);
+        return list;
+      }),
+    [drafts],
+  );
 
   useEffect(() => {
     loadStatus();
-    loadPhotos();
+    loadPhotos().then((list) => {
+      // Opened from an image ("Make a drawing"): start on that one
+      const wanted = takeWaitingPhoto();
+      const photo = wanted && list.find((p) => p._id.replace(/^drafts\./, "") === wanted);
+      if (photo) setSource({ kind: "photo", photo });
+    });
   }, [loadStatus, loadPhotos]);
 
   const shown = useMemo(() => {
@@ -182,7 +195,7 @@ export function DrawingTool() {
     await client.delete(attempt.assetId).catch(() => undefined);
   };
 
-  const openPhoto = (id: string) => router.navigateIntent("edit", { id, type: "photo" });
+  const openPhoto = (id: string) => openDocument("photo", id);
 
   const sourceUrl = source?.kind === "photo" ? source.photo.url : source?.url;
   const sourceName = source?.kind === "photo" ? source.photo.name : source?.name;
@@ -200,7 +213,7 @@ export function DrawingTool() {
                 Drawing generator
               </Heading>
               <Text size={1} muted>
-                Turn a photo into a Celine-style line drawing and save it as the image&apos;s sketch.
+                Turn a photo into a Celine-style line drawing and save it with the image.
               </Text>
             </Stack>
             {status && (

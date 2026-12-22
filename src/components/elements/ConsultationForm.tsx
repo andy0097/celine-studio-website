@@ -33,7 +33,7 @@ export default function ConsultationForm({ email }: { email: string }) {
     return (
       <div role="status" className="flex max-w-[524px] flex-col gap-space-lg border-t border-dashed border-ink/50 pt-space-xl">
         <p className="type-lead">{t("thanks")}</p>
-        <p className="type-body">{t("thanksText", { kind: type })}</p>
+        <p className="type-body">{t(type === "onSite" ? "thanksTextOnSite" : "thanksText")}</p>
       </div>
     );
   }

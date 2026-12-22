@@ -4,12 +4,13 @@ import { pageMetadata, type PageHref } from "@/i18n/metadata";
 import { caseLink, ROUTES, type Href } from "@/i18n/links";
 import type { Locale, StaticPathname } from "@/i18n/routing";
 import type { FooterContent } from "@/components/layout/Footer";
-import type { CaseStudyCard, Seo, Settings } from "./content-types";
+import { stegaClean } from "next-sanity";
+import type { CaseStudyCard, SectionFields, Seo, Settings } from "./content-types";
 import { getContent, type FetchMode } from "./fetch";
 import { SETTINGS_QUERY } from "./queries";
 
 /**
- * Site settings (contact, stages, closing CTA, footer, default SEO).
+ * Site settings (contact, closing invitation, footer, default search settings).
  * Null when the dataset has no `siteSettings` document in the current
  * perspective: preview never falls back to the seed (see fetch.ts).
  */
@@ -17,13 +18,24 @@ export function getSettings(locale: Locale, mode?: FetchMode) {
   return getContent<Settings | null>(SETTINGS_QUERY, locale, mode);
 }
 
-/** Props for the closing CTA (CtaConversation) from Site settings. */
-export function ctaProps(settings: Settings | null) {
-  const cta = settings?.cta;
-  return cta ? { title: cta.title, cta: cta.buttonLabel } : {};
+/** What CtaConversation shows: the page's own closing invitation, with whatever it leaves empty from Site settings. */
+export function ctaProps(own: SectionFields | null | undefined, settings: Settings | null) {
+  const shared = settings?.cta;
+  const button = own?.button?.label ? { ...own.button, page: own.button.page ?? shared?.button?.page ?? null } : shared?.button;
+  return {
+    title: own?.headline || shared?.headline || "",
+    text: own?.subheadline || shared?.subheadline,
+    button: button ? { ...button, style: own?.button?.style ?? button.style } : null,
+  };
 }
 
-/** Where a case study links to: its page, or its category while it has none. */
+/** The linked items a section shows: all of them, or as many as its "How many to show" says. */
+export function shown<T>(section: { items: T[] | null; limit?: number | null } | null | undefined): T[] {
+  const items = section?.items ?? [];
+  return section?.limit ? items.slice(0, section.limit) : items;
+}
+
+/** Where a project links to: its page, or its category while it has none. */
 export function cardHref(card: Pick<CaseStudyCard, "slug" | "hasPage" | "category">): Href {
   return caseLink(card) ?? (card.category === "horeca" ? ROUTES.horeca : ROUTES.residential);
 }
@@ -47,7 +59,7 @@ export async function footerContent(settings: Settings | null): Promise<FooterCo
       phone: contact?.phone ?? null,
       address: contact?.address ?? null,
     },
-    projects: (f?.projects ?? []).filter(Boolean).map((p) => ({
+    projects: (f?.projects ?? []).map((p) => ({
       key: p._id,
       title: p.title,
       tag: p.category === "horeca" ? "horeca" : "res",
@@ -58,25 +70,27 @@ export async function footerContent(settings: Settings | null): Promise<FooterCo
     tagline: f?.tagline ?? "",
     year: await currentYear(),
     legal: (f?.legalLinks ?? []).flatMap((l): FooterContent["legal"] => {
-      if (l.kind === "external" && l.url) return [{ label: l.label, external: l.url }];
-      if (l.kind === "caseStudy" && l.slug) return [{ label: l.label, href: caseLink({ s: l.slug, p: true })! }];
-      if (l.kind === "page" && l.page && PAGE_LINKS[l.page]) return [{ label: l.label, href: PAGE_LINKS[l.page] }];
+      const kind = stegaClean(l.kind);
+      if (kind === "external" && l.url) return [{ label: l.label, external: l.url }];
+      if (kind === "caseStudy" && l.slug) return [{ label: l.label, href: caseLink({ s: l.slug, p: true })! }];
+      if (kind === "page" && l.page && PAGE_LINKS[l.page]) return [{ label: l.label, href: PAGE_LINKS[l.page] }];
       return [];
     }),
   };
 }
 
 /** The parts of a page's content its metadata falls back to. */
-type PageText = { seo: Seo; title?: string | null; hero?: { title?: string | null; intro?: string | null } | null };
+type Opening = { headline?: string | null; subheadline?: string | null } | null;
+type PageText = { seo: Seo; hero?: Opening; text?: Opening };
 
-/** `generateMetadata` of a static page: its SEO fields, else its title and intro, else the site defaults. */
+/** `generateMetadata` of a static page: its SEO fields, else its headline and sub-headline, else the site defaults. */
 export function pageSeo(href: StaticPathname, query: string) {
   return async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> => {
     const locale = (await params).locale as Locale;
     const [page, settings] = await Promise.all([getContent<PageText | null>(query, locale), getSettings(locale)]);
     return seoMetadata(href, locale, page?.seo ?? null, {
-      title: page?.hero?.title ?? page?.title,
-      description: page?.hero?.intro,
+      title: page?.hero?.headline ?? page?.text?.headline,
+      description: page?.hero?.subheadline,
       defaults: settings?.seo,
     });
   };
@@ -94,5 +108,6 @@ export function seoMetadata(
   const meta = pageMetadata(href, locale, { title, description });
   const image = seo?.image || fallback.defaults?.image;
   if (image) meta.openGraph = { ...meta.openGraph, images: [{ url: image, width: 1200, height: 630 }] };
+  if (seo?.noIndex) meta.robots = { index: false, follow: true };
   return meta;
 }

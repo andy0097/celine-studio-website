@@ -25,6 +25,7 @@ export default function Photo({
     <Image
       src={image.src}
       alt={image.alt ?? ""}
+      data-sanity={image.edit}
       fill
       priority={priority}
       sizes={sizes}

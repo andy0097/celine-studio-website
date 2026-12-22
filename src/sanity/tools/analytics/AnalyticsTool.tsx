@@ -200,9 +200,6 @@ export function AnalyticsTool() {
         <Stack gap={5}>
           <Flex align="flex-end" justify="space-between" gap={4} wrap="wrap">
             <Stack gap={3}>
-              <Text size={1} muted>
-                Celine Studio admin
-              </Text>
               <Heading as="h1" size={4}>
                 Analytics
               </Heading>

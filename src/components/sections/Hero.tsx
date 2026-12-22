@@ -6,9 +6,10 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import ProjectsOverlay from "./ProjectsOverlay";
 import { revealOnTop } from "@/components/motion/stack";
-import { ROUTES, type Href } from "@/i18n/links";
+import type { Href } from "@/i18n/links";
+import type { SectionButton } from "@/sanity/lib/content-types";
 import type { SketchImageData } from "@/components/elements/SketchImage";
-import { TextLink } from "@/components/elements/links";
+import ActionLink from "@/components/elements/ActionLink";
 import PageGuides from "@/components/elements/PageGuides";
 import MainNav from "@/components/layout/MainNav";
 import { WORDMARK, heroAssetsReady, playHeroIntro } from "@/components/motion/heroIntro";
@@ -50,7 +51,7 @@ export type HeroSlide = {
  * section, so they stay on screen for the rest of the page. The motion itself
  * is in motion/heroIntro and motion/heroScroll.
  */
-export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; ctaLabel: string; slides: HeroSlide[] }) {
+export default function Hero({ tagline, button, slides }: { tagline: string; button: SectionButton | null | undefined; slides: HeroSlide[] }) {
   const scope = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
@@ -156,6 +157,7 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
                 <Image
                   key={project.key}
                   data-project-photo={i}
+                  data-sanity={project.photo.edit}
                   src={project.photo.src}
                   alt={i === active ? project.photo.alt : ""}
                   fill
@@ -186,7 +188,7 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
             <p data-intro data-side-item className="type-lead tracking-normal">
               {tagline}
             </p>
-            <TextLink data-intro data-side-item href={ROUTES.book}>{ctaLabel}</TextLink>
+            <ActionLink data-intro data-side-item button={button} />
           </div>
         </div>
 

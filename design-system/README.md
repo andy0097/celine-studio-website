@@ -25,5 +25,4 @@ Design parameters are typed against the generated token names, so `tsc` rejects 
 Adding a component: build it from existing components and tokens, write its meta entry next to it,
 make sure it's in the registry.
 
-Fed from here (planned): the /admin component library and style guide, the property panel,
-the Claude Design sync (`design:sync`), the component registry and the AI agent.
+Fed from here: the /admin style guide and the section background colours. Planned: the Claude Design sync (`design:sync`).

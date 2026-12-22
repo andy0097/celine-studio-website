@@ -20,7 +20,7 @@ export const pagesStructure: StructureResolver = (S) =>
       ),
     );
 
-/** A plain list of one document type, e.g. all case studies. */
+/** A plain list of one document type, e.g. all projects. */
 export function typeStructure(type: string, title: string, templates?: string[]): StructureResolver {
   return (S) => {
     const list = S.documentTypeList(type).title(title);

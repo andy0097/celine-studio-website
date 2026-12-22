@@ -3,11 +3,10 @@
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import type { FaqItem } from "@/sanity/lib/content-types";
 import { PlusMinus } from "./icons";
 
 gsap.registerPlugin(useGSAP);
-
-export type FaqItem = { q: string; a: string };
 
 /**
  * Accordion with dashed row dividers (the open row's line at 50%, others at
@@ -47,10 +46,10 @@ export default function Faq({ items, className = "" }: { items: FaqItem[]; class
     <div ref={root} data-stagger className={`flex flex-col border-b border-dashed border-ink/20 ${className}`}>
       {items.map((item, i) => {
         const isOpen = i === open;
-        const id = `faq-${i}-${item.q.length}`;
+        const id = `faq-${item._id}`;
         return (
           <div
-            key={item.q}
+            key={item._id}
             className={`border-t border-dashed transition-colors duration-500 ${isOpen ? "border-ink/50" : "border-ink/20"}`}
           >
             <h3>
@@ -61,12 +60,12 @@ export default function Faq({ items, className = "" }: { items: FaqItem[]; class
                 onClick={() => setOpen(isOpen ? null : i)}
                 className="type-body flex w-full items-center justify-between gap-space-lg py-space-lg text-left"
               >
-                {item.q}
+                {item.question}
                 <PlusMinus open={isOpen} />
               </button>
             </h3>
             <div id={id} data-faq-panel role="region" className={`overflow-hidden ${i === 0 ? "" : "h-0"}`}>
-              <p className="type-link-list max-w-[640px] pb-space-xl text-ink-muted">{item.a}</p>
+              <p className="type-link-list max-w-[640px] pb-space-xl text-ink-muted">{item.answer}</p>
             </div>
           </div>
         );

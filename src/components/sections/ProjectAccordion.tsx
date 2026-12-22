@@ -27,7 +27,7 @@ const STRIP_COUNT = 3;
  * leaves those out).
  */
 function stripImages(p: CaseStudyRow): { img: Img; repeat: boolean }[] {
-  const all = [p.image, ...(p.gallery ?? [])].filter((img): img is Img => !!img?.src);
+  const all = [p.cover, ...(p.gallery ?? [])].filter((img): img is Img => !!img?.src);
   const seen = new Set<string>();
   const unique = all.filter((img) => (seen.has(img.src!) ? false : (seen.add(img.src!), true)));
   if (!unique.length) return [];

@@ -4,6 +4,7 @@ import { evaluate, parse } from "groq-js";
 import { resolvePerspectiveFromCookies, type LivePerspective } from "next-sanity/live";
 import type { Locale } from "@/i18n/routing";
 import { SEED_DATASET } from "../seed";
+import { withEditTargets } from "./edit";
 import { sanityFetch } from "./live";
 
 /** What a fetch needs from the request: draft mode decides perspective and click-to-edit markers. */
@@ -22,8 +23,27 @@ export async function getFetchMode(): Promise<FetchMode> {
   return { perspective: perspective ?? "drafts", stega: true };
 }
 
-/** Tag on every content query; the publish webhook (api/revalidate) refreshes it as a backstop to Sanity Live. */
+/** Tag on every content query. */
 export const CONTENT_TAG = "sanity-content";
+
+/** Tag on every query that reads this type of document; the publish webhook (api/revalidate) refreshes only those. */
+export const typeTag = (type: string) => `sanity-type:${type}`;
+
+/** The document types a query reads: from its own filters, and from the fields it follows to other documents. */
+const LINKED_TYPES: [pattern: RegExp, type: string][] = [
+  [/_type == "caseStudy"|cover->|project->|caseStudy->/, "caseStudy"],
+  [/sketch\.asset->/, "photo"],
+  [/clientName/, "testimonial"],
+  [/question/, "faq"],
+  [/portrait/, "teamMember"],
+];
+export function typesIn(query: string) {
+  const singleton = query.match(/^\*\[_id == "(\w+)"\]/)?.[1];
+  return [...(singleton ? [singleton] : []), ...LINKED_TYPES.filter(([pattern]) => pattern.test(query)).map(([, type]) => type)];
+}
+
+/** Tag on queries that read documents of any type. */
+export const ANY_TYPE_TAG = "sanity-type:any";
 
 function isEmpty(data: unknown) {
   return data == null || (Array.isArray(data) && data.length === 0);
@@ -46,11 +66,13 @@ async function fromSeed<T>(query: string, params: Record<string, unknown>): Prom
  */
 async function cachedQuery<T>(query: string, params: Record<string, unknown>, mode: FetchMode): Promise<T> {
   "use cache";
-  cacheTag(CONTENT_TAG);
+  const types = typesIn(query);
+  // A query over every type (pages hidden from search) is refreshed by any change
+  cacheTag(CONTENT_TAG, ...(types.length ? types.map(typeTag) : [ANY_TYPE_TAG]));
   const preview = mode.perspective !== "published";
   try {
     const { data } = await sanityFetch({ query, params, perspective: mode.perspective, stega: mode.stega });
-    if (!isEmpty(data) || preview) return data as T;
+    if (!isEmpty(data) || preview) return (mode.stega ? withEditTargets(data) : data) as T;
   } catch (error) {
     if (preview) throw error;
     console.warn(`[sanity] fetch failed, using seed content: ${(error as Error).message}`);

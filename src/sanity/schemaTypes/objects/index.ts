@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { SearchInput } from "../../components/SearchInput";
 import { localized } from "../localized";
 
 /**
@@ -18,32 +19,41 @@ export const PAGE_ROUTES = [
   { title: "Privacy policy", value: "/privacy" },
 ];
 
-/** A use of an image from the image library, with an optional caption (e.g. "FIG. 01 — Living room"). */
-export const figure = defineType({
-  name: "figure",
-  title: "Image",
+/** A section's button. Without a text there is no button. */
+export const button = defineType({
+  name: "button",
+  title: "Button",
   type: "object",
+  options: { collapsible: false },
   fields: [
+    localized("label", "Text", { description: "Empty = no button." }),
+    defineField({ name: "page", title: "Opens", type: "string", options: { list: PAGE_ROUTES } }),
     defineField({
-      name: "photo",
-      title: "Image",
-      type: "reference",
-      to: [{ type: "photo" }],
-      description: "Pick from the image library. Alt text and the sketch come with the image.",
-      validation: (rule) => rule.required(),
+      name: "style",
+      title: "Look",
+      type: "string",
+      options: {
+        list: [
+          { title: "Primary (filled)", value: "primary" },
+          { title: "Secondary (underlined)", value: "secondary" },
+        ],
+        layout: "radio",
+      },
     }),
-    localized("caption", "Caption", { description: "Optional, e.g. “FIG. 01 — Living room, Apartment Oradea”." }),
   ],
-  preview: {
-    select: { title: "photo.name", subtitle: "caption.ro", media: "photo.image" },
-  },
+  validation: (rule) =>
+    rule.custom((value: { label?: { ro?: string }; page?: string } | undefined) =>
+      value?.label?.ro && !value.page ? "Choose the page the button opens" : true,
+    ),
+  preview: { select: { title: "label.ro", subtitle: "page" } },
 });
 
-/** A link to a page, a case study or another website. */
+/** A link to a page, a project or another website. */
 export const link = defineType({
   name: "link",
   title: "Link",
   type: "object",
+  options: { collapsible: false },
   fields: [
     localized("label", "Label", { required: true }),
     defineField({
@@ -53,7 +63,7 @@ export const link = defineType({
       options: {
         list: [
           { title: "A page", value: "page" },
-          { title: "A case study", value: "caseStudy" },
+          { title: "A project", value: "caseStudy" },
           { title: "Another website", value: "external" },
         ],
         layout: "radio",
@@ -72,14 +82,12 @@ export const link = defineType({
     }),
     defineField({
       name: "caseStudy",
-      title: "Case study",
+      title: "Project",
       type: "reference",
       to: [{ type: "caseStudy" }],
       hidden: ({ parent }) => parent?.kind !== "caseStudy",
       validation: (rule) =>
-        rule.custom((value, ctx) =>
-          (ctx.parent as { kind?: string })?.kind === "caseStudy" && !value ? "Choose a case study" : true,
-        ),
+        rule.custom((value, ctx) => ((ctx.parent as { kind?: string })?.kind === "caseStudy" && !value ? "Choose a project" : true)),
     }),
     defineField({
       name: "url",
@@ -95,25 +103,56 @@ export const link = defineType({
   preview: { select: { title: "label.ro", subtitle: "kind" } },
 });
 
-/** Title + short text (service stages, value points, principles, visit steps). */
+/** Title + short text (timeline and visit steps). */
 export const titledText = defineType({
   name: "titledText",
   title: "Title and text",
   type: "object",
+  options: { collapsible: false },
   fields: [localized("title", "Title", { required: true }), localized("text", "Text", { kind: "text" })],
   preview: { select: { title: "title.ro", subtitle: "text.ro" } },
 });
 
-/** Search and social preview. Empty fields fall back to the page's own title and the site defaults. */
+/** Extra schema markup must be a JSON object (or a list of them) that says what it describes. */
+export function checkSchemaMarkup(value: string | undefined): true | string {
+  if (!value?.trim()) return true;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch (e) {
+    return `This is not valid JSON: ${(e as Error).message}`;
+  }
+  const nodes = Array.isArray(parsed) ? parsed : [parsed];
+  const ok = nodes.length > 0 && nodes.every((n) => n && typeof n === "object" && !Array.isArray(n) && ("@type" in n || "@graph" in n));
+  return ok || "Every object needs an “@type”, e.g. { \"@type\": \"Event\" }";
+}
+
+/** Search and sharing. Empty fields fall back to the page's own headline and the site defaults. */
 export const seo = defineType({
   name: "seo",
   title: "Search & sharing",
   type: "object",
-  options: { collapsible: true, collapsed: true },
+  options: { collapsible: false },
+  components: { input: SearchInput },
   fields: [
-    localized("title", "Title", { description: "About 50–60 characters." }),
-    localized("description", "Description", { kind: "text", description: "About 120–160 characters." }),
-    defineField({ name: "image", title: "Sharing image", type: "image", description: "1200 × 630." }),
+    localized("title", "Title in Google", { description: "Best between 30 and 60 characters. Empty = the page’s headline." }),
+    localized("description", "Description in Google", { kind: "text", description: "Best between 70 and 160 characters." }),
+    defineField({ name: "image", title: "Sharing image", type: "image", description: "Shown when the page is shared on WhatsApp, Facebook or LinkedIn. 1200 × 630." }),
+    defineField({
+      name: "noIndex",
+      title: "Hide from Google",
+      type: "boolean",
+      description: "The page stays online, but search engines leave it out.",
+    }),
+    defineField({
+      name: "schemaMarkup",
+      title: "Extra schema markup (advanced)",
+      type: "text",
+      rows: 6,
+      description:
+        "Optional JSON-LD. The site already writes the usual markup from its content: the studio and its contact details, breadcrumbs, questions and projects. Add here only what is missing.",
+      validation: (rule) => rule.custom(checkSchemaMarkup),
+    }),
   ],
 });
 
@@ -125,4 +164,4 @@ export const localeStringList = defineType({
   of: [defineArrayMember({ type: "localeString" })],
 });
 
-export const objectTypes = [figure, link, titledText, seo, localeStringList];
+export const objectTypes = [button, link, titledText, seo, localeStringList];

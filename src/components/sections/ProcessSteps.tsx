@@ -1,7 +1,8 @@
-import Image from "next/image";
+import Photo from "@/components/elements/Photo";
 import { useTranslations } from "next-intl";
 import NumberedList from "@/components/elements/NumberedList";
 import { Caption } from "@/components/elements/labels";
+import type { Img } from "@/sanity/lib/content-types";
 
 type Step = {
   _key: string;
@@ -9,8 +10,7 @@ type Step = {
   text: string | null;
   /** What the client gets at the end of the stage. */
   receive: string[] | null;
-  /** Decorative, so it has no alt text. `position` is its focus point. */
-  image?: { src: string; position?: string } | null;
+  image?: Img | null;
 };
 
 /** The stages of the process: a large number, the stage with its image and text, and what the client receives. */
@@ -34,12 +34,12 @@ export default function ProcessSteps({ steps }: { steps: Step[] }) {
                 <span className="sr-only">{t("stage", { number: i + 1 })}</span>
                 {step.title}
               </h2>
-              {step.image && (
+              {step.image?.src && (
                 <figure className="flex flex-col gap-[var(--caption-gap)]">
                   <div data-wipe className="relative aspect-[3/2] w-full overflow-clip">
-                    <Image src={step.image.src} alt="" fill sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" className="object-cover" style={{ objectPosition: step.image.position }} />
+                    <Photo image={step.image} sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" />
                   </div>
-                  <Caption number={i + 1} />
+                  <Caption number={i + 1} text={step.image.caption} />
                 </figure>
               )}
               <p className="type-link-list text-ink-muted">{step.text}</p>

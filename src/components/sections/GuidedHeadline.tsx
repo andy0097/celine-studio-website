@@ -18,7 +18,7 @@ const LINES_MASK = `repeating-linear-gradient(to bottom, transparent 0 ${CAP}, #
  * a guide at each side of the text, a dimension line with a FIG. label over
  * it and another measuring its height.
  */
-export default function GuidedHeadline({ title, fig }: { /** New lines are kept. */ title: string; fig: string }) {
+export default function GuidedHeadline({ title, text, fig }: { /** New lines are kept. */ title: string; text?: string | null; fig: string }) {
   return (
     <section
       aria-labelledby="numbers-title"
@@ -55,6 +55,11 @@ export default function GuidedHeadline({ title, fig }: { /** New lines are kept.
           <Tick className="top-full left-1/2" />
         </div>
       </div>
+      {text && (
+        <div className="container-page relative pt-space-2xl">
+          <p data-fade className="type-link-list max-w-[420px]">{text}</p>
+        </div>
+      )}
     </section>
   );
 }

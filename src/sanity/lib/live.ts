@@ -1,6 +1,6 @@
 import { createClient } from "next-sanity";
 import { defineLive } from "next-sanity/live";
-import { apiVersion, dataset, projectId } from "../env";
+import { adminUrl, apiVersion, dataset, projectId } from "../env";
 
 /**
  * Sanity Live: `sanityFetch` tags every cached query with the documents it
@@ -17,7 +17,7 @@ const client = createClient({
   apiVersion,
   useCdn: true,
   perspective: "published",
-  stega: { studioUrl: "/admin" },
+  stega: { studioUrl: adminUrl },
 });
 
 const token = process.env.SANITY_API_READ_TOKEN;

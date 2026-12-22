@@ -7,6 +7,8 @@ export type SketchImageData = {
   position?: string;
   /** Paired line drawing (same framing), wiped in on hover. */
   sketch?: string;
+  /** Opens the image in the live preview (data-sanity). */
+  edit?: string;
 };
 
 /**
@@ -29,6 +31,7 @@ export default function SketchImage({
       <Image
         src={image.src}
         alt={image.alt}
+        data-sanity={image.edit}
         fill
         sizes={sizes}
         loading={priority ? "eager" : "lazy"}
@@ -40,7 +43,7 @@ export default function SketchImage({
           aria-hidden
           className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:[clip-path:inset(0)] group-focus-visible:[clip-path:inset(0)] motion-reduce:transition-none"
         >
-          <Image src={image.sketch} alt="" fill sizes={sizes} className="bg-surface object-cover" style={{ objectPosition: image.position }} />
+          <Image src={image.sketch} alt="" fill sizes={sizes} data-sanity={image.edit} className="bg-(--base-surface) object-cover" style={{ objectPosition: image.position }} />
         </div>
       )}
     </>
