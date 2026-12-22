@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import SectionBorder from "@/components/layout/SectionBorder";
-import NumberedList from "@/components/sections/NumberedList";
-import { Caption } from "@/components/ui/labels";
-import SketchImage from "@/components/ui/SketchImage";
+import NumberedList from "@/components/elements/NumberedList";
+import { Caption } from "@/components/elements/labels";
+import SketchImage from "@/components/elements/SketchImage";
 import type { Img } from "@/sanity/lib/content-types";
 import { NO_IMAGE, toImage } from "@/sanity/lib/image";
 

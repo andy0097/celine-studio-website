@@ -1,12 +1,14 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@/i18n/navigation";
-import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
-import { TextLink } from "@/components/ui/links";
+import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
+import { TextLink } from "@/components/elements/links";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { ArrowUpRight } from "@/components/elements/icons";
 import { useTranslations } from "next-intl";
 import type { Href } from "@/i18n/links";
 
@@ -28,14 +30,6 @@ export type Category = {
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-function Arrow() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="shrink-0">
-      <path d="M2 12L12 2M5 2h7v7" fill="none" stroke="currentColor" style={{ strokeWidth: "var(--stroke-icon)" }} />
-    </svg>
-  );
-}
-
 function ProjectCard({ project }: { project: CategoryProject }) {
   return (
     <Link data-card href={project.href} className="group invisible col-span-12 block sm:col-span-4 lg:col-span-3">
@@ -45,7 +39,7 @@ function ProjectCard({ project }: { project: CategoryProject }) {
       </div>
       <div data-card-caption className="mt-[var(--card-caption-gap)] flex items-start justify-between gap-space-md">
         <span className="type-label-caption">{project.title}</span>
-        <Arrow />
+        <ArrowUpRight />
       </div>
     </Link>
   );
@@ -197,11 +191,7 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
       className="relative bg-surface pt-[var(--section-border-offset)] pb-[calc(var(--spacing-space-5xl)+var(--spacing-space-xs))]"
     >
       {/* Page guides + section top border */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <span className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)]" />
-        <span className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)]" />
-        <span data-cat-line className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left" />
-      </div>
+      <PageGuides border={{ "data-cat-line": true }} />
 
       {CATEGORIES.map((category, i) => (
         <div key={category.slug}>

@@ -1,15 +1,16 @@
+import PageGuides from "@/components/elements/PageGuides";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { caseLink, ROUTES } from "@/i18n/links";
-import Hero, { type HeroSlide } from "@/components/hero/Hero";
-import CustomElements from "@/components/custom-elements/CustomElements";
-import Categories, { type Category } from "@/components/categories/Categories";
-import Process from "@/components/process/Process";
-import Testimonials from "@/components/testimonials/Testimonials";
+import Hero, { type HeroSlide } from "@/components/sections/Hero";
+import CustomElements from "@/components/sections/CustomElements";
+import Categories, { type Category } from "@/components/sections/Categories";
+import Process from "@/components/sections/Process";
+import Testimonials from "@/components/sections/Testimonials";
 import CtaConversation from "@/components/sections/CtaConversation";
 import PageMotion from "@/components/motion/PageMotion";
-import Footer from "@/components/footer/Footer";
+import Footer from "@/components/layout/Footer";
 import SectionGap from "@/components/layout/SectionGap";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { HOME_QUERY } from "@/sanity/lib/queries";
@@ -91,10 +92,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         <SectionGap />
         {/* The closing invitation of every page, with the page guides and motion PageShell gives it elsewhere */}
         <div data-page className="relative bg-surface">
-          <div aria-hidden className="pointer-events-none absolute inset-0">
-            <span className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)]" />
-            <span className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)]" />
-          </div>
+          <PageGuides />
           <CtaConversation {...ctaProps(settings)} />
           <PageMotion />
         </div>

@@ -1,13 +1,13 @@
 import type { ComponentMeta } from "@/design-system/types";
 
-/** Inventory: the homepage sections (each in its own folder under components/). */
+/** Inventory: the homepage sections (components/sections). */
 export const HOME_SECTIONS: ComponentMeta[] = [
   {
     name: "Hero",
     kind: "section",
     group: "Home",
     summary: "Home hero with the loading intro: CELINE / STUDIO scrambles in, the sketch is drawn and turns into the render; on scroll the image grows full screen and the reference projects appear.",
-    source: { file: "src/components/hero/Hero.tsx" },
+    source: { file: "src/components/sections/Hero.tsx" },
     uses: ["ProjectsOverlay"],
     props: {
       tagline: { type: "text", label: "Tagline", localized: true },
@@ -30,7 +30,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     kind: "component",
     group: "Home",
     summary: "Reference projects over the full-screen hero image: numbered list on the left, drawing panel on the right; hover swaps photo and panel.",
-    source: { file: "src/components/hero/ProjectsOverlay.tsx" },
+    source: { file: "src/components/sections/ProjectsOverlay.tsx" },
     uses: [],
     props: { projects: { type: "list", label: "Reference projects", of: "caseStudy reference", max: 5 } },
     design: { rowStyle: { type: "typeStyle", label: "Row style", value: "type-lead" } },
@@ -46,7 +46,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     kind: "section",
     group: "Home",
     summary: "\"Custom elements that we have designed\": sticky headline with three framed detail images scrolling up over it (left / centre / right), as in Testimonials.",
-    source: { file: "src/components/custom-elements/CustomElements.tsx" },
+    source: { file: "src/components/sections/CustomElements.tsx" },
     uses: ["CropMarks", "Caption", "SketchImage"],
     props: {
       title: { type: "text", label: "Title", localized: true },
@@ -65,7 +65,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     kind: "section",
     group: "Home",
     summary: "Residential / HORECA rows; closed at first, hovering (or tapping) a row opens its projects above it, hovering a project wipes it into its sketch.",
-    source: { file: "src/components/categories/Categories.tsx" },
+    source: { file: "src/components/sections/Categories.tsx" },
     uses: ["SketchImage", "TextLink"],
     props: { categories: { type: "list", label: "Categories", of: "{ name (localized), projects: caseStudy[] }", min: 2, max: 2 } },
     design: { titleStyle: { type: "typeStyle", label: "Category style", value: "type-display-tight" } },
@@ -81,7 +81,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     kind: "section",
     group: "Home",
     summary: "\"Our process\" intro, then the showcase image opens from a stripe to a band to the full screen.",
-    source: { file: "src/components/process/Process.tsx" },
+    source: { file: "src/components/sections/Process.tsx" },
     uses: [],
     props: {
       paragraphs: { type: "list", label: "Paragraphs", of: "text (localized)", max: 2 },
@@ -99,7 +99,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     kind: "section",
     group: "Home",
     summary: "\"Kind words from our clients\": sticky headline with framed testimonial cards scrolling over it.",
-    source: { file: "src/components/testimonials/Testimonials.tsx" },
+    source: { file: "src/components/sections/Testimonials.tsx" },
     uses: ["CropMarks", "SketchImage"],
     props: { items: { type: "list", label: "Testimonials", of: "testimonial reference", min: 2 } },
     design: { titleStyle: { type: "typeStyle", label: "Title style", value: "type-display" } },

@@ -1,11 +1,11 @@
 import type { Locale } from "@/design-system/types";
 import { ROUTES } from "@/i18n/links";
-import type { SketchImageData } from "@/components/ui/SketchImage";
-import type { HeroSlide } from "@/components/hero/Hero";
-import type { CustomElement } from "@/components/custom-elements/CustomElements";
-import type { CategoryProject } from "@/components/categories/Categories";
-import type { HomeTestimonial } from "@/components/testimonials/Testimonials";
-import type { FooterContent } from "@/components/footer/Footer";
+import type { SketchImageData } from "@/components/elements/SketchImage";
+import type { HeroSlide } from "@/components/sections/Hero";
+import type { CustomElement } from "@/components/sections/CustomElements";
+import type { CategoryProject } from "@/components/sections/Categories";
+import type { HomeTestimonial } from "@/components/sections/Testimonials";
+import type { FooterContent } from "@/components/layout/Footer";
 
 /**
  * What the component library needs beyond the `samples` in the *.meta.ts

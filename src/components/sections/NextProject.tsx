@@ -1,3 +1,4 @@
+import SectionBorder from "@/components/layout/SectionBorder";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Href } from "@/i18n/links";
@@ -7,7 +8,7 @@ export default function NextProject({ label, href }: { label: string; href: Href
   const t = useTranslations("Common");
   return (
     <section aria-label={t("nextProject")} className="relative">
-      <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
+      <SectionBorder edge />
       <Link href={href} className="group container-page flex flex-wrap items-center justify-between gap-space-lg py-space-2xl">
         <span className="type-label text-ink-muted">{t("nextProject")}</span>
         <span data-fade className="flex items-center gap-space-lg">

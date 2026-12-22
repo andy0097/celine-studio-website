@@ -1,5 +1,6 @@
+import SectionBorder from "@/components/layout/SectionBorder";
 import { useTranslations } from "next-intl";
-import Attribution from "@/components/ui/Attribution";
+import Attribution from "@/components/elements/Attribution";
 
 /** A client quote, centred in a quiet band (Residential, case studies). Text as on Home. */
 export default function QuoteCentred({
@@ -16,7 +17,7 @@ export default function QuoteCentred({
   const t = useTranslations("Common");
   return (
     <section aria-label={t("clientTestimonial")} className="relative py-space-5xl lg:py-space-6xl">
-      <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
+      <SectionBorder edge />
       <figure className="container-page flex flex-col items-center gap-space-xl">
         <blockquote
           data-lines

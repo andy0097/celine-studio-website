@@ -4,9 +4,9 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { caseLink } from "@/i18n/links";
-import { Caption, Tag } from "@/components/ui/labels";
-import SketchImage from "@/components/ui/SketchImage";
-import { TextLink } from "@/components/ui/links";
+import { Caption, Tag } from "@/components/elements/labels";
+import SketchImage from "@/components/elements/SketchImage";
+import { TextLink } from "@/components/elements/links";
 import type { CaseStudyCard, Img } from "@/sanity/lib/content-types";
 import { toImage } from "@/sanity/lib/image";
 

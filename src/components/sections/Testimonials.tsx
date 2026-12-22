@@ -1,11 +1,12 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { CropMarks } from "@/components/ui/drawing";
-import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
+import { CropMarks } from "@/components/elements/drawing";
+import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 
 /** A client quote on the home page (homePage.testimonials in Sanity). */
 export type HomeTestimonial = {
@@ -94,11 +95,7 @@ export default function Testimonials({ title, items: TESTIMONIALS }: { title: st
       }
     >
       {/* Page guides + section top border */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <span className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)]" />
-        <span className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)]" />
-        <span data-t-guide="h" className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left" />
-      </div>
+      <PageGuides border={{ "data-t-guide": "h" }} />
 
       {/* Headline: sticky on desktop so the cards scroll up over it */}
       <div className="pt-space-5xl lg:sticky lg:top-0 lg:h-svh lg:pt-[23svh]">

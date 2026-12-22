@@ -1,5 +1,6 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,19 +9,12 @@ import { NAV as EXPLORE_LINKS, ROUTES, type Href } from "@/i18n/links";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
-import { ButtonLink } from "@/components/ui/links";
+import { ArrowRight } from "@/components/elements/icons";
+import { ButtonLink } from "@/components/elements/links";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const ANALYTICS_ENABLED = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID);
-
-function ArrowRight() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="shrink-0">
-      <path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" style={{ strokeWidth: "var(--stroke-icon)" }} />
-    </svg>
-  );
-}
 
 /** Column heading: small muted label, as in the design. */
 function Heading({ children, id, htmlFor }: { children: string; id?: string; htmlFor?: string }) {
@@ -84,11 +78,7 @@ export default function Footer({ content }: { content: FooterContent }) {
   return (
     <footer ref={root} id="contact" className="relative w-full overflow-clip bg-surface">
       {/* Page guides + section top border */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <span className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)]" />
-        <span className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)]" />
-        <span className="guide-h absolute inset-x-0 top-[var(--section-border-offset)]" />
-      </div>
+      <PageGuides border />
 
       {/* 1. Columns: side by side from xl; on small laptops the four would not fit */}
       <div className="container-page pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl)+var(--spacing-space-xs))] pb-space-5xl">
@@ -202,7 +192,7 @@ export default function Footer({ content }: { content: FooterContent }) {
                 )}
               </li>
             ))}
-            {/* Reopens the cookie banner (src/components/consent/CookieConsent.tsx). */}
+            {/* Reopens the cookie banner (src/components/layout/CookieConsent.tsx). */}
             {ANALYTICS_ENABLED && (
               <li>
                 <button type="button" onClick={() => window.dispatchEvent(new Event("cookie-settings"))} className="uppercase">

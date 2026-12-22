@@ -1,26 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ButtonLines } from "@/components/ui/drawing";
-import { ArrowUpRight } from "@/components/ui/icons";
+import Button from "@/components/elements/Button";
+import Field, { fieldInput as input } from "@/components/elements/Field";
 import { PROJECT_TYPES, type ProjectType } from "@/lib/leads/lead";
 import { submitLead, type LeadState } from "@/app/[locale]/(site)/book-a-consultation/actions";
-
-function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-[10px] border-b border-ink pb-[10px] transition-colors focus-within:border-ink">
-      <label htmlFor={id} className="type-label text-ink-muted">
-        {label}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-const input =
-  "type-link-list w-full bg-transparent font-normal outline-none placeholder:text-ink-subtle";
 
 const INITIAL: LeadState = { status: "idle" };
 
@@ -116,18 +102,9 @@ export default function ConsultationForm({ email }: { email: string }) {
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        aria-busy={pending}
-        className="type-link group/button relative flex w-full items-center justify-between bg-ink px-[22px] py-space-md text-surface disabled:opacity-60"
-      >
-        <ButtonLines />
+      <Button type="submit" arrow disabled={pending} aria-busy={pending} className="flex w-full items-center justify-between disabled:opacity-60">
         {pending ? t("sending") : t("submit")}
-        <span className="transition-transform duration-500 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5">
-          <ArrowUpRight />
-        </span>
-      </button>
+      </Button>
     </form>
   );
 }

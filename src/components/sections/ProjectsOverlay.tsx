@@ -1,5 +1,6 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useRef, type ComponentProps } from "react";
 import Image from "next/image";
 import gsap from "gsap";
@@ -7,7 +8,7 @@ import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { HeroSlide } from "./Hero";
-import { revealOnTop } from "./stack";
+import { revealOnTop } from "@/components/motion/stack";
 
 type Props = {
   slides: HeroSlide[];
@@ -51,11 +52,11 @@ export default function ProjectsOverlay({ slides: PROJECTS, active, onActivate }
       <div data-scroll-reveal data-proj-overlay className="bg-overlay-photo absolute inset-0" />
 
       {/* Guides, on dark */}
-      <div aria-hidden className="absolute inset-0 [--guide-color:var(--color-line-on-dark)]">
-        <span data-scroll-reveal data-proj-guide="v" className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)] origin-top" />
-        <span data-scroll-reveal data-proj-guide="v" className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)] origin-top" />
-        <span data-scroll-reveal data-proj-guide="h" className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left" />
-      </div>
+      <PageGuides
+        className="[--guide-color:var(--color-line-on-dark)]"
+        vertical={{ "data-scroll-reveal": true, "data-proj-guide": "v" }}
+        border={{ "data-scroll-reveal": true, "data-proj-guide": "h" }}
+      />
 
       {/* Content on the 12-column grid: list on 1–6, drawing panel on 9–12 */}
       <div className="container-page grid-12 absolute inset-x-0 bottom-space-4xl items-end">

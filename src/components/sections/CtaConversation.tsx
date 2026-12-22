@@ -1,5 +1,6 @@
-import { ButtonLink } from "@/components/ui/links";
-import Lines from "@/components/ui/Lines";
+import SectionBorder from "@/components/layout/SectionBorder";
+import { ButtonLink } from "@/components/elements/links";
+import Lines from "@/components/elements/Lines";
 import { ROUTES } from "@/i18n/links";
 
 /**
@@ -22,7 +23,7 @@ export default function CtaConversation({
       aria-labelledby="cta-title"
       className="relative flex min-h-[600px] items-center justify-center overflow-clip py-space-5xl lg:h-[760px] lg:py-0"
     >
-      <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
+      <SectionBorder edge />
 
       <div className="relative flex min-h-[300px] w-[calc(100%-2*var(--page-margin))] flex-col items-center justify-center gap-[28px] px-space-md py-space-2xl text-center lg:h-1/2 lg:w-5/9">
         <svg data-cta-room aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">

@@ -1,12 +1,13 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { CropMarks } from "@/components/ui/drawing";
-import { Caption } from "@/components/ui/labels";
-import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
+import { CropMarks } from "@/components/elements/drawing";
+import { Caption } from "@/components/elements/labels";
+import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 
 /** A close-up of a piece the studio designed (homePage.customElements in Sanity). 3:4 detail shots. */
 export type CustomElement = { key: string; title: string; image: SketchImageData };
@@ -119,10 +120,7 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
       style={{ "--ce-delay": OVER_HEADLINE_DELAY, "--ce-step": STEP } as CSSProperties}
     >
       {/* Page guides, continuing from the section above */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <span data-ce-guide className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)] origin-top" />
-        <span data-ce-guide className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)] origin-top" />
-      </div>
+      <PageGuides vertical={{ "data-ce-guide": true }} />
 
       {/* Headline: sticky at the centre of the screen on desktop, so the
           images scroll up over it */}

@@ -1,8 +1,9 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useRef } from "react";
 import Image from "next/image";
-import { TextLink } from "@/components/ui/links";
+import { TextLink } from "@/components/elements/links";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -110,11 +111,7 @@ export default function Process({
       className="relative bg-surface pt-[calc(var(--spacing-space-4xl)+var(--spacing-space-xs))]"
     >
       {/* Page guides + section top border, above the showcase image */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-        <span className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)]" />
-        <span className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)]" />
-        <span data-pr-border className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left" />
-      </div>
+      <PageGuides border={{ "data-pr-border": true }} className="pointer-events-none z-10" />
 
       <div className="container-page grid-12">
         <h2 id="process-title" data-pr-headline className="type-display col-span-12">

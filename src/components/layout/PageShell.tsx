@@ -1,3 +1,4 @@
+import PageGuides from "@/components/elements/PageGuides";
 import type { ReactNode } from "react";
 import PageMotion from "@/components/motion/PageMotion";
 
@@ -10,11 +11,7 @@ import PageMotion from "@/components/motion/PageMotion";
 export default function PageShell({ children }: { children: ReactNode }) {
   return (
     <main data-page className="relative w-full overflow-x-clip bg-surface">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <span data-page-intro data-guide="v" className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)] origin-top" />
-        <span data-page-intro data-guide="v" className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)] origin-top" />
-        <span data-page-intro data-guide="h" className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left" />
-      </div>
+      <PageGuides vertical={{ "data-page-intro": true, "data-guide": "v" }} border={{ "data-page-intro": true, "data-guide": "h" }} />
       {children}
       <PageMotion />
     </main>

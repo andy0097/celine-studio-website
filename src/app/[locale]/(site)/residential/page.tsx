@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
 import PageHero from "@/components/sections/PageHero";
 import PhotoBand from "@/components/sections/PhotoBand";
 import ProjectAccordion from "@/components/sections/ProjectAccordion";
+import OnSiteBand from "@/components/sections/OnSiteBand";
 import QuoteCentred from "@/components/sections/QuoteCentred";
 import CtaConversation from "@/components/sections/CtaConversation";
-import { TextLink } from "@/components/ui/links";
-import { ROUTES } from "@/i18n/links";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { RESIDENTIAL_QUERY } from "@/sanity/lib/queries";
 import type { ResidentialContent } from "@/sanity/lib/content-types";
-import { objectPosition } from "@/sanity/lib/image";
 import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
 import { quoteProps } from "@/components/sections/quote";
 
@@ -50,31 +47,7 @@ export default async function ResidentialPage({ params }: PageProps<"/[locale]/r
       {page?.testimonial && <QuoteCentred {...quoteProps(page.testimonial)} />}
 
       {/* 05 On-site consultancy, full bleed */}
-      <section
-        data-tone="dark"
-        aria-labelledby="onsite-title"
-        className="relative flex min-h-[640px] items-end overflow-clip py-space-4xl text-surface lg:h-[820px]"
-      >
-        <div data-parallax className="absolute inset-0">
-          {onSite?.image?.src && (
-            <Image src={onSite.image.src} alt={onSite.image.alt ?? ""} fill sizes="100vw" className="object-cover" style={{ objectPosition: objectPosition(onSite.image) }} />
-          )}
-        </div>
-        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,#1916189e_0%,#1916184d_55%,#19161861_100%)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 [--guide-color:var(--color-line-on-dark)]">
-          <span data-line-y className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)] origin-top" />
-          <span data-line-y className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)] origin-top" />
-        </div>
-        <div className="container-page relative grid-12 items-end gap-y-space-2xl">
-          <h2 id="onsite-title" data-lines className="type-display col-span-12 lg:col-span-9 lg:leading-[0.872]">
-            {onSite?.title}
-          </h2>
-          <div data-stagger className="col-span-12 flex max-w-[320px] flex-col gap-space-lg text-on-dark lg:col-span-3 lg:col-start-10">
-            <p className="type-link-list">{onSite?.text}</p>
-            <TextLink href={ROUTES.onSite}>{onSite?.ctaLabel}</TextLink>
-          </div>
-        </div>
-      </section>
+      {onSite && <OnSiteBand title={onSite.title} text={onSite.text} ctaLabel={onSite.ctaLabel} image={onSite.image} />}
 
       {/* 06 CTA */}
       <CtaConversation {...ctaProps(settings)} />

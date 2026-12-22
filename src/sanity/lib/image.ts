@@ -1,4 +1,4 @@
-import type { SketchImageData } from "@/components/ui/SketchImage";
+import type { SketchImageData } from "@/components/elements/SketchImage";
 import type { Img } from "./content-types";
 
 /** CSS object-position from the image's hotspot (its focus point in the Studio). */

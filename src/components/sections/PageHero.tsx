@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { TextLink } from "@/components/ui/links";
+import { TextLink } from "@/components/elements/links";
 import { ROUTES } from "@/i18n/links";
 
 /**

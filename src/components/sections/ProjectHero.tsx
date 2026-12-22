@@ -1,6 +1,5 @@
-import Image from "next/image";
+import Photo from "@/components/elements/Photo";
 import type { Img } from "@/sanity/lib/content-types";
-import { objectPosition } from "@/sanity/lib/image";
 
 /**
  * Opens a case study: the project's photo over the full screen with three
@@ -23,15 +22,7 @@ export default function ProjectHero({
       {image?.src && (
         <div data-page-intro data-intro-media className="absolute inset-0">
           <div data-parallax className="absolute inset-0">
-            <Image
-              src={image.src}
-              alt={image.alt ?? ""}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-              style={{ objectPosition: objectPosition(image) }}
-            />
+            <Photo image={image} priority />
           </div>
           {/* Keeps the header and the text readable on light photos */}
           <div aria-hidden className="absolute inset-0 bg-overlay-photo" />

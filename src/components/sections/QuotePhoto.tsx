@@ -1,7 +1,8 @@
+import SectionBorder from "@/components/layout/SectionBorder";
 import { useTranslations } from "next-intl";
-import Attribution from "@/components/ui/Attribution";
-import { CropMarks } from "@/components/ui/drawing";
-import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
+import Attribution from "@/components/elements/Attribution";
+import { CropMarks } from "@/components/elements/drawing";
+import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 
 /**
  * A client quote on the left, beside a portrait of the client (HORECA); text
@@ -16,7 +17,7 @@ export default function QuotePhoto({ quote, name, initials, project, image, fig 
       aria-label={t("clientTestimonial")}
       className="relative overflow-x-clip py-space-5xl lg:py-space-6xl"
     >
-      <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
+      <SectionBorder edge />
       <figure className="container-page grid-12 gap-y-space-5xl">
         <div className="contents lg:col-span-6 lg:flex lg:flex-col lg:justify-between lg:gap-space-3xl lg:py-space-xl">
           <blockquote data-lines className="type-body order-1 col-span-12 max-w-[540px]">

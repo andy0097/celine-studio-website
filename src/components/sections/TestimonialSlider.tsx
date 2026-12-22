@@ -5,8 +5,8 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
-import Attribution from "@/components/ui/Attribution";
-import { ArrowLeft, ArrowRight } from "@/components/ui/icons";
+import Attribution from "@/components/elements/Attribution";
+import { ArrowLeft, ArrowRight } from "@/components/elements/icons";
 
 gsap.registerPlugin(SplitText, useGSAP);
 
@@ -82,28 +82,32 @@ export default function TestimonialSlider({ quotes }: { quotes: Quote[] }) {
 
   const q = quotes[shown];
   return (
-    <div ref={root} className="flex flex-col gap-space-2xl">
-      <div className="flex items-center justify-end gap-space-lg">
-        <div className="flex items-center gap-space-lg">
-          <span className="type-label whitespace-nowrap tabular-nums" aria-hidden>
-            {String(index + 1).padStart(2, "0")} / {String(quotes.length).padStart(2, "0")}
-          </span>
-          <button type="button" onClick={() => goRef.current(-1)} aria-label={t("previous")} className="-m-space-xs p-space-xs transition-transform hover:-translate-x-0.5">
-            <ArrowLeft />
-          </button>
-          <button type="button" onClick={() => goRef.current(1)} aria-label={t("next")} className="-m-space-xs p-space-xs transition-transform hover:translate-x-0.5">
-            <ArrowRight />
-          </button>
+    <section aria-label={t("testimonials")} className="bg-surface-alt py-space-5xl lg:py-space-6xl">
+      <div className="container-page">
+        <div ref={root} className="flex flex-col gap-space-2xl">
+          <div className="flex items-center justify-end gap-space-lg">
+            <div className="flex items-center gap-space-lg">
+              <span className="type-label whitespace-nowrap tabular-nums" aria-hidden>
+                {String(index + 1).padStart(2, "0")} / {String(quotes.length).padStart(2, "0")}
+              </span>
+              <button type="button" onClick={() => goRef.current(-1)} aria-label={t("previous")} className="-m-space-xs p-space-xs transition-transform hover:-translate-x-0.5">
+                <ArrowLeft />
+              </button>
+              <button type="button" onClick={() => goRef.current(1)} aria-label={t("next")} className="-m-space-xs p-space-xs transition-transform hover:translate-x-0.5">
+                <ArrowRight />
+              </button>
+            </div>
+          </div>
+          {/* Keyed so each quote is a fresh element: SplitText rewrites its
+              children, which React must not try to update in place. */}
+          <figure data-fade aria-live="polite" className="flex flex-col gap-space-xl">
+            <blockquote key={shown} data-slide-quote className="type-body max-w-[602px]">
+              “{q.quote}”
+            </blockquote>
+            <Attribution data-slide-who initials={q.initials} name={q.name} project={q.project} />
+          </figure>
         </div>
       </div>
-      {/* Keyed so each quote is a fresh element: SplitText rewrites its
-          children, which React must not try to update in place. */}
-      <figure data-fade aria-live="polite" className="flex flex-col gap-space-xl">
-        <blockquote key={shown} data-slide-quote className="type-body max-w-[602px]">
-          “{q.quote}”
-        </blockquote>
-        <Attribution data-slide-who initials={q.initials} name={q.name} project={q.project} />
-      </figure>
-    </div>
+    </section>
   );
 }

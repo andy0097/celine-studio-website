@@ -1,8 +1,8 @@
 import type { ComponentMeta } from "./types";
-import { UI_COMPONENTS } from "@/components/ui/ui.meta";
+import { UI_COMPONENTS } from "@/components/elements/elements.meta";
 import { SECTION_COMPONENTS } from "@/components/sections/sections.meta";
 import { LAYOUT_COMPONENTS } from "@/components/layout/layout.meta";
-import { HOME_SECTIONS } from "@/components/home-sections.meta";
+import { HOME_SECTIONS } from "@/components/sections/home.meta";
 
 /**
  * Every component and section of the site, in library order. The admin

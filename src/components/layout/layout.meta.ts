@@ -1,6 +1,6 @@
 import type { ComponentMeta } from "@/design-system/types";
 
-/** Inventory: page chrome in components/layout and the footer. */
+/** Inventory: page chrome in components/layout. */
 export const LAYOUT_COMPONENTS: ComponentMeta[] = [
   {
     name: "SiteHeader",
@@ -21,7 +21,7 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     },
     pages: ["all inner pages"],
     motion: "Nav scrambles in on first load; colour switches over [data-tone] bands (PageMotion).",
-    notes: "Home builds the same header into its hero (components/hero/Hero.tsx). Both render entries with NavItem: Projects opens a submenu (Residential, HORECA, type-fig, bullet on the right) on hover / focus, first tap on touch.",
+    notes: "Home builds the same header into its hero (components/sections/Hero.tsx). Both render entries with NavItem: Projects opens a submenu (Residential, HORECA, type-fig, bullet on the right) on hover / focus, first tap on touch.",
   },
   {
     name: "PageShell",
@@ -69,7 +69,7 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     kind: "layout",
     group: "Page",
     summary: "Footer: contact and CTA, explore links with the RO / EN switch under Contact, projects, newsletter; the Celine wordmark rising out of its band; legal bar.",
-    source: { file: "src/components/footer/Footer.tsx" },
+    source: { file: "src/components/layout/Footer.tsx" },
     uses: ["Icons"],
     props: {
       contact: { type: "text", label: "Email, phone, address", localized: false },

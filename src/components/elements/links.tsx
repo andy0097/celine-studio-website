@@ -1,7 +1,7 @@
 import { Link } from "@/i18n/navigation";
 import type { ComponentProps, ReactNode } from "react";
 import { ButtonLines } from "./drawing";
-import { ArrowUpRight } from "./icons";
+import { ButtonArrow } from "./icons";
 
 type LinkProps = Omit<ComponentProps<typeof Link>, "className" | "children"> & {
   children: ReactNode;
@@ -20,9 +20,7 @@ export function TextLink({ children, className = "", ...props }: LinkProps) {
     >
       <ButtonLines className="-inset-x-space-xs -top-space-xs -bottom-[var(--stroke-hairline)] [--guide-color:color-mix(in_srgb,currentColor_50%,transparent)]" />
       {children}
-      <span className="transition-transform duration-500 group-hover/button:-translate-y-0.5 group-hover/button:translate-x-0.5">
-        <ArrowUpRight />
-      </span>
+      <ButtonArrow />
     </Link>
   );
 }
@@ -36,9 +34,7 @@ export function ButtonLink({ children, className = "", ...props }: LinkProps) {
     >
       <ButtonLines />
       {children}
-      <span className="transition-transform duration-500 group-hover/button:-translate-y-0.5 group-hover/button:translate-x-0.5">
-        <ArrowUpRight />
-      </span>
+      <ButtonArrow />
     </Link>
   );
 }

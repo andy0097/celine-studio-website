@@ -1,5 +1,6 @@
 "use client";
 
+import PageGuides from "@/components/elements/PageGuides";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
@@ -7,11 +8,11 @@ import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import ProjectsOverlay from "./ProjectsOverlay";
-import { revealOnTop } from "./stack";
+import { revealOnTop } from "@/components/motion/stack";
 import { useTranslations } from "next-intl";
 import { NAV as NAV_LINKS, ROUTES, type Href } from "@/i18n/links";
-import type { SketchImageData } from "@/components/ui/SketchImage";
-import { TextLink } from "@/components/ui/links";
+import type { SketchImageData } from "@/components/elements/SketchImage";
+import { TextLink } from "@/components/elements/links";
 import NavItem from "@/components/layout/NavItem";
 
 gsap.registerPlugin(ScrambleTextPlugin, ScrollTrigger, useGSAP);
@@ -421,23 +422,7 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
         className="relative h-svh min-h-[640px] w-full overflow-clip bg-surface"
       >
         {/* Page guides + section top border */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <span
-            data-intro
-            data-guide="v"
-            className="guide-v absolute top-0 bottom-0 left-[var(--page-guide)] origin-top"
-          />
-          <span
-            data-intro
-            data-guide="v"
-            className="guide-v absolute top-0 bottom-0 right-[var(--page-guide)] origin-top"
-          />
-          <span
-            data-intro
-            data-guide="h"
-            className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left"
-          />
-        </div>
+        <PageGuides vertical={{ "data-intro": true, "data-guide": "v" }} border={{ "data-intro": true, "data-guide": "h" }} />
 
         {/* Image: line drawing underneath, render on top */}
         <div

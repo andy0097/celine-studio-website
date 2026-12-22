@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
-import { DimensionLine } from "@/components/ui/drawing";
-import Lines from "@/components/ui/Lines";
+import { DimensionLine, Tick } from "@/components/elements/drawing";
+import Lines from "@/components/elements/Lines";
 
 /*
  * Where the capitals start and the baseline sits inside a type-heading line,
@@ -56,14 +56,5 @@ export default function GuidedHeadline({ title, fig }: { /** New lines are kept.
         </div>
       </div>
     </section>
-  );
-}
-
-/** A 45° end tick, centred on its position. */
-export function Tick({ className }: { className: string }) {
-  return (
-    <span
-      className={`absolute h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-current ${className}`}
-    />
   );
 }

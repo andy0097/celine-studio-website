@@ -1,5 +1,5 @@
 import SectionBorder from "@/components/layout/SectionBorder";
-import Faq, { type FaqItem } from "@/components/ui/Faq";
+import Faq, { type FaqItem } from "@/components/elements/Faq";
 
 /** FAQ, the same on every page that has one: title on the left half, accordion on the right. */
 export default function FaqSplit({ title, items }: { title: string; items: FaqItem[] }) {

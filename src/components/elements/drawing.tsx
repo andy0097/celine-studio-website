@@ -85,3 +85,12 @@ export function CropMarks({
     </div>
   );
 }
+
+/** A 45° end tick, centred on its position. */
+export function Tick({ className }: { className: string }) {
+  return (
+    <span
+      className={`absolute h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-current ${className}`}
+    />
+  );
+}

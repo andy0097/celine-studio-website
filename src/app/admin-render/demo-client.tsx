@@ -2,8 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
-import ProjectsOverlay from "@/components/hero/ProjectsOverlay";
-import type { HeroSlide } from "@/components/hero/Hero";
+import ProjectsOverlay from "@/components/sections/ProjectsOverlay";
+import type { HeroSlide } from "@/components/sections/Hero";
 
 /**
  * ProjectsOverlay on its own: on the site it sits over the hero once the

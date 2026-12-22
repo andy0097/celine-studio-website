@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
-import SectionBorder from "@/components/layout/SectionBorder";
 import PageHero from "@/components/sections/PageHero";
-import ServicesGrid from "@/components/sections/ServicesGrid";
+import VisitSteps from "@/components/sections/VisitSteps";
 import FaqSplit from "@/components/sections/FaqSplit";
 import CtaConversation from "@/components/sections/CtaConversation";
-import { Caption } from "@/components/ui/labels";
+import Photo from "@/components/elements/Photo";
+import { Caption } from "@/components/elements/labels";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { ON_SITE_QUERY } from "@/sanity/lib/queries";
 import type { OnSiteContent } from "@/sanity/lib/content-types";
-import { objectPosition } from "@/sanity/lib/image";
 import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/on-site-consultancy">): Promise<Metadata> {
@@ -43,40 +41,14 @@ export default async function OnSitePage({ params }: PageProps<"/[locale]/on-sit
       <PageHero long title={hero?.title} text={hero?.intro} ctaLabel={hero?.ctaLabel} className="pb-space-5xl">
         <figure className="flex flex-col gap-[var(--caption-gap)]">
           <div data-page-intro data-intro-media className="relative aspect-[396/520] max-w-[600px] overflow-clip">
-            {hero?.image?.src && (
-              <Image
-                src={hero.image.src}
-                alt={hero.image.alt ?? ""}
-                fill
-                priority
-                sizes="(min-width: 1024px) 500px, 100vw"
-                className="object-cover"
-                style={{ objectPosition: objectPosition(hero.image) }}
-              />
-            )}
+            <Photo image={hero?.image} priority sizes="(min-width: 1024px) 500px, 100vw" />
           </div>
           <Caption data-page-intro data-intro-item number={1} text={hero?.image?.caption} />
         </figure>
       </PageHero>
 
       {/* 02 How a visit works */}
-      <section aria-labelledby="visit-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
-        <SectionBorder />
-        <div className="container-page flex flex-col gap-[56px]">
-          <div className="flex flex-wrap items-end justify-between gap-space-xl">
-            <h2 id="visit-title" data-lines className="type-heading">{page?.visit?.title}</h2>
-            <dl data-stagger className="flex gap-space-2xl pb-space-xs">
-              {facts.map((f) => (
-                <div key={f.label} className="flex flex-col gap-[6px]">
-                  <dt className="type-label text-ink-muted">{f.label}</dt>
-                  <dd className="type-link-list">{f.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <ServicesGrid items={page?.visit?.steps ?? []} />
-        </div>
-      </section>
+      <VisitSteps title={page?.visit?.title ?? ""} steps={page?.visit?.steps ?? []} facts={facts} />
 
       {/* 03 FAQ */}
       <FaqSplit title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />

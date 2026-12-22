@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import SiteHeader from "@/components/layout/SiteHeader";
-import Footer from "@/components/footer/Footer";
+import Footer from "@/components/layout/Footer";
 import type { Locale } from "@/i18n/routing";
 import { getFetchMode } from "@/sanity/lib/fetch";
 import { footerContent, getSettings } from "@/sanity/lib/site";

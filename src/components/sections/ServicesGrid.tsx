@@ -1,4 +1,4 @@
-import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
+import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 
 type Service = { title: string; text: string | null };
 /** Decorative photos by their position in the three-column grid. */

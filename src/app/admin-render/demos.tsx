@@ -3,13 +3,17 @@ import { getTranslations } from "next-intl/server";
 import { getComponent } from "@/design-system/registry";
 import type { Locale } from "@/design-system/types";
 import { ROUTES } from "@/i18n/links";
-import { TextLink, ButtonLink } from "@/components/ui/links";
-import { Caption, Fig, Tag } from "@/components/ui/labels";
-import { CropMarks, DimensionLine } from "@/components/ui/drawing";
-import SketchImage from "@/components/ui/SketchImage";
-import Attribution from "@/components/ui/Attribution";
-import Faq, { type FaqItem } from "@/components/ui/Faq";
-import { ArrowLeft, ArrowRight, ArrowUpRight, PlusMinus } from "@/components/ui/icons";
+import { TextLink, ButtonLink } from "@/components/elements/links";
+import { Caption, Fig, Tag } from "@/components/elements/labels";
+import { CropMarks, DimensionLine } from "@/components/elements/drawing";
+import Button from "@/components/elements/Button";
+import Field, { fieldInput } from "@/components/elements/Field";
+import PageGuides from "@/components/elements/PageGuides";
+import Photo from "@/components/elements/Photo";
+import SketchImage from "@/components/elements/SketchImage";
+import Attribution from "@/components/elements/Attribution";
+import Faq, { type FaqItem } from "@/components/elements/Faq";
+import { ArrowLeft, ArrowRight, ArrowUpRight, PlusMinus } from "@/components/elements/icons";
 import CtaConversation from "@/components/sections/CtaConversation";
 import PageHero from "@/components/sections/PageHero";
 import PhotoBand from "@/components/sections/PhotoBand";
@@ -19,26 +23,34 @@ import StatementBehind from "@/components/sections/StatementBehind";
 import TeamOverHeadline, { type TeamMember } from "@/components/sections/TeamOverHeadline";
 import TimelineStrip from "@/components/sections/TimelineStrip";
 import QuotePhoto from "@/components/sections/QuotePhoto";
+import BookingSplit from "@/components/sections/BookingSplit";
+import LegalText from "@/components/sections/LegalText";
+import OnSiteBand from "@/components/sections/OnSiteBand";
+import ProcessSteps from "@/components/sections/ProcessSteps";
+import ProjectAccordion from "@/components/sections/ProjectAccordion";
+import ServicesBand from "@/components/sections/ServicesBand";
+import VisitSteps from "@/components/sections/VisitSteps";
+import WorkGrid from "@/components/sections/WorkGrid";
 import ServicesGrid from "@/components/sections/ServicesGrid";
 import ProjectHero from "@/components/sections/ProjectHero";
 import ProjectStage from "@/components/sections/ProjectStage";
-import NumberedList from "@/components/sections/NumberedList";
-import SplitHeading from "@/components/sections/SplitHeading";
+import NumberedList from "@/components/elements/NumberedList";
+import SplitHeading from "@/components/elements/SplitHeading";
 import QuoteCentred from "@/components/sections/QuoteCentred";
 import NextProject from "@/components/sections/NextProject";
 import FaqSplit from "@/components/sections/FaqSplit";
-import TestimonialSlider from "@/components/book/TestimonialSlider";
-import ConsultationForm from "@/components/book/ConsultationForm";
-import Contents from "@/components/privacy/Contents";
-import Hero from "@/components/hero/Hero";
-import CustomElements from "@/components/custom-elements/CustomElements";
-import Categories from "@/components/categories/Categories";
-import Process from "@/components/process/Process";
-import Testimonials from "@/components/testimonials/Testimonials";
+import TestimonialSlider from "@/components/sections/TestimonialSlider";
+import ConsultationForm from "@/components/elements/ConsultationForm";
+import Contents from "@/components/elements/Contents";
+import Hero from "@/components/sections/Hero";
+import CustomElements from "@/components/sections/CustomElements";
+import Categories from "@/components/sections/Categories";
+import Process from "@/components/sections/Process";
+import Testimonials from "@/components/sections/Testimonials";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SectionBorder from "@/components/layout/SectionBorder";
 import SectionGap from "@/components/layout/SectionGap";
-import Footer from "@/components/footer/Footer";
+import Footer from "@/components/layout/Footer";
 import type { Img } from "@/sanity/lib/content-types";
 import { ProjectsOverlayDemo, NoSubmit } from "./demo-client";
 import { CONTACT_EMAIL, FILL, IMAGES } from "./fixtures";
@@ -145,6 +157,41 @@ export const DEMOS: Record<string, Demo> = {
       );
     },
   },
+  Button: {
+    frame: "stage",
+    render: (l) => (
+      <div className="flex flex-wrap items-center gap-space-lg">
+        <Button>{str(s("Button", l).label)}</Button>
+        <Button outline>{str(s("Button", l).label)}</Button>
+      </div>
+    ),
+  },
+  Field: {
+    frame: "stage",
+    render: (l) => (
+      <div className="w-full max-w-[400px]">
+        <Field label={str(s("Field", l).label)} id="demo-field">
+          <input id="demo-field" placeholder={str(s("Field", l).placeholder)} className={fieldInput} />
+        </Field>
+      </div>
+    ),
+  },
+  Photo: {
+    frame: "stage",
+    render: (l) => (
+      <div className="relative aspect-[3/2] w-full max-w-[584px] overflow-clip bg-surface-alt">
+        <Photo image={asImg(IMAGES.living(l), 3 / 2)} sizes="584px" />
+      </div>
+    ),
+  },
+  PageGuides: {
+    frame: "bare",
+    render: () => (
+      <div className="relative min-h-[400px]">
+        <PageGuides border />
+      </div>
+    ),
+  },
   ConsultationForm: {
     frame: "stage",
     render: () => (
@@ -200,6 +247,102 @@ export const DEMOS: Record<string, Demo> = {
         })}
       />
     ),
+  },
+  ProjectAccordion: {
+    frame: "page",
+    render: (l) => (
+      <ProjectAccordion
+        title={str(s("ProjectAccordion", l).title)}
+        projects={list<{ title: string; location: string }>(s("ProjectAccordion", l).projects).map((p, i) => ({
+          _id: `demo-${i}`,
+          title: p.title,
+          slug: "demo",
+          category: "residential",
+          number: null,
+          summary: null,
+          location: p.location,
+          year: null,
+          area: null,
+          hasPage: false,
+          image: asImg(IMAGES.bathroom(l), 3 / 4),
+          gallery: [asImg(IMAGES.living(l), 3 / 2), asImg(IMAGES.dining(l), 3 / 4)],
+        }))}
+      />
+    ),
+  },
+  OnSiteBand: {
+    frame: "page",
+    render: (l) => {
+      const x = s("OnSiteBand", l);
+      return <OnSiteBand title={str(x.title)} text={str(x.text)} ctaLabel={str(x.ctaLabel)} image={asImg(IMAGES.living(l), 3 / 2)} />;
+    },
+  },
+  ProcessSteps: {
+    frame: "page",
+    render: (l) => (
+      <ProcessSteps
+        steps={list<{ title: string; text: string; receive: string[] }>(s("ProcessSteps", l).steps).map((step, i) => ({
+          ...step,
+          _key: String(i),
+          image: IMAGES.living(l).src,
+        }))}
+      />
+    ),
+  },
+  ServicesBand: {
+    frame: "page",
+    render: (l) => (
+      <ServicesBand title={str(s("ServicesBand", l).title)} items={list<{ title: string; text: string }>(s("ServicesGrid", l).items)} photos={{ 1: IMAGES.dining(l) }} />
+    ),
+  },
+  VisitSteps: {
+    frame: "page",
+    render: (l) => {
+      const x = s("VisitSteps", l);
+      return (
+        <VisitSteps
+          title={str(x.title)}
+          facts={list<{ label: string; value: string }>(x.facts)}
+          steps={list<{ title: string; text: string }>(s("ServicesGrid", l).items)}
+        />
+      );
+    },
+  },
+  WorkGrid: {
+    frame: "page",
+    render: (l) => (
+      <WorkGrid
+        title={str(s("WorkGrid", l).title)}
+        images={[IMAGES.bathroom, IMAGES.dining, IMAGES.kitchen].map((image, i) => ({ _key: String(i), tall: i !== 1, image: asImg(image(l), 3 / 4) }))}
+      />
+    ),
+  },
+  BookingSplit: {
+    frame: "page",
+    render: (l) => (
+      <NoSubmit>
+        <BookingSplit title={str(s("BookingSplit", l).title)} text={str(s("BookingSplit", l).text)} image={asImg(IMAGES.living(l), 3 / 2)} email={CONTACT_EMAIL} />
+      </NoSubmit>
+    ),
+  },
+  LegalText: {
+    frame: "page",
+    render: (l) => {
+      const x = s("LegalText", l);
+      return (
+        <LegalText
+          title={str(x.title)}
+          sections={[
+            {
+              _key: "a",
+              title: str(x.section),
+              anchor: null,
+              body: [{ _key: "b", _type: "block", style: "normal", markDefs: [], children: [{ _key: "c", _type: "span", text: str(x.body), marks: [] }] }],
+            },
+          ]}
+        />
+      );
+    },
   },
   GuidedHeadline: {
     frame: "page",

@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { draftMode } from "next/headers";
 import { SanityLive } from "@/sanity/lib/live";
 import { PreviewTools } from "@/components/sanity/PreviewTools";
-import { CookieConsent } from "@/components/consent/CookieConsent";
+import { CookieConsent } from "@/components/layout/CookieConsent";
 import "../globals.css";
 
 // Text / UI face. Rizoma (display) is self-hosted via @font-face in globals.css.

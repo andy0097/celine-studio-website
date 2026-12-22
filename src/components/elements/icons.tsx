@@ -9,6 +9,15 @@ export function ArrowUpRight() {
   );
 }
 
+/** The arrow at the end of a button or text link; moves up and out on hover of its `group/button`. */
+export function ButtonArrow() {
+  return (
+    <span className="transition-transform duration-500 group-hover/button:-translate-y-0.5 group-hover/button:translate-x-0.5">
+      <ArrowUpRight />
+    </span>
+  );
+}
+
 export function ArrowRight() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="shrink-0">

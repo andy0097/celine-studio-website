@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import { pageMetadata, type PageHref } from "@/i18n/metadata";
 import { caseLink, ROUTES, type Href } from "@/i18n/links";
 import type { Locale, StaticPathname } from "@/i18n/routing";
-import type { FooterContent } from "@/components/footer/Footer";
+import type { FooterContent } from "@/components/layout/Footer";
 import type { CaseStudyCard, Seo, Settings } from "./content-types";
 import { getContent, type FetchMode } from "./fetch";
 import { SETTINGS_QUERY } from "./queries";

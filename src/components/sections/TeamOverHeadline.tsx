@@ -6,7 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { OVER_HEADLINE_DELAY, revealOverHeadline } from "@/components/motion/overHeadline";
-import { CropMarks } from "@/components/ui/drawing";
+import { CropMarks } from "@/components/elements/drawing";
 import type { StudioContent } from "@/sanity/lib/content-types";
 import { objectPosition } from "@/sanity/lib/image";
 

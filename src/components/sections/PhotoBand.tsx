@@ -1,8 +1,7 @@
+import Photo from "@/components/elements/Photo";
 import type { ReactNode } from "react";
-import Image from "next/image";
-import { Caption } from "@/components/ui/labels";
+import { Caption } from "@/components/elements/labels";
 import type { Img } from "@/sanity/lib/content-types";
-import { objectPosition } from "@/sanity/lib/image";
 
 /**
  * The large photo under a page's title (Residential, HORECA, Studio). It
@@ -32,9 +31,7 @@ export default function PhotoBand({
           <div data-grow className="origin-bottom">
             <div data-page-intro data-intro-media className={`relative w-full overflow-clip ${ratio}`}>
               <div data-parallax className="absolute inset-0">
-                {image?.src && (
-                  <Image src={image.src} alt={image.alt ?? ""} fill priority sizes="100vw" className="object-cover" style={{ objectPosition: objectPosition(image) }} />
-                )}
+                <Photo image={image} priority />
               </div>
             </div>
           </div>

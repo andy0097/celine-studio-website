@@ -1,5 +1,6 @@
-import Lines from "@/components/ui/Lines";
-import { Tick } from "./GuidedHeadline";
+import SectionBorder from "@/components/layout/SectionBorder";
+import Lines from "@/components/elements/Lines";
+import { Tick } from "@/components/elements/drawing";
 
 /**
  * From concept to opening: a large headline over one dimension line, with a
@@ -12,7 +13,7 @@ export default function TimelineStrip({ title, steps }: { /** New lines are kept
       aria-labelledby="timeline-title"
       className="relative py-space-5xl lg:py-space-6xl"
     >
-      <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
+      <SectionBorder edge />
       <div className="container-page flex flex-col gap-space-2xl xl:gap-space-lg">
         <h2 id="timeline-title" data-lines className="type-heading">
           <Lines text={title} />
