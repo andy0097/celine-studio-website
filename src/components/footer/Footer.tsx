@@ -90,11 +90,11 @@ export default function Footer({ content }: { content: FooterContent }) {
         <span className="guide-h absolute inset-x-0 top-[var(--section-border-offset)]" />
       </div>
 
-      {/* 1. Columns */}
+      {/* 1. Columns: side by side from xl; on small laptops the four would not fit */}
       <div className="container-page pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl)+var(--spacing-space-xs))] pb-space-5xl">
-        <div className="grid grid-cols-1 gap-x-space-3xl gap-y-space-2xl sm:grid-cols-2 lg:flex lg:items-start">
+        <div className="grid grid-cols-1 gap-x-space-xl gap-y-space-2xl sm:grid-cols-2 xl:flex xl:items-start min-[1440px]:gap-x-space-3xl">
           {/* Contact + CTA */}
-          <div className="flex flex-col items-start gap-space-xl sm:col-span-2 lg:flex-1">
+          <div className="flex flex-col items-start gap-space-xl sm:col-span-2 xl:flex-1">
             <address className="flex flex-col gap-[6px] not-italic">
               <a href={`mailto:${CONTACT.email}`} className="type-link-list">
                 {CONTACT.email}
@@ -110,7 +110,7 @@ export default function Footer({ content }: { content: FooterContent }) {
           </div>
 
           {/* Explore */}
-          <nav aria-labelledby="footer-explore" className="flex flex-col gap-space-lg lg:w-[160px] lg:shrink-0 lg:pt-[6px]">
+          <nav aria-labelledby="footer-explore" className="flex flex-col gap-space-lg xl:w-[160px] xl:shrink-0 xl:pt-[6px]">
             <Heading id="footer-explore">{f("explore")}</Heading>
             <ul className="flex flex-col gap-space-sm">
               {EXPLORE_LINKS.map((link) => (
@@ -128,7 +128,7 @@ export default function Footer({ content }: { content: FooterContent }) {
           </nav>
 
           {/* Projects */}
-          <div className="flex flex-col gap-space-lg lg:w-[232px] lg:shrink-0 lg:pt-[6px]">
+          <div className="flex flex-col gap-space-lg xl:w-[232px] xl:shrink-0 xl:pt-[6px]">
             <Heading>{f("projects")}</Heading>
             <ul className="flex flex-col gap-space-sm">
               {content.projects.map((project) => (
@@ -144,7 +144,7 @@ export default function Footer({ content }: { content: FooterContent }) {
 
           {/* Newsletter */}
           <form
-            className="flex flex-col gap-space-lg sm:col-span-2 lg:w-[260px] lg:shrink-0 lg:pt-[6px]"
+            className="flex flex-col gap-space-lg sm:col-span-2 xl:w-[260px] xl:shrink-0 xl:pt-[6px]"
             onSubmit={(e) => {
               // TODO: connect to the newsletter provider.
               e.preventDefault();

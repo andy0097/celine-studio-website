@@ -48,7 +48,8 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
     <PageShell>
       <section className="container-page pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
         <div className="flex flex-wrap items-end justify-between gap-x-space-xl gap-y-space-md pb-space-3xl">
-          <h1 data-page-intro data-intro-lines className="type-display">{page?.title}</h1>
+          {/* On phones the size follows the width, so "confidențialitate" (6em) fits on its line */}
+          <h1 data-page-intro data-intro-lines className="type-display max-sm:text-[length:min(64px,calc((100vw-2*var(--page-margin))/6.1))]">{page?.title}</h1>
           <p data-page-intro data-intro-item className="type-label pb-space-xl text-ink-muted">
             {t("updated", { date: formatDate(page?.updated ?? null) })}
           </p>
