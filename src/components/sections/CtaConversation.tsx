@@ -36,7 +36,7 @@ export default function CtaConversation({
             style={{ strokeWidth: "var(--stroke-hairline)" }}
           />
         </svg>
-        <h2 id="cta-title" data-lines className="type-heading-sm relative">
+        <h2 id="cta-title" data-lines className="type-heading relative">
           <Lines text={title} />
         </h2>
         <div data-cta-button className="relative max-w-full">

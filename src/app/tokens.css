@@ -33,6 +33,7 @@
   --spacing-space-3xl: 64px;
   --spacing-space-4xl: 96px;
   --spacing-space-5xl: 112px;
+  --spacing-space-6xl: 240px;
 
   --radius-none: 0;
   --radius-full: 9999px;
@@ -81,7 +82,7 @@
   letter-spacing: -0.04em;
 }
 
-/* Hero and page titles, big section titles. Uppercase in the hero wordmark, as written elsewhere. */
+/* Page titles, headings that images scroll over, project names in lists. Uppercase in the hero wordmark, as written elsewhere. */
 @utility type-display {
   font-family: var(--font-display);
   font-weight: 300;
@@ -99,40 +100,13 @@
   letter-spacing: -0.03em;
 }
 
-/* Statement headlines set on drawn guides (HORECA numbers and timeline). */
-@utility type-headline {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(52px, 8.89vw, 128px);
-  line-height: 1.1719;
-  letter-spacing: -0.03em;
-}
-
-/* Section titles on inner pages. */
+/* The second and last heading size: long page titles, statements, section titles, the closing CTA. */
 @utility type-heading {
   font-family: var(--font-display);
   font-weight: 300;
   font-size: clamp(56px, 7.8vw, 112px);
   line-height: 0.9286;
   letter-spacing: -0.03em;
-}
-
-/* Two-column section titles and the closing CTA. */
-@utility type-heading-sm {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(48px, 6.1vw, 88px);
-  line-height: 0.9545;
-  letter-spacing: -0.03em;
-}
-
-/* Display testimonials, Next project. */
-@utility type-quote {
-  font-family: var(--font-display);
-  font-weight: 300;
-  font-size: clamp(36px, 4.45vw, 64px);
-  line-height: 1.0625;
-  letter-spacing: -0.02em;
 }
 
 /* The wordmark at navbar size: two lines, 30px tall in total. */
@@ -155,22 +129,12 @@
   text-transform: uppercase;
 }
 
-/* Paragraphs, testimonial quotes in text, FAQ questions. */
+/* Longer paragraphs, every client quote, FAQ questions. */
 @utility type-body {
   font-family: var(--font-sans);
   font-weight: 500;
   font-size: 16px;
   line-height: 24px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* Short summaries beside a display headline. */
-@utility type-body-sm {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  font-size: 15px;
-  line-height: 22px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -185,7 +149,7 @@
   text-transform: uppercase;
 }
 
-/* Links and items in lists, short descriptions. */
+/* Links and items in lists, short descriptions, the text beside a page title. */
 @utility type-link-list {
   font-family: var(--font-sans);
   font-weight: 500;
@@ -195,7 +159,7 @@
   text-transform: uppercase;
 }
 
-/* Nav, eyebrows, meta, numbers (01), tags. */
+/* Nav, meta, numbers (01), tags. */
 @utility type-label {
   font-family: var(--font-sans);
   font-weight: 500;
@@ -215,7 +179,7 @@
   text-transform: uppercase;
 }
 
-/* FIG. labels on dimension lines. */
+/* FIG. labels and captions, in color-ink-muted with nothing behind them. */
 @utility type-fig {
   font-family: var(--font-sans);
   font-weight: 500;

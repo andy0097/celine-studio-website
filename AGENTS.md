@@ -28,7 +28,7 @@ These rules apply to every agent: the admin's website Agent (`/admin/agent`, ser
 ## How to change things well
 
 - Use the design system: token values only (colours, type styles, spacing steps), never raw hex or pixel values in components.
-- No eyebrows, ever. Never put a small label, category, breadcrumb or section number above a heading ("Our philosophy", "Team", "01 — Concept"), in code or in content, and don't rebuild one from `type-label` text. The heading opens the section on its own. Some older pages and the `Eyebrow` component still have them: don't copy that, and don't add new uses.
+- No eyebrows, ever. Never put a small label, category, breadcrumb or section number above a heading ("Our philosophy", "Team", "01 — Concept"), in code or in content, and don't rebuild one from `type-label` text. The heading opens the section on its own.
 - Both languages, always. Romanian with correct diacritics (ă â î ș ț, comma below). If you translate, say the other language is a draft to review.
 - Brand voice: calm, precise, warm; no hype, no exclamation marks.
 - Small, focused pull requests: one request, one branch (`agent/…` for the admin Agent), a title and a body that say what changed, why, and what to check in the preview at 390, 768 and 1440 wide in RO and EN.

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
 import { TextLink } from "@/components/ui/links";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,10 +15,8 @@ export type CategoryProject = {
   title: string;
   /** Its case study, or the category page while it has none. */
   href: Href;
-  /** Project cover, ~3:2. `position` is the object-position crop. */
-  image: { src: string; alt: string; position?: string } | null;
-  /** Line drawing shown on hover; null until the sketch is ready. */
-  sketch: string | null;
+  /** Project cover, ~3:2, with its line drawing when there is one. */
+  image: SketchImageData | null;
 };
 
 export type Category = {
@@ -38,45 +36,12 @@ function Arrow() {
   );
 }
 
-/** Stand-in until a project's sketch exists. */
-function SketchPlaceholder() {
-  const t = useTranslations("Home");
-  return (
-    <div className="absolute inset-0 bg-surface-alt p-[var(--inset-frame-padding)]">
-      <div className="flex h-full items-center justify-center border border-dashed border-line">
-        <span className="type-fig text-ink-muted">{t("sketchSoon")}</span>
-      </div>
-    </div>
-  );
-}
-
 function ProjectCard({ project }: { project: CategoryProject }) {
   return (
     <Link data-card href={project.href} className="group invisible col-span-12 block sm:col-span-4 lg:col-span-3">
       <div data-card-media className="relative aspect-[304/210] overflow-clip bg-surface-alt">
-        {project.image ? (
-          <Image
-            src={project.image.src}
-            alt={project.image.alt}
-            fill
-            sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 100vw"
-            className="object-cover"
-            style={{ objectPosition: project.image.position }}
-          />
-        ) : (
-          <SketchPlaceholder />
-        )}
-        {/* Sketch: wiped in bottom to top on hover/focus */}
-        <div
-          aria-hidden
-          className="absolute inset-0 [clip-path:inset(100%_0_0_0)] transition-[clip-path] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] group-hover:[clip-path:inset(0)] group-focus-visible:[clip-path:inset(0)] motion-reduce:transition-none"
-        >
-          {project.sketch ? (
-            <Image src={project.sketch} alt="" fill sizes="(min-width: 1024px) 300px, 100vw" className="bg-surface object-cover" />
-          ) : (
-            <SketchPlaceholder />
-          )}
-        </div>
+        {/* Wipes into its sketch on hover, when it has one */}
+        {project.image && <SketchImage image={project.image} sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 100vw" />}
       </div>
       <div data-card-caption className="mt-[var(--card-caption-gap)] flex items-start justify-between gap-space-md">
         <span className="type-label-caption">{project.title}</span>
@@ -95,7 +60,7 @@ function ProjectCard({ project }: { project: CategoryProject }) {
  * show its projects. Only a pointer that really moves opens a row: the page
  * scrolling past under a still cursor doesn't. On touch screens a tap opens a
  * row and a second tap closes it. Hovering a project wipes its photo into its
- * sketch.
+ * sketch, when it has one.
  */
 export default function Categories({ categories: CATEGORIES }: { categories: Category[] }) {
   const t = useTranslations("Home");

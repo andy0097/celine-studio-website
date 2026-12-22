@@ -26,7 +26,6 @@ function section(name: string, title: string, fields: FieldDefinition[], descrip
   return defineField({ name, title, type: "object", description, options: { collapsible: true }, fields }) as FieldDefinition;
 }
 
-const eyebrow = () => localized("eyebrow", "Eyebrow");
 const titleField = (required = true) => localized("title", "Title", { required });
 const intro = () => localized("intro", "Intro", { kind: "text" });
 const ctaLabel = (description?: string) => localized("ctaLabel", "Button label", { description });
@@ -111,7 +110,6 @@ export const homePage = page(
 
 export const residentialPage = page("residentialPage", "Residential", [
   section("hero", "Hero", [
-    eyebrow(),
     titleField(),
     intro(),
     defineField({ name: "services", title: "What we do", type: "localeStringList" }) as FieldDefinition,
@@ -190,7 +188,7 @@ export const horecaPage = page("horecaPage", "HORECA", [
 ]);
 
 export const processPage = page("processPage", "Process", [
-  section("hero", "Hero", [eyebrow(), titleField(), intro(), localized("note", "Note", { kind: "text" }), ctaLabel()]),
+  section("hero", "Hero", [titleField(), intro(), localized("note", "Note", { kind: "text" }), ctaLabel()]),
   defineField({
     name: "steps",
     type: "array",
@@ -240,7 +238,7 @@ export const studioPage = page("studioPage", "Studio", [
 ]);
 
 export const onSitePage = page("onSitePage", "On-site consultancy", [
-  section("hero", "Hero", [eyebrow(), titleField(), intro(), ctaLabel(), image()]),
+  section("hero", "Hero", [titleField(), intro(), ctaLabel(), image()]),
   section(
     "visit",
     "How a visit works",
@@ -251,9 +249,9 @@ export const onSitePage = page("onSitePage", "On-site consultancy", [
 ]);
 
 export const bookPage = page("bookPage", "Book a consultation", [
-  section("hero", "Hero", [eyebrow(), titleField(), intro(), image()], "Form labels are interface text (message files), not content."),
+  section("hero", "Hero", [titleField(), intro(), image()], "Form labels are interface text (message files), not content."),
   refs("testimonials", "Testimonials", "testimonial", { description: "The slider under the form." }) as FieldDefinition,
-  section("faq", "FAQ", [eyebrow(), titleField(false), refs("items", "Questions", "faq")]),
+  section("faq", "FAQ", [titleField(false), refs("items", "Questions", "faq")]),
 ]);
 
 export const privacyPage = page("privacyPage", "Privacy policy", [

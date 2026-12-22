@@ -42,28 +42,28 @@ export function revealOverHeadline(headline: Element, section: Element) {
 /**
  * One card drawing itself in as it scrolls up the screen, scrubbed: crop
  * marks, the image wiped in from its bottom edge, then the dimension line.
- * Looks inside `card` for `[data-{prefix}-line='v' | 'h']`,
- * `[data-{prefix}-image]`, `[data-{prefix}-dim-line]` and
- * `[data-{prefix}-tick]`. Returns the timeline so the caller can add its own
- * caption steps (they read well from about 0.7).
+ * `card` holds CropMarks (ui/drawing) and the image in `[data-frame-image]`.
+ * Returns the timeline so the caller can add its own caption steps (they
+ * read well from about 0.7).
  */
-export function drawInCard(card: Element, prefix: string) {
+export function drawInCard(card: Element) {
   const f = gsap.utils.selector(card);
-  const a = (name: string) => `[data-${prefix}-${name}]`;
-  return gsap
+  const tl = gsap
     .timeline({
       defaults: { ease: "none" },
       scrollTrigger: { trigger: card, start: "top 90%", end: "top 35%", scrub: 0.8 },
     })
-    .fromTo(f(`[data-${prefix}-line='v']`), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut" }, 0)
-    .fromTo(f(`[data-${prefix}-line='h']`), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0)
+    .fromTo(f("[data-frame-line='v']"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut" }, 0)
+    .fromTo(f("[data-frame-line='h']"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0)
     .fromTo(
-      f(a("image")),
+      f("[data-frame-image]"),
       { clipPath: "inset(100% 0% 0% 0%)" },
       { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.inOut" },
       0.25,
     )
-    .fromTo(f(`${a("image")} img`), { scale: 1.08 }, { scale: 1, duration: 0.9, ease: "power2.out" }, 0.25)
-    .fromTo(f(a("dim-line")), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.45)
-    .fromTo(f(a("tick")), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.85);
+    .fromTo(f("[data-frame-image] img"), { scale: 1.08 }, { scale: 1, duration: 0.9, ease: "power2.out" }, 0.25)
+    .fromTo(f("[data-dim-line]"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.45)
+    .fromTo(f("[data-tick]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.85);
+  const fig = f("[data-fig]");
+  return fig.length ? tl.fromTo(fig, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7) : tl;
 }

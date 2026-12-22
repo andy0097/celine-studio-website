@@ -3,11 +3,11 @@ import { DimensionLine } from "@/components/ui/drawing";
 import Lines from "@/components/ui/Lines";
 
 /*
- * Where the capitals start and the baseline sits inside a type-headline line,
+ * Where the capitals start and the baseline sits inside a type-heading line,
  * so the construction lines touch the letters at every size.
  */
-const CAP = "0.2em";
-const BASELINE = "0.91em";
+const CAP = "0.078em";
+const BASELINE = "0.788em";
 
 /** A hairline at the cap height and one at the baseline of every line of text. */
 const LINES_MASK = `repeating-linear-gradient(to bottom, transparent 0 ${CAP}, #000 ${CAP} calc(${CAP} + var(--stroke-hairline)), transparent calc(${CAP} + var(--stroke-hairline)) ${BASELINE}, #000 ${BASELINE} calc(${BASELINE} + var(--stroke-hairline)), transparent calc(${BASELINE} + var(--stroke-hairline)) 1lh)`;
@@ -22,10 +22,10 @@ export default function GuidedHeadline({ title, fig }: { /** New lines are kept.
   return (
     <section
       aria-labelledby="numbers-title"
-      className="relative overflow-x-clip py-[calc(var(--spacing-space-5xl)+var(--spacing-space-2xl))] [--guide-color:color-mix(in_srgb,var(--color-ink)_20%,transparent)] lg:py-[calc(2*var(--spacing-space-5xl)+var(--spacing-space-md))]"
+      className="relative overflow-x-clip py-[calc(var(--spacing-space-5xl)+var(--spacing-space-2xl))] [--guide-color:color-mix(in_srgb,var(--color-ink)_20%,transparent)] lg:py-space-6xl"
     >
       <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left [--guide-color:var(--color-line)]" />
-      <div className="type-headline relative">
+      <div className="type-heading relative">
         <span
           aria-hidden
           data-line-x

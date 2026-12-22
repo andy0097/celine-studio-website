@@ -72,10 +72,12 @@ export default function PageMotion() {
     }
 
     /* ---------------------------------------------------------------- Intro */
+    // Home only uses this for its closing CTA, which has no intro
     const intro = gsap.timeline({ defaults: { ease: "power3.inOut" } });
-    intro
-      .fromTo(q("[data-guide='v']"), { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: 1.4, stagger: 0.12 }, 0)
-      .fromTo(q("[data-guide='h']"), { autoAlpha: 1, scaleX: 0 }, { scaleX: 1, duration: 1.4 }, 0);
+    if (q("[data-guide]").length)
+      intro
+        .fromTo(q("[data-guide='v']"), { autoAlpha: 1, scaleY: 0 }, { scaleY: 1, duration: 1.4, stagger: 0.12 }, 0)
+        .fromTo(q("[data-guide='h']"), { autoAlpha: 1, scaleX: 0 }, { scaleX: 1, duration: 1.4 }, 0);
 
     q("[data-intro-lines]").forEach((el, i) => {
       gsap.set(el, { autoAlpha: 1 });
@@ -101,12 +103,13 @@ export default function PageMotion() {
         .fromTo(el, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "power2.inOut" }, 0.5)
         .fromTo(el.querySelectorAll("img"), { scale: 1.08 }, { scale: 1, duration: 1.8, ease: "power3.out" }, 0.5);
     });
-    intro.fromTo(
-      q("[data-intro-item]"),
-      { autoAlpha: 0, y: 16 },
-      { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "power3.out" },
-      0.8,
-    );
+    if (q("[data-intro-item]").length)
+      intro.fromTo(
+        q("[data-intro-item]"),
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "power3.out" },
+        0.8,
+      );
 
     /* --------------------------------------------------------------- Scroll */
     q("[data-lines]").forEach((el) =>

@@ -18,7 +18,6 @@
     "caseStudySoon": "Case study soon",
     "nextProject": "Next project",
     "clientTestimonial": "Client testimonial",
-    "faq": "FAQ",
     "residential": "Residential",
     "horeca": "HORECA",
     "projects": "Projects",
@@ -27,8 +26,7 @@
   "Home": {
     "referenceProjects": "Reference projects",
     "projectsByCategory": "Projects by category",
-    "seeAll": "See all {category} projects",
-    "sketchSoon": "Sketch — coming soon"
+    "seeAll": "See all {category} projects"
   },
   "CaseStudy": {
     "deliverables": "Deliverables:",

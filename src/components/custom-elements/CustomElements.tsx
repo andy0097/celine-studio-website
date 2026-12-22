@@ -1,13 +1,15 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { CropMarks } from "@/components/ui/drawing";
+import { Caption } from "@/components/ui/labels";
+import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
 
 /** A close-up of a piece the studio designed (homePage.customElements in Sanity). 3:4 detail shots. */
-export type CustomElement = { key: string; number: string; title: string; image: { src: string; alt: string; position?: string } };
+export type CustomElement = { key: string; title: string; image: SketchImageData };
 import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -97,7 +99,7 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
 
       // 2. Each image, as it enters
       q("[data-ce-figure]").forEach((figure) => {
-        drawInCard(figure, "ce").fromTo(
+        drawInCard(figure).fromTo(
           gsap.utils.selector(figure)("figcaption"),
           { autoAlpha: 0, y: 8 },
           { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" },
@@ -146,40 +148,17 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
             <figure
               key={item.key}
               data-ce-figure
-              className={`relative col-span-12 w-[min(320px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center lg:col-span-4 lg:row-start-1 lg:mt-[calc(var(--ce-step)*var(--ce-i))] lg:w-[min(calc(100%-var(--frame-overshoot-outer)),320px)] ${p.className}`}
-              style={{ "--ce-i": p.step, "--ov-l": p.ovL, "--ov-r": p.ovR } as CSSProperties}
+              className={`group relative col-span-12 w-[min(320px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center lg:col-span-4 lg:row-start-1 lg:mt-[calc(var(--ce-step)*var(--ce-i))] lg:w-[min(calc(100%-var(--frame-overshoot-outer)),320px)] ${p.className}`}
+              style={{ "--ce-i": p.step } as CSSProperties}
             >
               <div className="relative aspect-[320/420]">
-                <div data-ce-image className="absolute inset-0 overflow-clip">
-                  <Image
-                    src={item.image.src}
-                    alt={item.image.alt}
-                    fill
-                    sizes="(min-width: 1024px) 320px, 90vw"
-                    className="object-cover"
-                    style={{ objectPosition: item.image.position }}
-                  />
+                <div data-frame-image className="absolute inset-0 overflow-clip">
+                  <SketchImage image={item.image} sizes="(min-width: 1024px) 320px, 90vw" />
                 </div>
-
-                {/* Crop marks */}
-                <div aria-hidden className="pointer-events-none">
-                  <span data-ce-line="v" className="guide-v absolute top-[calc(-1*var(--frame-overshoot-top))] bottom-[calc(-1*var(--frame-overshoot-bottom))] left-0 origin-top" />
-                  <span data-ce-line="v" className="guide-v absolute top-[calc(-1*var(--frame-overshoot-top))] bottom-[calc(-1*var(--frame-overshoot-bottom))] right-0 origin-top" />
-                  <span data-ce-line="h" className="guide-h absolute top-0 right-[calc(-1*var(--ov-r))] left-[calc(-1*var(--ov-l))] origin-left" />
-                  <span data-ce-line="h" className="guide-h absolute bottom-0 right-[calc(-1*var(--ov-r))] left-[calc(-1*var(--ov-l))] origin-left" />
-
-                  {/* Dimension line with diagonal end ticks */}
-                  <div className="absolute inset-x-0 top-[calc(-1*var(--dimension-line-offset))]">
-                    <span data-ce-dim-line className="absolute inset-x-0 top-0 h-[var(--stroke-hairline)] origin-left bg-ink" />
-                    <span data-ce-tick className="absolute top-0 left-0 h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-ink" />
-                    <span data-ce-tick className="absolute top-0 left-full h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-ink" />
-                  </div>
-                </div>
+                <CropMarks ovL={p.ovL} ovR={p.ovR} dimension />
               </div>
               {/* Backed with the surface so it reads cleanly over the headline */}
-              <figcaption className="type-label mt-[var(--caption-gap)] bg-surface pb-space-xs">
-                {item.number} — {item.title}
-              </figcaption>
+              <Caption number={i + 1} text={item.title} className="mt-[var(--caption-gap)] bg-surface pb-space-xs" />
             </figure>
           );
         })}

@@ -10,11 +10,11 @@ export default function TimelineStrip({ title, steps }: { /** New lines are kept
   return (
     <section
       aria-labelledby="timeline-title"
-      className="relative py-space-5xl lg:py-[calc(2*var(--spacing-space-5xl)+var(--spacing-space-md))]"
+      className="relative py-space-5xl lg:py-space-6xl"
     >
       <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
       <div className="container-page flex flex-col gap-space-2xl xl:gap-space-lg">
-        <h2 id="timeline-title" data-lines className="type-headline">
+        <h2 id="timeline-title" data-lines className="type-heading">
           <Lines text={title} />
         </h2>
         <div className="relative xl:pt-[calc(var(--spacing-space-lg)+var(--spacing-space-md))]">

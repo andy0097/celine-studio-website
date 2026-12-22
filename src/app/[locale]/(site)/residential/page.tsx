@@ -3,6 +3,8 @@ import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
+import PageHero from "@/components/sections/PageHero";
+import PhotoBand from "@/components/sections/PhotoBand";
 import ProjectAccordion from "@/components/sections/ProjectAccordion";
 import QuoteCentred from "@/components/sections/QuoteCentred";
 import CtaConversation from "@/components/sections/CtaConversation";
@@ -31,29 +33,11 @@ export default async function ResidentialPage({ params }: PageProps<"/[locale]/r
   const onSite = page?.onSite;
   return (
     <PageShell>
-      {/* 01 Hero: title, with the intro and the booking link to its right */}
-      <section className="container-page flex flex-wrap items-end justify-between gap-x-space-2xl gap-y-space-xl pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] pb-space-xl">
-        <h1 data-page-intro data-intro-lines className="type-display">
-          {hero?.title}
-        </h1>
-        {(hero?.intro || hero?.ctaLabel) && (
-          <div data-page-intro data-intro-item className="flex max-w-[18rem] flex-col items-start gap-space-xl pb-space-xs lg:mr-space-2xl">
-            {hero?.intro && <p className="type-link-list max-w-[15rem] tracking-[0.14em]">{hero.intro}</p>}
-            {hero?.ctaLabel && <TextLink href={ROUTES.book}>{hero.ctaLabel}</TextLink>}
-          </div>
-        )}
-      </section>
+      {/* 01 Title, with the intro and the booking link to its right */}
+      <PageHero title={hero?.title} text={hero?.intro} ctaLabel={hero?.ctaLabel} />
 
-      {/* 02 Hero image, full bleed */}
-      <section aria-label={hero?.image?.alt ?? undefined}>
-        <div data-wipe className="relative aspect-[1440/523] min-h-[320px] w-full overflow-clip">
-          <div data-parallax className="absolute inset-0">
-            {hero?.image?.src && (
-              <Image src={hero.image.src} alt={hero.image.alt ?? ""} fill sizes="100vw" className="object-cover" style={{ objectPosition: objectPosition(hero.image) }} />
-            )}
-          </div>
-        </div>
-      </section>
+      {/* 02 Photo, growing to full width */}
+      <PhotoBand image={hero?.image} />
 
       {/* 03 Completed projects: rows that open into three photos on hover */}
       <ProjectAccordion
@@ -86,7 +70,7 @@ export default async function ResidentialPage({ params }: PageProps<"/[locale]/r
             {onSite?.title}
           </h2>
           <div data-stagger className="col-span-12 flex max-w-[320px] flex-col gap-space-lg text-on-dark lg:col-span-3 lg:col-start-10">
-            <p className="type-body">{onSite?.text}</p>
+            <p className="type-link-list">{onSite?.text}</p>
             <TextLink href={ROUTES.onSite}>{onSite?.ctaLabel}</TextLink>
           </div>
         </div>

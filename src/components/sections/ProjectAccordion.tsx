@@ -1,16 +1,17 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { Caption } from "@/components/ui/labels";
+import SketchImage from "@/components/ui/SketchImage";
 import { TextLink } from "@/components/ui/links";
 import { caseLink } from "@/i18n/links";
 import type { CaseStudyRow, Img } from "@/sanity/lib/content-types";
-import { objectPosition } from "@/sanity/lib/image";
+import { NO_IMAGE, toImage } from "@/sanity/lib/image";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -31,11 +32,11 @@ function stripImages(p: CaseStudyRow): Img[] {
 
 /**
  * Completed projects as rows, in the structure of the home page's
- * Residential / HORECA rows: number, title, place and year, and the
- * case-study link. Hovering (or focusing, or tapping) a row dims the others
+ * Residential / HORECA rows: number, title at the same size, place and
+ * year, and the case-study link. Hovering (or focusing, or tapping) a row dims the others
  * and opens the project's three photos under it: the main one at 60% of the
  * width, the other two at 20% each. The photos themselves stay put; hovering
- * one only fades its plan (its sketch) in over it. The open row is as tall as
+ * one wipes its plan (its sketch) in over it, as everywhere. The open row is as tall as
  * the screen allows while the rows above and below it stay in view. Leaving
  * the section closes it. On touch screens the first project is open from the
  * start.
@@ -108,7 +109,7 @@ export default function ProjectAccordion({
       onPointerLeave={(e) => {
         if (e.pointerType === "mouse") setActive(null);
       }}
-      className="relative mt-space-4xl py-space-5xl"
+      className="relative py-space-5xl"
     >
       <ol className="relative">
         {projects.map((p, i) => {
@@ -134,7 +135,7 @@ export default function ProjectAccordion({
                 <div className="container-page flex flex-wrap items-end justify-between gap-x-space-lg gap-y-space-md pt-space-xl pb-space-lg">
                   <div className="flex items-start gap-space-lg">
                     <span className="type-label pt-space-sm">{number}</span>
-                    <h3 className="type-heading" aria-label={p.title}>
+                    <h3 className="type-display" aria-label={p.title}>
                       {href ? <Link href={href}>{name}</Link> : name}
                     </h3>
                   </div>
@@ -157,22 +158,9 @@ export default function ProjectAccordion({
                     return (
                       <figure key={k} className="group flex min-w-0 flex-col gap-space-sm">
                         <div data-pa-media className="relative h-[320px] overflow-clip bg-surface-alt">
-                          <Image src={img.src!} alt={img.alt ?? ""} fill sizes={sizes} className="object-cover" style={{ objectPosition: objectPosition(img) }} />
-                          {img.sketch && (
-                            <Image
-                              src={img.sketch}
-                              alt=""
-                              aria-hidden
-                              fill
-                              sizes={sizes}
-                              className="object-cover opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100 motion-reduce:transition-none"
-                              style={{ objectPosition: objectPosition(img) }}
-                            />
-                          )}
+                          <SketchImage image={toImage(img) ?? NO_IMAGE} sizes={sizes} />
                         </div>
-                        <figcaption className="type-fig min-h-[18px] truncate text-ink-muted">
-                          {`FIG. ${String(k + 1).padStart(2, "0")}${img.caption ? ` — ${img.caption}` : ""}`}
-                        </figcaption>
+                        <Caption number={k + 1} text={img.caption} className="min-h-[18px] truncate" />
                       </figure>
                     );
                   })}

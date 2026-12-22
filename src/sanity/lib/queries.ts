@@ -108,7 +108,6 @@ export const HOME_QUERY = `*[_id == "homePage"][0]{
 
 export const RESIDENTIAL_QUERY = `*[_id == "residentialPage"][0]{
   "hero": hero{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
     "services": services${LINES},
@@ -145,7 +144,6 @@ export const HORECA_QUERY = `*[_id == "horecaPage"][0]{
 
 export const PROCESS_QUERY = `*[_id == "processPage"][0]{
   "hero": hero{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
     "note": ${t("note")},
@@ -183,7 +181,6 @@ export const STUDIO_QUERY = `*[_id == "studioPage"][0]{
 
 export const ON_SITE_QUERY = `*[_id == "onSitePage"][0]{
   "hero": hero{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
     "ctaLabel": ${t("ctaLabel")},
@@ -196,13 +193,12 @@ export const ON_SITE_QUERY = `*[_id == "onSitePage"][0]{
 
 export const BOOK_QUERY = `*[_id == "bookPage"][0]{
   "hero": hero{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
     "image": image${IMAGE}
   },
   "testimonials": testimonials[]->${TESTIMONIAL},
-  "faq": faq{ "eyebrow": ${t("eyebrow")}, "title": ${t("title")}, "items": items[]->${FAQ} },
+  "faq": faq{ "title": ${t("title")}, "items": items[]->${FAQ} },
   ${SEO}
 }`;
 

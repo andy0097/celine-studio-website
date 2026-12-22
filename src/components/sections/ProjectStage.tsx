@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import SectionBorder from "@/components/layout/SectionBorder";
 import NumberedList from "@/components/sections/NumberedList";
+import { Caption } from "@/components/ui/labels";
 import SketchImage from "@/components/ui/SketchImage";
 import type { Img } from "@/sanity/lib/content-types";
 import { NO_IMAGE, toImage } from "@/sanity/lib/image";
@@ -87,9 +88,7 @@ export default function ProjectStage({
                     <div data-wipe className="relative w-full overflow-clip bg-surface-alt" style={{ aspectRatio: ratio }}>
                       <SketchImage image={toImage(image) ?? NO_IMAGE} sizes="(min-width: 1280px) 38vw, (min-width: 640px) 50vw, 100vw" />
                     </div>
-                    <figcaption data-fade className="type-fig text-ink-muted">
-                      {`FIG. ${String(firstFig + order).padStart(2, "0")}${image.caption ? ` — ${image.caption}` : ""}`}
-                    </figcaption>
+                    <Caption data-fade number={firstFig + order} text={image.caption} />
                   </figure>
                 ))}
               </div>

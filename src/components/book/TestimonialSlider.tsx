@@ -13,7 +13,7 @@ gsap.registerPlugin(SplitText, useGSAP);
 export type Quote = { quote: string; name: string; initials: string; project: string };
 
 /**
- * One quote at a time on stone, with a counter and arrows. Changing quote:
+ * One quote at a time on stone, on the left, in the text of Home, with a counter and arrows. Changing quote:
  * the lines drop away behind their masks, the next quote rises in (the
  * headline reveal from Home). Keyboard: arrows are buttons; the quote is a
  * polite live region.
@@ -83,8 +83,7 @@ export default function TestimonialSlider({ quotes }: { quotes: Quote[] }) {
   const q = quotes[shown];
   return (
     <div ref={root} className="flex flex-col gap-space-2xl">
-      <div className="flex items-center justify-between gap-space-lg">
-        <p data-fade className="type-label">{t("testimonials")}</p>
+      <div className="flex items-center justify-end gap-space-lg">
         <div className="flex items-center gap-space-lg">
           <span className="type-label whitespace-nowrap tabular-nums" aria-hidden>
             {String(index + 1).padStart(2, "0")} / {String(quotes.length).padStart(2, "0")}
@@ -99,8 +98,8 @@ export default function TestimonialSlider({ quotes }: { quotes: Quote[] }) {
       </div>
       {/* Keyed so each quote is a fresh element: SplitText rewrites its
           children, which React must not try to update in place. */}
-      <figure data-fade aria-live="polite" className="flex flex-col gap-space-2xl">
-        <blockquote key={shown} data-slide-quote className="type-quote max-w-[1100px]">
+      <figure data-fade aria-live="polite" className="flex flex-col gap-space-xl">
+        <blockquote key={shown} data-slide-quote className="type-body max-w-[602px]">
           “{q.quote}”
         </blockquote>
         <Attribution data-slide-who initials={q.initials} name={q.name} project={q.project} />

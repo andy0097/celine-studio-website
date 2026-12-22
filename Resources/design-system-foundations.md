@@ -56,9 +56,7 @@ Inconsistencies to settle:
 
 | Token | Font | Size / line-height (px) | Tracking | Where |
 |---|---|---|---|---|
-| `type-heading` | Rizoma 300 | 112 / 104 (fluid from 56) | -0.03em | Section titles on inner pages |
-| `type-heading-sm` | Rizoma 300 | 88 / 84 (fluid from 48) | -0.03em | Two-column section titles, the closing CTA |
-| `type-quote` | Rizoma 300 | 64 / 68 (fluid from 36) | -0.02em | Display testimonials, "Next project" |
+| `type-heading` | Rizoma 300 | 112 / 104 (fluid from 56) | -0.03em | Long page titles, statements, section titles, the closing CTA. Rizoma has two sizes only: this one and `type-display` |
 | `type-prose` | Instrument Sans 400 | 16 / 26 | 0.01em, sentence case | Long legal text only |
 | `type-nav-logo` | Rizoma 300 | 2 lines, 30px total | -0.03em | The wordmark in the navbar |
 

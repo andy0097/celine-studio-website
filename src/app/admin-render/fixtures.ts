@@ -82,9 +82,8 @@ export const FILL = {
     })),
 
   customElements: (l: Locale): CustomElement[] =>
-    ELEMENTS.map((x, i) => ({
+    ELEMENTS.map((x) => ({
       key: x.key,
-      number: String(i + 1).padStart(2, "0"),
       title: x.title[l],
       image: { src: x.src, alt: x.title[l] },
     })),
@@ -96,8 +95,7 @@ export const FILL = {
         key: `${category}-${i}`,
         title: data.alt,
         href: category === "residential" ? ROUTES.residential : ROUTES.horeca,
-        image: { src: data.src, alt: data.alt },
-        sketch: data.sketch ?? null,
+        image: data,
       };
     }),
 

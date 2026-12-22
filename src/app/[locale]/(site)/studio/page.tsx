@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
 import SectionBorder from "@/components/layout/SectionBorder";
+import PageHero from "@/components/sections/PageHero";
+import PhotoBand from "@/components/sections/PhotoBand";
 import CtaConversation from "@/components/sections/CtaConversation";
 import StatementBehind from "@/components/sections/StatementBehind";
 import TeamOverHeadline from "@/components/sections/TeamOverHeadline";
 import SketchImage from "@/components/ui/SketchImage";
+import { Caption } from "@/components/ui/labels";
 import { TextLink } from "@/components/ui/links";
 import { ROUTES } from "@/i18n/links";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { STUDIO_QUERY } from "@/sanity/lib/queries";
 import type { StudioContent } from "@/sanity/lib/content-types";
-import { NO_IMAGE, objectPosition, toImage } from "@/sanity/lib/image";
+import { NO_IMAGE, toImage } from "@/sanity/lib/image";
 import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/studio">): Promise<Metadata> {
@@ -39,50 +41,18 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
   const [page, settings] = await Promise.all([getContent<StudioContent>(STUDIO_QUERY, locale, mode), getSettings(locale, mode)]);
   const { hero, philosophy, work, team } = page ?? {};
   const workColumns = columns(
-    (work?.images ?? []).map((w) => ({ key: w._key, tall: !!w.tall, image: toImage(w.image) ?? NO_IMAGE })),
+    // FIG. 01 is the photo at the top
+    (work?.images ?? []).map((w, i) => ({ key: w._key, tall: !!w.tall, image: toImage(w.image) ?? NO_IMAGE, fig: i + 2, caption: w.image?.caption })),
   );
   return (
     <PageShell>
-      {/* 01 Hero, centred */}
-      <section className="container-page flex flex-col items-center gap-space-xl pt-[calc(var(--header-h)+var(--spacing-space-5xl))] pb-space-4xl text-center">
-        <h1 data-page-intro data-intro-lines className="type-display max-w-[1192px] text-[length:clamp(56px,9.72vw,140px)]">
-          {hero?.title}
-        </h1>
-        <p data-page-intro data-intro-item className="type-body max-w-[520px]">
-          {hero?.intro}
-        </p>
-      </section>
+      {/* 01 Title, with the intro to its right (as on Residential) */}
+      <PageHero title={hero?.title} text={hero?.intro} />
 
-      {/* 02 Image: starts at the content width and grows to the full screen
-          width on scroll. Laid out full width; it grows upwards, into the
-          space above, so nothing below moves (hence the smaller gap). */}
-      <section aria-label={hero?.image?.alt ?? undefined} className="-mt-space-2xl pb-space-5xl">
-        <figure className="flex flex-col gap-space-md">
-          <div>
-            <div data-grow className="origin-bottom">
-              <div data-page-intro data-intro-media className="relative aspect-square overflow-clip sm:aspect-[1192/640]">
-                <div data-parallax className="absolute inset-0">
-                  {hero?.image?.src && (
-                    <Image
-                      src={hero.image.src}
-                      alt={hero.image.alt ?? ""}
-                      fill
-                      priority
-                      sizes="100vw"
-                      className="object-cover"
-                      style={{ objectPosition: objectPosition(hero.image) }}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-          <figcaption data-page-intro data-intro-item className="container-page flex flex-wrap justify-between gap-space-md">
-            <span className="type-label">{hero?.image?.caption}</span>
-            <span className="type-label text-ink-muted">{hero?.since}</span>
-          </figcaption>
-        </figure>
-      </section>
+      {/* 02 Photo, growing to full width */}
+      <div className="pb-space-5xl">
+        <PhotoBand image={hero?.image} ratio="aspect-square sm:aspect-[1192/640]" aside={hero?.since} />
+      </div>
 
       {/* 03 Philosophy, with 04 Our work scrolling up over it */}
       <StatementBehind
@@ -98,14 +68,13 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
             {workColumns.map((column, c) => (
               <div key={c} className={`flex flex-col gap-space-lg ${COLUMN_OFFSET[c]}`}>
                 {column.map((item) => (
-                  <div
-                    key={item.key}
-                    tabIndex={item.image.sketch ? 0 : undefined}
-                    data-wipe
-                    className={`group relative overflow-clip bg-surface-alt outline-none ${item.tall ? "aspect-[381/480]" : "aspect-[381/300]"}`}
-                  >
-                    <SketchImage image={item.image} sizes="(min-width: 640px) 33vw, 100vw" />
-                  </div>
+                  <figure key={item.key} tabIndex={item.image.sketch ? 0 : undefined} className="group outline-none">
+                    <div data-wipe className={`relative overflow-clip bg-surface-alt ${item.tall ? "aspect-[381/480]" : "aspect-[381/300]"}`}>
+                      <SketchImage image={item.image} sizes="(min-width: 640px) 33vw, 100vw" />
+                    </div>
+                    {/* Cream backing so it reads cleanly over the statement */}
+                    <Caption number={item.fig} text={item.caption} className="bg-surface pt-[var(--caption-gap)]" />
+                  </figure>
                 ))}
               </div>
             ))}

@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 /**
  * One component or section, alone, with its RO or EN sample
- * (/admin-render/en/QuoteDisplay). The admin Components tool shows this
+ * (/admin-render/en/QuoteCentred). The admin Components tool shows this
  * page in frames at phone, tablet and desktop widths.
  */
 export default async function ComponentRender({ params }: PageProps<"/admin-render/[locale]/[name]">) {

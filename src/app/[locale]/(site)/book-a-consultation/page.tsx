@@ -5,8 +5,7 @@ import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
 import ConsultationForm from "@/components/book/ConsultationForm";
 import TestimonialSlider from "@/components/book/TestimonialSlider";
-import Faq from "@/components/ui/Faq";
-import { Eyebrow } from "@/components/ui/labels";
+import FaqSplit from "@/components/sections/FaqSplit";
 import { quoteProps } from "@/components/sections/quote";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { BOOK_QUERY } from "@/sanity/lib/queries";
@@ -43,7 +42,7 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
       <section aria-label={common("bookConsultation")} className="grid grid-cols-1 lg:min-h-svh lg:grid-cols-2">
         <div
           data-tone="dark-start"
-          className="relative flex min-h-[640px] flex-col justify-between gap-space-3xl overflow-clip pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[72px] text-surface"
+          className="relative flex min-h-[640px] flex-col justify-end overflow-clip pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[72px] text-surface"
           style={{ paddingLeft: INSET, paddingRight: `max(var(--spacing-space-3xl), ${INSET})` }}
         >
           <div data-page-intro data-intro-media className="absolute inset-0">
@@ -60,7 +59,6 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
             )}
             <div className="absolute inset-0 bg-[linear-gradient(180deg,#19161833_0%,#191618b3_100%)]" />
           </div>
-          <p data-page-intro data-intro-item className="type-label relative text-on-dark">{hero?.eyebrow}</p>
           <div className="relative flex flex-col gap-space-xl">
             <h1 data-page-intro data-intro-lines className="type-heading max-w-[540px]">
               {hero?.title}
@@ -90,7 +88,7 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
           className="flex flex-col gap-space-xl py-[72px] pl-[var(--page-margin)] lg:pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] lg:pl-[72px]"
           style={{ paddingRight: INSET }}
         >
-          <p data-page-intro data-intro-item className="type-body max-w-[420px]">
+          <p data-page-intro data-intro-item className="type-link-list max-w-[420px]">
             {hero?.intro}
           </p>
           <ConsultationForm email={contact?.email ?? ""} />
@@ -99,24 +97,15 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
 
       {/* 02 Testimonials, stone */}
       {quotes.length > 0 && (
-        <section aria-label={t("testimonials")} className="bg-surface-alt py-space-5xl">
+        <section aria-label={t("testimonials")} className="bg-surface-alt py-space-5xl lg:py-space-6xl">
           <div className="container-page">
             <TestimonialSlider quotes={quotes} />
           </div>
         </section>
       )}
 
-      {/* 03 FAQ, centred */}
-      <section aria-labelledby="faq-title" className="relative py-space-5xl lg:pb-[calc(var(--spacing-space-5xl)+var(--spacing-space-xl))]">
-        <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
-        <div className="container-page flex flex-col items-center gap-space-2xl">
-          <div className="flex flex-col items-center gap-space-lg text-center">
-            <Eyebrow data-fade>{page?.faq?.eyebrow ?? common("faq")}</Eyebrow>
-            <h2 id="faq-title" data-lines className="type-heading-sm max-w-[620px]">{page?.faq?.title}</h2>
-          </div>
-          <Faq items={(page?.faq?.items ?? []).filter(Boolean)} className="w-full max-w-[664px]" />
-        </div>
-      </section>
+      {/* 03 FAQ */}
+      <FaqSplit title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />
     </PageShell>
   );
 }

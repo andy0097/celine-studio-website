@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { caseLink } from "@/i18n/links";
-import { Tag } from "@/components/ui/labels";
+import { Caption, Tag } from "@/components/ui/labels";
+import SketchImage from "@/components/ui/SketchImage";
 import { TextLink } from "@/components/ui/links";
 import type { CaseStudyCard, Img } from "@/sanity/lib/content-types";
-import { objectPosition } from "@/sanity/lib/image";
+import { toImage } from "@/sanity/lib/image";
 
 export type ShowcaseProject = {
   key: string;
@@ -20,12 +20,16 @@ export type ShowcaseProject = {
 /** Width of the number column plus its gap, so everything lines up under the title. */
 const INDENT = "pl-[calc(20px+var(--spacing-space-lg))]";
 
+/* The section runs to the left screen edge; its text keeps to the content width. */
+const INSET = "max(var(--page-margin), calc((100vw - var(--content-max)) / 2))";
+
 /**
  * Projects beside one photo as tall as the screen (HORECA): the photo runs
- * from the left edge of the page, the projects are rows on its right. One
- * row is open at a time (the first to begin with) and shows the kind of
- * venue, a short description, place and case-study link; the others are
- * dimmed to their title and tag. Hovering, focusing or tapping a row opens
+ * from the left edge of the page and stays there while the projects, rows
+ * on its right with their names at the size of the home page's rows, scroll
+ * past. One row is open at a time (the first to begin with) and shows the
+ * kind of venue, a short description, place and case-study link; the others
+ * are dimmed to their title. Hovering, focusing or tapping a row opens
  * it and wipes its photo in over the previous one. Below the lg breakpoint
  * every project is simply shown open, under its own photo.
  */
@@ -34,54 +38,56 @@ export default function ProjectShowcase({ title, projects }: { /** Section name 
   // `previous` stays under the new photo while that one wipes in
   const [{ active, previous }, setState] = useState({ active: 0, previous: 0 });
   const open = (i: number) => setState((s) => (s.active === i ? s : { active: i, previous: s.active }));
-  const caption = projects[active]?.image?.caption;
+
+  // The wipe of SketchImage, played from the start each time a project opens.
+  // (A CSS transition would skip it for the project that was open just before.)
+  const photos = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (active === previous || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const wipe = photos.current?.children[active]?.animate([{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0)" }], {
+      duration: 700,
+      easing: "cubic-bezier(0.65, 0, 0.35, 1)",
+    });
+    return () => wipe?.cancel();
+  }, [active, previous]);
 
   if (!projects.length) return null;
   return (
-    <section
-      id="projects"
-      aria-label={title}
-      className="relative py-space-5xl lg:grid lg:grid-cols-2 lg:pt-[calc(2*var(--spacing-space-4xl)+var(--spacing-space-md))] lg:pb-[calc(2*var(--spacing-space-5xl)+var(--spacing-space-md))] xl:grid-cols-[817fr_623fr]"
-    >
-      {/* The open project's photo, as tall as the screen */}
+    <section id="projects" aria-label={title} className="relative py-space-5xl lg:grid lg:grid-cols-2" style={{ "--inset": INSET } as CSSProperties}>
+      {/* The open project's photo, on screen for as long as the rows are */}
       <div data-tone="dark-start" className="hidden lg:block">
-        <div data-wipe className="relative h-svh min-h-[760px] overflow-clip bg-surface-alt">
-          {projects.map(({ key, image }, i) => (
-            <div
-              key={key}
-              aria-hidden={i !== active}
-              className={`absolute inset-0 ${
-                i === active
-                  ? "z-20 [clip-path:inset(0)] transition-[clip-path] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
-                  : i === previous
-                    ? "z-10 [clip-path:inset(0)]"
-                    : "[clip-path:inset(100%_0_0_0)]"
-              }`}
-            >
-              {image?.src && (
-                <Image
-                  src={image.src}
-                  alt={image.alt ?? ""}
-                  fill
-                  sizes="(min-width: 1280px) 57vw, 50vw"
-                  className="object-cover"
-                  style={{ objectPosition: objectPosition(image) }}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-        <p className="type-fig mt-[var(--caption-gap)] min-h-[18px] pl-[var(--page-margin)] text-ink-muted">
-          {caption && `FIG. 01 — ${caption}`}
-        </p>
+        <figure className="sticky top-0 flex h-svh min-h-[600px] flex-col gap-[var(--caption-gap)] pb-space-md">
+          <div ref={photos} data-wipe className="relative grow overflow-clip bg-surface-alt">
+            {projects.map(({ key, image }, i) => {
+              const photo = toImage(image);
+              return (
+                <div
+                  key={key}
+                  aria-hidden={i !== active}
+                  className={`group absolute inset-0 ${
+                    i === active
+                      ? "z-20 [clip-path:inset(0)]"
+                      : i === previous
+                        ? "z-10 [clip-path:inset(0)]"
+                        : "[clip-path:inset(100%_0_0_0)]"
+                  }`}
+                >
+                  {/* Loaded up front (tiny on phones, where it is hidden), so the first wipe already has its photo */}
+                  {photo && <SketchImage priority image={photo} sizes="(min-width: 1024px) 50vw, 1px" />}
+                </div>
+              );
+            })}
+          </div>
+          <Caption number={1} text={projects[active]?.image?.caption} className="pl-[var(--inset)]" />
+        </figure>
       </div>
 
-      {/* The rows: the open one takes the height the others leave */}
-      <ol className="relative flex flex-col gap-space-4xl lg:h-svh lg:min-h-[760px] lg:gap-0">
+      <ol className="relative flex flex-col gap-space-4xl lg:gap-0">
         {projects.map(({ key, image, project: p }, i) => {
           const isOpen = i === active;
           const href = caseLink(p);
           const meta = [p.location, p.year].filter(Boolean).join(" — ");
+          const photo = toImage(image);
           return (
             <li
               key={key}
@@ -90,58 +96,55 @@ export default function ProjectShowcase({ title, projects }: { /** Section name 
               }}
               onClick={() => open(i)}
               onFocus={() => open(i)}
-              className={`relative flex flex-col px-[var(--page-margin)] lg:shrink-0 lg:overflow-clip lg:pl-space-lg lg:transition-[flex-grow] lg:duration-700 lg:ease-[cubic-bezier(0.65,0,0.35,1)] lg:motion-reduce:transition-none ${
-                isOpen ? "lg:grow" : "lg:grow-0"
-              }`}
+              className="relative flex flex-col px-[var(--page-margin)] lg:pr-[var(--inset)] lg:pl-space-lg"
             >
-              <span aria-hidden className="guide-h pointer-events-none absolute inset-x-0 top-0 hidden lg:block" />
+              <span aria-hidden className="guide-h pointer-events-none absolute inset-x-0 top-0 hidden lg:right-[calc(var(--inset)-var(--guide-to-content))] lg:block" />
 
               {/* Phones and tablets: each project under its own photo */}
-              {image?.src && (
-                <div data-wipe className="relative -mx-[var(--page-margin)] mb-space-xl aspect-[4/5] overflow-clip bg-surface-alt sm:mx-0 lg:hidden">
-                  <Image src={image.src} alt={image.alt ?? ""} fill sizes="100vw" className="object-cover" style={{ objectPosition: objectPosition(image) }} />
+              {photo && (
+                <div data-wipe className="group relative -mx-[var(--page-margin)] mb-space-xl aspect-[4/5] overflow-clip bg-surface-alt sm:mx-0 lg:hidden">
+                  <SketchImage image={photo} sizes="100vw" />
                 </div>
               )}
 
-              <div className="flex flex-wrap items-end justify-between gap-x-space-md gap-y-space-xs lg:py-[calc(var(--spacing-space-lg)+var(--spacing-space-md))]">
-                <div className={`flex items-start gap-space-lg transition-opacity duration-500 motion-reduce:transition-none ${isOpen ? "" : "lg:opacity-[0.28]"}`}>
-                  <span className="type-label w-[20px] shrink-0 pt-space-xs">{String(i + 1).padStart(2, "0")}</span>
-                  <h2 className="type-heading-sm">
-                    {href ? (
-                      <Link href={href}>{p.title}</Link>
-                    ) : (
-                      <button type="button" className="cursor-default text-left">
-                        {p.title}
-                      </button>
-                    )}
-                  </h2>
-                </div>
-                {/* The closed row's tag; the open row has its own under the title */}
-                {p.kind && !isOpen && (
-                  <span className="ml-auto hidden pb-space-xs opacity-50 lg:block">
-                    <Tag>{p.kind}</Tag>
-                  </span>
-                )}
+              <div
+                className={`flex items-start gap-space-lg transition-opacity duration-500 motion-reduce:transition-none lg:py-[calc(var(--spacing-space-lg)+var(--spacing-space-md))] ${isOpen ? "" : "lg:opacity-[0.28]"}`}
+              >
+                <span className="type-label w-[20px] shrink-0 pt-space-sm">{String(i + 1).padStart(2, "0")}</span>
+                <h2 className="type-display min-w-0">
+                  {href ? (
+                    <Link href={href}>{p.title}</Link>
+                  ) : (
+                    <button type="button" className="cursor-default text-left">
+                      {p.title}
+                    </button>
+                  )}
+                </h2>
               </div>
 
+              {/* The same height for every project, so switching rows never moves the page below */}
               <div
-                className={`flex flex-col gap-space-xl pt-space-lg transition-[opacity,visibility] duration-500 motion-reduce:transition-none lg:h-0 lg:grow lg:overflow-clip lg:pt-0 ${INDENT} ${
-                  isOpen ? "lg:delay-200" : "lg:invisible lg:opacity-0"
+                className={`grid transition-[grid-template-rows,opacity,visibility] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none ${INDENT} ${
+                  isOpen ? "lg:grid-rows-[1fr]" : "lg:invisible lg:grid-rows-[0fr] lg:opacity-0"
                 }`}
               >
-                <div className="flex grow flex-col items-start gap-space-lg">
-                  {p.kind && <Tag>{p.kind}</Tag>}
-                  {p.summary && <p className="type-link-list max-w-[400px] text-ink-muted">{p.summary}</p>}
-                </div>
-                <div className="flex flex-col items-start gap-[14px] lg:pb-space-2xl">
-                  {meta && <p className="type-label text-ink-muted">{meta}</p>}
-                  {href ? <TextLink href={href}>{t("viewCaseStudy")}</TextLink> : <span className="type-link text-ink-subtle">{t("caseStudySoon")}</span>}
+                <div className="min-h-0 overflow-clip">
+                  <div className="flex flex-col justify-between gap-space-xl pt-space-lg lg:min-h-[260px] lg:pt-0 lg:pb-space-2xl">
+                    <div className="flex flex-col items-start gap-space-lg">
+                      {p.kind && <Tag>{p.kind}</Tag>}
+                      {p.summary && <p className="type-link-list max-w-[400px] text-ink-muted">{p.summary}</p>}
+                    </div>
+                    <div className="flex flex-col items-start gap-[14px]">
+                      {meta && <p className="type-label text-ink-muted">{meta}</p>}
+                      {href ? <TextLink href={href}>{t("viewCaseStudy")}</TextLink> : <span className="type-link text-ink-subtle">{t("caseStudySoon")}</span>}
+                    </div>
+                  </div>
                 </div>
               </div>
             </li>
           );
         })}
-        <span aria-hidden className="guide-h pointer-events-none absolute inset-x-0 bottom-0 hidden lg:block" />
+        <span aria-hidden className="guide-h pointer-events-none absolute inset-x-0 bottom-0 hidden lg:right-[calc(var(--inset)-var(--guide-to-content))] lg:block" />
       </ol>
     </section>
   );

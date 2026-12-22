@@ -72,7 +72,7 @@ export type HomeContent = {
 };
 
 export type ResidentialContent = {
-  hero: { eyebrow: string | null; title: string; intro: string | null; services: string[] | null; ctaLabel: string | null; image: Img | null } | null;
+  hero: { title: string; intro: string | null; services: string[] | null; ctaLabel: string | null; image: Img | null } | null;
   projects: { title: string | null; items: CaseStudyRow[] | null } | null;
   onSite: { title: string; text: string | null; ctaLabel: string | null; image: Img | null } | null;
   testimonial: Testimonial | null;
@@ -93,7 +93,7 @@ export type HorecaContent = {
 };
 
 export type ProcessContent = {
-  hero: { eyebrow: string | null; title: string; intro: string | null; note: string | null; ctaLabel: string | null } | null;
+  hero: { title: string; intro: string | null; note: string | null; ctaLabel: string | null } | null;
   steps: { _key: string; title: string; text: string | null; receive: string[] | null }[] | null;
   services: { title: string | null; text: string | null } | null;
   faq: { title: string | null; items: FaqItem[] | null } | null;
@@ -112,16 +112,16 @@ export type StudioContent = {
 };
 
 export type OnSiteContent = {
-  hero: { eyebrow: string | null; title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
+  hero: { title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
   visit: { title: string; steps: Titled[] | null } | null;
   faq: { title: string | null; items: FaqItem[] | null } | null;
   seo: Seo;
 };
 
 export type BookContent = {
-  hero: { eyebrow: string | null; title: string; intro: string | null; image: Img | null } | null;
+  hero: { title: string; intro: string | null; image: Img | null } | null;
   testimonials: Testimonial[] | null;
-  faq: { eyebrow: string | null; title: string | null; items: FaqItem[] | null } | null;
+  faq: { title: string | null; items: FaqItem[] | null } | null;
   seo: Seo;
 };
 

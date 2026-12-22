@@ -848,7 +848,6 @@ const residentialPage: Doc = {
   _id: "residentialPage",
   _type: "residentialPage",
   hero: {
-    eyebrow: L("Proiecte / Rezidențial", "Projects / Residential"),
     title: L("Rezidențial", "Residential"),
     intro: L("Fiecare proiect pornește de la felul în care trăiești.", "Every project starts with the way you live."),
     services: lines([
@@ -936,7 +935,6 @@ const processPage: Doc = {
   _id: "processPage",
   _type: "processPage",
   hero: {
-    eyebrow: L("Proces", "Process"),
     title: L("De la idee la spațiu", "From idea to a space"),
     intro: L(
       "Patru etape. La fiecare știi exact ce primești și ce decizi.",
@@ -1053,7 +1051,6 @@ const onSitePage: Doc = {
   _id: "onSitePage",
   _type: "onSitePage",
   hero: {
-    eyebrow: L("Consultanță pe șantier", "On-site consultancy"),
     title: L("Sfaturi pe șantier, cât lucrările sunt încă deschise", "Advice on your build site, while the work is open"),
     intro: L(
       "Nu ești pregătit pentru un proiect complet? Un designer vine pe șantier, se uită la ce s-a construit și te ajută să decizi pe loc compartimentări, finisaje și lumină.",
@@ -1087,17 +1084,15 @@ const bookPage: Doc = {
   _id: "bookPage",
   _type: "bookPage",
   hero: {
-    eyebrow: L("Consultanță gratuită — 30 min", "Free consultation — 30 min"),
     title: L("Hai să vorbim despre spațiul tău", "Let’s talk about your space"),
     intro: L(
-      "Spune-ne despre proiect. Te sunăm în cel mult o zi lucrătoare.",
-      "Tell us about the project. We’ll call you within one working day.",
+      "Spune-ne despre proiect. Te sunăm în cel mult o zi lucrătoare pentru o consultanță gratuită de 30 de minute.",
+      "Tell us about the project. We’ll call you within one working day for a free 30-minute consultation.",
     ),
     image: fig("photo-living-room"),
   },
   testimonials: ["testimonial-pavel-build", "testimonial-ana-muresan", "testimonial-mihai-pop-light", "testimonial-daniel-crisan"].map(refItem),
   faq: {
-    eyebrow: L("Întrebări frecvente", "FAQ"),
     title: L("Întrebări pe care le auzim des", "Questions we hear often"),
     items: ["faq-cost", "faq-duration", "faq-one-stage", "faq-outside-oradea", "faq-builders"].map(refItem),
   },

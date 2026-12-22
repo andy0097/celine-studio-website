@@ -4,13 +4,15 @@ import { getComponent } from "@/design-system/registry";
 import type { Locale } from "@/design-system/types";
 import { ROUTES } from "@/i18n/links";
 import { TextLink, ButtonLink } from "@/components/ui/links";
-import { Eyebrow, Fig, Tag } from "@/components/ui/labels";
+import { Caption, Fig, Tag } from "@/components/ui/labels";
 import { CropMarks, DimensionLine } from "@/components/ui/drawing";
 import SketchImage from "@/components/ui/SketchImage";
 import Attribution from "@/components/ui/Attribution";
 import Faq, { type FaqItem } from "@/components/ui/Faq";
 import { ArrowLeft, ArrowRight, ArrowUpRight, PlusMinus } from "@/components/ui/icons";
 import CtaConversation from "@/components/sections/CtaConversation";
+import PageHero from "@/components/sections/PageHero";
+import PhotoBand from "@/components/sections/PhotoBand";
 import ProjectShowcase from "@/components/sections/ProjectShowcase";
 import GuidedHeadline from "@/components/sections/GuidedHeadline";
 import StatementBehind from "@/components/sections/StatementBehind";
@@ -23,7 +25,6 @@ import ProjectStage from "@/components/sections/ProjectStage";
 import NumberedList from "@/components/sections/NumberedList";
 import SplitHeading from "@/components/sections/SplitHeading";
 import QuoteCentred from "@/components/sections/QuoteCentred";
-import QuoteDisplay from "@/components/sections/QuoteDisplay";
 import NextProject from "@/components/sections/NextProject";
 import FaqSplit from "@/components/sections/FaqSplit";
 import TestimonialSlider from "@/components/book/TestimonialSlider";
@@ -83,10 +84,10 @@ export const DEMOS: Record<string, Demo> = {
   ButtonLink: { frame: "stage", render: (l) => <ButtonLink href={ROUTES.book}>{str(s("ButtonLink", l).label)}</ButtonLink> },
   Tag: { frame: "stage", render: (l) => <Tag>{str(s("Tag", l).label)}</Tag> },
   Fig: { frame: "stage", render: (l) => <Fig>{str(s("Fig", l).label)}</Fig> },
-  Eyebrow: { frame: "stage", render: (l) => <Eyebrow>{str(s("Eyebrow", l).label)}</Eyebrow> },
+  Caption: { frame: "stage", render: (l) => <Caption number={1} text={str(s("Caption", l).text)} /> },
   DimensionLine: {
     frame: "stage",
-    render: (l) => <DimensionLine fig={str(s("DimensionLine", l).fig)} className="w-full max-w-[584px]" />,
+    render: (l) => <DimensionLine fig={str(s("DimensionLine", l).fig)} className="relative w-full max-w-[584px]" />,
   },
   ButtonLines: { frame: "stage", render: (l) => <ButtonLink href={ROUTES.book}>{str(s("ButtonLink", l).label)}</ButtonLink> },
   CropMarks: {
@@ -139,7 +140,7 @@ export const DEMOS: Record<string, Demo> = {
       const x = s("SplitHeading", l);
       return (
         <div className="container-page py-space-4xl">
-          <SplitHeading id="demo-title" eyebrow={str(x.eyebrow)} title={str(x.title)} text={str(x.text)} />
+          <SplitHeading id="demo-title" title={str(x.title)} text={str(x.text)} />
         </div>
       );
     },
@@ -176,6 +177,14 @@ export const DEMOS: Record<string, Demo> = {
       return <CtaConversation title={str(x.title)} cta={str(x.cta)} />;
     },
   },
+  PageHero: {
+    frame: "page",
+    render: (l) => {
+      const x = s("PageHero", l);
+      return <PageHero title={str(x.title)} text={str(x.text)} ctaLabel={str(x.ctaLabel)} />;
+    },
+  },
+  PhotoBand: { frame: "page", render: (l) => <PhotoBand image={{ ...asImg(IMAGES.living(l), 3 / 2), caption: str(s("PhotoBand", l).caption) }} /> },
   ProjectShowcase: {
     frame: "page",
     render: (l) => (
@@ -227,7 +236,7 @@ export const DEMOS: Record<string, Demo> = {
   QuotePhoto: {
     frame: "page",
     render: (l) => (
-      <QuotePhoto quote={str(s("QuotePhoto", l).quote)} name={who(l).name} project={who(l).project} image={IMAGES.dining(l)} fig={str(s("QuotePhoto", l).fig)} />
+      <QuotePhoto quote={str(s("QuotePhoto", l).quote)} {...who(l)} image={IMAGES.dining(l)} fig={str(s("QuotePhoto", l).fig)} />
     ),
   },
   ServicesGrid: {
@@ -265,13 +274,6 @@ export const DEMOS: Record<string, Demo> = {
     },
   },
   QuoteCentred: { frame: "page", render: (l) => <QuoteCentred quote={str(s("QuoteCentred", l).quote)} {...who(l)} /> },
-  QuoteDisplay: {
-    frame: "page",
-    render: (l) => {
-      const x = s("QuoteDisplay", l);
-      return <QuoteDisplay eyebrow={str(x.eyebrow)} quote={str(x.quote)} {...who(l)} />;
-    },
-  },
   NextProject: { frame: "page", render: (l) => <NextProject label={str(s("NextProject", l).label)} href={ROUTES.horeca} /> },
   FaqSplit: {
     frame: "page",
@@ -284,7 +286,7 @@ export const DEMOS: Record<string, Demo> = {
       const quotes = [
         ...list<{ quote: string }>(s("TestimonialSlider", l).quotes).map((q) => q.quote),
         str(s("QuoteCentred", l).quote),
-        str(s("QuoteDisplay", l).quote),
+        str(s("QuotePhoto", l).quote),
       ].filter(Boolean);
       return <TestimonialSlider quotes={quotes.map((quote) => ({ quote, ...who(l) }))} />;
     },

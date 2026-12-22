@@ -84,12 +84,12 @@ export default function StatementBehind({
           <h2
             id={`${id}-title`}
             data-statement-title
-            className="type-display col-span-12 text-center text-balance lg:text-[length:clamp(64px,min(9.6vw,15svh),164px)]"
+            className="type-display col-span-12 text-center text-balance lg:text-[length:clamp(64px,min(11.4vw,18.2svh),164px)]"
           >
             {title}
           </h2>
           <div data-statement-aside className="col-span-12 flex flex-col gap-space-lg lg:col-span-5 lg:col-start-8 xl:col-span-4 xl:col-start-9">
-            {text && <p className="type-body-sm text-pretty">{text}</p>}
+            {text && <p className="type-link-list text-pretty">{text}</p>}
             <ol className="border-b border-dashed border-ink/20">
               {points.map((point, i) => (
                 <li key={point} className={`flex items-center gap-space-lg border-t border-dashed py-space-sm ${i === 0 ? "border-ink/50" : "border-ink/20"}`}>

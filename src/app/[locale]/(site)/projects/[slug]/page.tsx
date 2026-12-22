@@ -6,7 +6,7 @@ import PageShell from "@/components/layout/PageShell";
 import AlternateSlugs from "@/components/layout/AlternateSlugs";
 import ProjectHero from "@/components/sections/ProjectHero";
 import ProjectStage from "@/components/sections/ProjectStage";
-import QuoteDisplay from "@/components/sections/QuoteDisplay";
+import QuoteCentred from "@/components/sections/QuoteCentred";
 import NextProject from "@/components/sections/NextProject";
 import CtaConversation from "@/components/sections/CtaConversation";
 import { quoteProps } from "@/components/sections/quote";
@@ -113,7 +113,7 @@ export default async function CaseStudyPage({ params }: Params) {
       ))}
 
       {/* 03 Testimonial */}
-      {page.testimonial && <QuoteDisplay {...quoteProps(page.testimonial)} />}
+      {page.testimonial && <QuoteCentred {...quoteProps(page.testimonial)} />}
 
       {/* 04 Next project */}
       {page.next && <NextProject label={page.next.title} href={cardHref(page.next)} />}

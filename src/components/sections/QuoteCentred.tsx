@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import Attribution from "@/components/ui/Attribution";
 
-/** A single client quote, centred in a quiet band (Residential "05 Testimonial"). */
+/** A client quote, centred in a quiet band (Residential, case studies). Text as on Home. */
 export default function QuoteCentred({
   quote,
   name,
@@ -15,12 +15,12 @@ export default function QuoteCentred({
 }) {
   const t = useTranslations("Common");
   return (
-    <section aria-label={t("clientTestimonial")} className="relative py-space-5xl lg:py-[calc(2*var(--spacing-space-5xl)+var(--spacing-space-xl))]">
+    <section aria-label={t("clientTestimonial")} className="relative py-space-5xl lg:py-space-6xl">
       <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
-      <figure className="container-page flex flex-col items-center gap-space-3xl">
+      <figure className="container-page flex flex-col items-center gap-space-xl">
         <blockquote
           data-lines
-          className="type-lead max-w-[602px] text-center leading-[37px] tracking-[-0.02em]"
+          className="type-body max-w-[602px] text-center"
         >
           “{quote}”
         </blockquote>

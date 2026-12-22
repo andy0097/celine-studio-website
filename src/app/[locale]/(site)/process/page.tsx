@@ -4,12 +4,13 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
 import SectionBorder from "@/components/layout/SectionBorder";
+import PageHero from "@/components/sections/PageHero";
+import NumberedList from "@/components/sections/NumberedList";
 import SplitHeading from "@/components/sections/SplitHeading";
 import ServicesGrid from "@/components/sections/ServicesGrid";
 import FaqSplit from "@/components/sections/FaqSplit";
 import CtaConversation from "@/components/sections/CtaConversation";
-import { TextLink } from "@/components/ui/links";
-import { ROUTES } from "@/i18n/links";
+import { Caption } from "@/components/ui/labels";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { PROCESS_QUERY } from "@/sanity/lib/queries";
 import type { ProcessContent } from "@/sanity/lib/content-types";
@@ -48,22 +49,8 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
   const hero = page?.hero;
   return (
     <PageShell>
-      {/* 01 Hero */}
-      <section className="container-page flex flex-col gap-[56px] pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
-        <h1 data-page-intro data-intro-lines className="type-display max-w-[900px]">
-          {hero?.title}
-        </h1>
-        <div className="grid-12 gap-y-space-xl">
-          <div className="col-span-12 flex max-w-[400px] flex-col gap-space-lg lg:col-span-4 lg:col-start-9">
-            <p data-page-intro data-intro-item className="type-body">
-              {hero?.note}
-            </p>
-            <div data-page-intro data-intro-item>
-              <TextLink href={ROUTES.book}>{hero?.ctaLabel}</TextLink>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 01 Title, with the note and the booking link to its right */}
+      <PageHero title={hero?.title} text={hero?.note} ctaLabel={hero?.ctaLabel} className="pb-space-5xl" />
 
       {/* 02 Steps */}
       <section aria-label={t("stages")} className="container-page pb-space-5xl">
@@ -84,21 +71,18 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
                   {step.title}
                 </h2>
                 {STEP_IMAGES[i] && (
-                  <div className="relative aspect-[3/2] w-full overflow-clip">
-                    <Image src={STEP_IMAGES[i]} alt="" fill sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" className="object-cover" />
-                  </div>
+                  <figure className="flex flex-col gap-[var(--caption-gap)]">
+                    <div data-wipe className="relative aspect-[3/2] w-full overflow-clip">
+                      <Image src={STEP_IMAGES[i]} alt="" fill sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" className="object-cover" />
+                    </div>
+                    <Caption number={i + 1} />
+                  </figure>
                 )}
-                <p className="type-body text-ink-muted">{step.text}</p>
+                <p className="type-link-list text-ink-muted">{step.text}</p>
               </div>
-              <div data-stagger className="col-span-12 flex flex-col gap-space-sm sm:col-span-9 sm:col-start-4 lg:col-span-4 lg:col-start-9 lg:pl-space-2xl">
-                <h3 className="type-label text-ink-muted">{t("youReceive")}</h3>
-                <ul className="flex flex-col gap-space-sm">
-                  {(step.receive ?? []).map((r) => (
-                    <li key={r} className="type-link-list">
-                      — {r}
-                    </li>
-                  ))}
-                </ul>
+              <div className="col-span-12 flex flex-col gap-space-sm sm:col-span-9 sm:col-start-4 lg:col-span-4 lg:col-start-9 lg:pl-space-2xl">
+                <h3 data-fade className="type-link-list">{t("youReceive")}</h3>
+                <NumberedList items={step.receive ?? []} rowPadding="py-space-sm" />
               </div>
             </li>
           ))}
@@ -112,7 +96,6 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
           <SplitHeading
             id="services-title"
             title={page?.services?.title ?? ""}
-            titleClass="type-heading"
             titleWidth="max-w-none"
           />
           <ServicesGrid items={(settings?.services ?? []).map((s) => ({ title: s.title, text: null }))} emptyCells={EMPTY_CELLS} />
@@ -120,7 +103,7 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
       </section>
 
       {/* 04 FAQ */}
-      <FaqSplit eyebrow={false} title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />
+      <FaqSplit title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />
 
       {/* 05 CTA (as on Residential) */}
       <CtaConversation {...ctaProps(settings)} />

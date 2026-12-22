@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, type CSSProperties } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { CropMarks } from "@/components/ui/drawing";
+import SketchImage, { type SketchImageData } from "@/components/ui/SketchImage";
 
 /** A client quote on the home page (homePage.testimonials in Sanity). */
 export type HomeTestimonial = {
@@ -13,7 +14,7 @@ export type HomeTestimonial = {
   project: string;
   quote: string;
   client: { name: string; initials: string };
-  image: { src: string; alt: string; position?: string } | null;
+  image: SketchImageData | null;
 };
 import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
 
@@ -66,8 +67,7 @@ export default function Testimonials({ title, items: TESTIMONIALS }: { title: st
       // 2. Each testimonial, as it enters
       q("[data-t-card]").forEach((card) => {
         const f = gsap.utils.selector(card);
-        drawInCard(card, "t")
-          .fromTo(f("[data-t-fig]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7)
+        drawInCard(card)
           .fromTo(f("[data-t-text]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.8)
           .fromTo(
             f("[data-t-text] > *"),
@@ -125,46 +125,18 @@ export default function Testimonials({ title, items: TESTIMONIALS }: { title: st
           return (
             <li
               key={t.key}
-              className={`col-span-12 w-[min(440px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center [--ov-l:var(--frame-overshoot-outer)] [--ov-r:var(--frame-overshoot-outer)] lg:col-span-5 lg:w-[min(440px,calc(100%-var(--frame-overshoot-outer)))] ${
+              className={`col-span-12 w-[min(440px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center [--side-l:var(--frame-overshoot-outer)] [--side-r:var(--frame-overshoot-outer)] lg:col-span-5 lg:w-[min(440px,calc(100%-var(--frame-overshoot-outer)))] ${
                 right
-                  ? "lg:relative lg:top-[var(--t-stagger)] lg:col-start-8 lg:mr-[var(--frame-overshoot-outer)] lg:justify-self-end lg:[--ov-l:var(--frame-overshoot-inner)]"
-                  : "lg:col-start-1 lg:ml-[var(--frame-overshoot-outer)] lg:justify-self-start lg:[--ov-r:var(--frame-overshoot-inner)]"
+                  ? "lg:relative lg:top-[var(--t-stagger)] lg:col-start-8 lg:mr-[var(--frame-overshoot-outer)] lg:justify-self-end lg:[--side-l:var(--frame-overshoot-inner)]"
+                  : "lg:col-start-1 lg:ml-[var(--frame-overshoot-outer)] lg:justify-self-start lg:[--side-r:var(--frame-overshoot-inner)]"
               }`}
             >
-              <figure data-t-card>
+              <figure data-t-card className="group">
                 <div className="relative aspect-[440/550]">
-                  <div data-t-image className="absolute inset-0 overflow-clip">
-                    <div className="absolute inset-0 bg-surface-alt">
-                      {t.image && (
-                      <Image
-                        src={t.image.src}
-                        alt={t.image.alt}
-                        fill
-                        sizes="(min-width: 1024px) 440px, 90vw"
-                        className="object-cover"
-                        style={{ objectPosition: t.image.position }}
-                      />
-                      )}
-                    </div>
+                  <div data-frame-image className="absolute inset-0 overflow-clip bg-surface-alt">
+                    {t.image && <SketchImage image={t.image} sizes="(min-width: 1024px) 440px, 90vw" />}
                   </div>
-
-                  {/* Crop marks, dimension line and FIG label (above the
-                      text's backing, which they overshoot into) */}
-                  <div aria-hidden className="pointer-events-none absolute inset-0 z-10">
-                    <span data-t-line="v" className="guide-v absolute top-[calc(-1*var(--frame-overshoot-top))] bottom-[calc(-1*var(--frame-overshoot-bottom))] left-0 origin-top" />
-                    <span data-t-line="v" className="guide-v absolute top-[calc(-1*var(--frame-overshoot-top))] bottom-[calc(-1*var(--frame-overshoot-bottom))] right-0 origin-top" />
-                    <span data-t-line="h" className="guide-h absolute top-0 right-[calc(-1*var(--ov-r))] left-[calc(-1*var(--ov-l))] origin-left" />
-                    <span data-t-line="h" className="guide-h absolute bottom-0 right-[calc(-1*var(--ov-r))] left-[calc(-1*var(--ov-l))] origin-left" />
-
-                    <div className="absolute inset-x-0 top-[calc(-1*var(--dimension-line-offset))]">
-                      <span data-t-dim-line className="absolute inset-x-0 top-0 h-[var(--stroke-hairline)] origin-left bg-ink" />
-                      <span data-t-tick className="absolute top-0 left-0 h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-ink" />
-                      <span data-t-tick className="absolute top-0 left-full h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-ink" />
-                      <span data-t-fig className="type-fig absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-surface-alt px-[10px] whitespace-pre">
-                        FIG. {String(i + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                  </div>
+                  <CropMarks ovL="var(--side-l)" ovR="var(--side-r)" dimension={`FIG. ${String(i + 1).padStart(2, "0")}`} />
                 </div>
 
                 {/* Cream backing so the text reads cleanly as it passes over
@@ -177,7 +149,7 @@ export default function Testimonials({ title, items: TESTIMONIALS }: { title: st
                   <figcaption className="flex items-center gap-[14px] pt-space-2xs">
                     <span
                       aria-hidden
-                      className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink font-sans text-[14px] leading-[18px] text-on-dark"
+                      className="type-label flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-on-dark"
                     >
                       {t.client.initials}
                     </span>

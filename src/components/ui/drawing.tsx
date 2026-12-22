@@ -3,20 +3,24 @@ import { Fig } from "./labels";
 
 /**
  * Dimension line: solid 1px ink, with a 45° tick at each end and an
- * optional FIG. label centred on it. Animated by PageMotion
+ * optional FIG. label in a gap at its centre. Animated by PageMotion
  * ([data-dim-line] draws left to right, ticks and label follow).
  */
 export function DimensionLine({ fig, className = "" }: { fig?: ReactNode; className?: string }) {
+  const line = <span data-dim-line className="h-[var(--stroke-hairline)] flex-1 origin-left bg-current" />;
   return (
-    <div className={`relative h-[18px] ${className}`}>
-      <span data-dim-line className="absolute inset-x-0 top-1/2 h-[var(--stroke-hairline)] origin-left bg-current" />
+    <div className={`flex h-[18px] items-center ${className}`}>
+      {line}
+      {fig && (
+        <>
+          <span data-fig className="shrink-0 px-space-xs whitespace-pre">
+            <Fig>{fig}</Fig>
+          </span>
+          {line}
+        </>
+      )}
       <span data-tick className="absolute top-1/2 left-0 h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-current" />
       <span data-tick className="absolute top-1/2 left-full h-[var(--stroke-hairline)] w-[calc(var(--dimension-tick)*1.4142)] -translate-x-1/2 -rotate-45 bg-current" />
-      {fig && (
-        <span data-fig className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-          <Fig>{fig}</Fig>
-        </span>
-      )}
     </div>
   );
 }

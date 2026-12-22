@@ -18,7 +18,6 @@
     "caseStudySoon": "Studiu de caz în curând",
     "nextProject": "Proiectul următor",
     "clientTestimonial": "Testimonial client",
-    "faq": "Întrebări frecvente",
     "residential": "Rezidențial",
     "horeca": "HORECA",
     "projects": "Proiecte",
@@ -27,8 +26,7 @@
   "Home": {
     "referenceProjects": "Proiecte de referință",
     "projectsByCategory": "Proiecte pe categorii",
-    "seeAll": "Vezi toate proiectele {category}",
-    "sketchSoon": "Schiță — în curând"
+    "seeAll": "Vezi toate proiectele {category}"
   },
   "CaseStudy": {
     "deliverables": "Livrabile:",
