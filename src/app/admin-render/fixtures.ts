@@ -35,7 +35,7 @@ export const IMAGES = {
 
 const ELEMENTS = [
   { key: "lighting", title: L("Iluminat", "Lighting"), src: "/images/custom-elements/lighting.png" },
-  { key: "kitchen-joinery", title: L("Mobilier de bucătărie", "Kitchen joinery"), src: "/images/custom-elements/kitchen-joinery.png" },
+  { key: "kitchen-joinery", title: L("Mobilier de bucătărie", "Kitchen joinery"), src: "/images/projects/kitchen.png" },
   { key: "staircase", title: L("Scară", "Staircase"), src: "/images/custom-elements/staircase.png" },
 ];
 
@@ -122,6 +122,7 @@ export const FILL = {
       { key: "apartment", title: L("Apartament, Oradea", "Apartment, Oradea")[l], tag: "res", href: ROUTES.residential },
       { key: "street-coffee", title: "Street Coffee", tag: "horeca", href: ROUTES.horeca },
     ],
+    year: 2026,
     newsletterTitle,
     newsletterText: L("Proiecte noi și note din studio, de câteva ori pe an.", "New projects and studio notes, a few times a year.")[l],
     tagline: L("Interioare rezidențiale și HORECA — Oradea, România", "Residential & HORECA interiors — Oradea, Romania")[l],

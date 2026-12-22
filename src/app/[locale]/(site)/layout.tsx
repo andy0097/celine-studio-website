@@ -17,7 +17,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[lo
     <>
       <SiteHeader />
       {children}
-      <Footer content={footerContent(settings)} />
+      <Footer content={await footerContent(settings)} />
     </>
   );
 }

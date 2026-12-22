@@ -18,9 +18,7 @@
 @font-face {
   font-family: "Rizoma";
   src:
-    url("/fonts/rizoma/Rizoma-Light.woff2") format("woff2"),
-    url("/fonts/rizoma/Rizoma-Light.woff") format("woff"),
-    /* Trial file, until the licensed woff2/woff are added (see design doc). */
+    /* Trial file. When the licensed files arrive, list Rizoma-Light.woff2 here instead. */
     url("/fonts/rizoma/RizomaTestL-Light.otf") format("opentype");
   font-weight: 300;
   font-style: normal;

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { pageMetadata, type PageHref } from "@/i18n/metadata";
 import { caseLink, ROUTES, type Href } from "@/i18n/links";
 import type { Locale, StaticPathname } from "@/i18n/routing";
@@ -29,8 +30,15 @@ export function cardHref(card: Pick<CaseStudyCard, "slug" | "hasPage" | "categor
 
 const PAGE_LINKS: Record<string, StaticPathname> = Object.fromEntries(Object.values(ROUTES).map((r) => [r, r]));
 
+/** The current year, checked once a day so pages can stay prerendered. */
+async function currentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
+
 /** The footer's props from Site settings. */
-export function footerContent(settings: Settings | null): FooterContent {
+export async function footerContent(settings: Settings | null): Promise<FooterContent> {
   const f = settings?.footer;
   const contact = settings?.contact;
   return {
@@ -48,6 +56,7 @@ export function footerContent(settings: Settings | null): FooterContent {
     newsletterTitle: f?.newsletterTitle ?? "",
     newsletterText: f?.newsletterText ?? "",
     tagline: f?.tagline ?? "",
+    year: await currentYear(),
     legal: (f?.legalLinks ?? []).flatMap((l): FooterContent["legal"] => {
       if (l.kind === "external" && l.url) return [{ label: l.label, external: l.url }];
       if (l.kind === "caseStudy" && l.slug) return [{ label: l.label, href: caseLink({ s: l.slug, p: true })! }];

@@ -90,7 +90,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         />
         <SectionGap />
       </main>
-      <Footer content={footerContent(settings)} />
+      <Footer content={await footerContent(settings)} />
     </>
   );
 }

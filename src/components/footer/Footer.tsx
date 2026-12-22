@@ -47,6 +47,8 @@ export type FooterContent = {
   newsletterTitle: string;
   newsletterText: string;
   tagline: string;
+  /** Copyright year. */
+  year: number;
   legal: ({ label: string; href: Href } | { label: string; external: string })[];
 };
 
@@ -186,7 +188,7 @@ export default function Footer({ content }: { content: FooterContent }) {
       <div className="relative">
         <span aria-hidden className="guide-h absolute inset-x-0 top-0" />
         <div className="container-page type-label flex flex-col gap-space-md pt-[22px] pb-space-2xl lg:flex-row lg:items-center lg:justify-between">
-          <p>{f("copyright", { year: 2026 })}</p>
+          <p>{f("copyright", { year: content.year })}</p>
           <p>{content.tagline}</p>
           <ul className="flex gap-space-xl">
             {content.legal.map((link) => (
