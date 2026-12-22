@@ -11,6 +11,23 @@
  */
 
 /* ---------------------------------------------------------------------------
+ * Carousels or grids
+ * compact: phones, tablets (also held sideways) and narrow windows, where rows
+ * of photos are carousels that can be dragged. desktop: everything else.
+ * The same condition for scripts is COMPACT in components/motion/compact.ts.
+ * ------------------------------------------------------------------------- */
+@custom-variant compact {
+  @media (max-width: 1023.98px), (hover: none) {
+    @slot;
+  }
+}
+@custom-variant desktop {
+  @media (min-width: 1024px) and (hover: hover) {
+    @slot;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Fonts
  * Rizoma (display) is self-hosted: put the licensed files in public/fonts/rizoma/.
  * Instrument Sans (text/UI) is loaded by next/font in src/app/layout.tsx.
@@ -78,6 +95,18 @@
     var(--guide-color, var(--color-line)) 0 var(--line-dash),
     transparent var(--line-dash) calc(var(--line-dash) + var(--line-gap))
   );
+}
+
+/* One item of a Carousel. On phones it fills most of the screen and the next
+   one shows at its edge; from 640px up two fit, never taller than the screen. */
+@utility carousel-item {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  width: min(78vw, 100vw - 2 * var(--page-margin));
+
+  @media (min-width: 640px) {
+    width: min(44vw, 64svh);
+  }
 }
 
 /* Hero content box: 70vh tall, centred in the (full-height) hero section. */
@@ -165,7 +194,9 @@
     }
   }
 
-  html.is-intro {
+  /* The page holds still during Home's intro and under the open mobile menu. */
+  html.is-intro,
+  html.is-menu-open {
     overflow: hidden;
   }
 }

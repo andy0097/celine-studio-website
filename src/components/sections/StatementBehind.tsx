@@ -4,6 +4,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { isCompact, prefersReducedMotion } from "@/components/motion/compact";
 import { OVER_HEADLINE_DELAY, revealOverHeadline } from "@/components/motion/overHeadline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -17,7 +18,8 @@ const EXTRA_HOLD = "25svh";
  * it: a centred display headline, then on the four right-hand columns a
  * short summary and the principles, numbered between dotted lines. The text is let go
  * together with the end of `children`, so it never shows again underneath.
- * Under 1024px everything stacks and scrolls normally. With
+ * On phones and tablets, where `children` is a carousel, everything stacks
+ * and scrolls normally. With
  * prefers-reduced-motion everything is simply shown.
  */
 export default function StatementBehind({
@@ -41,14 +43,14 @@ export default function StatementBehind({
 
   useGSAP(
     () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (prefersReducedMotion()) return;
       const section = root.current!;
       const q = gsap.utils.selector(section);
-      revealOverHeadline(q("[data-statement-title]")[0], section);
+      revealOverHeadline(q("[data-statement-title]")[0], section, !isCompact());
 
       // Summary and principles follow the headline
       const aside = q("[data-statement-aside]")[0];
-      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const desktop = !isCompact();
       gsap.fromTo(
         aside.children,
         { autoAlpha: 0, y: 24 },
@@ -78,7 +80,7 @@ export default function StatementBehind({
       style={{ "--s-delay": `calc(${OVER_HEADLINE_DELAY} + ${EXTRA_HOLD})` } as CSSProperties}
     >
       {border}
-      <section aria-labelledby={`${id}-title`} className="pt-space-5xl lg:sticky lg:top-0 lg:h-svh lg:pt-[11svh]">
+      <section aria-labelledby={`${id}-title`} className="pt-space-5xl desktop:sticky desktop:top-0 desktop:h-svh desktop:pt-[11svh]">
         <div className="container-page grid-12 gap-y-space-lg">
           {/* Also sized by the screen's height, so the text below it fits */}
           <h2
@@ -101,7 +103,7 @@ export default function StatementBehind({
           </div>
         </div>
       </section>
-      <div className="relative z-10 mt-space-4xl lg:mt-[var(--s-delay)]">{children}</div>
+      <div className="relative z-10 mt-space-4xl desktop:mt-[var(--s-delay)]">{children}</div>
     </div>
   );
 }

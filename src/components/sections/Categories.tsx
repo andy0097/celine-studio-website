@@ -3,6 +3,7 @@
 import PageGuides from "@/components/elements/PageGuides";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Link } from "@/i18n/navigation";
+import Carousel from "@/components/elements/Carousel";
 import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 import { TextLink } from "@/components/elements/links";
 import gsap from "gsap";
@@ -10,6 +11,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "@/components/elements/icons";
 import { useTranslations } from "next-intl";
+import { isCompact, prefersReducedMotion } from "@/components/motion/compact";
+import { openAtMiddle } from "@/components/motion/openAtMiddle";
 import type { Href } from "@/i18n/links";
 
 export type CategoryProject = {
@@ -32,10 +35,10 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 function ProjectCard({ project }: { project: CategoryProject }) {
   return (
-    <Link data-card href={project.href} className="group invisible col-span-12 block sm:col-span-4 lg:col-span-3">
+    <Link data-card data-carousel-item href={project.href} className="group invisible block desktop:col-span-3 compact:carousel-item">
       <div data-card-media className="relative aspect-[304/210] overflow-clip bg-surface-alt">
         {/* Wipes into its sketch on hover, when it has one */}
-        {project.image && <SketchImage image={project.image} sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 100vw" />}
+        {project.image && <SketchImage image={project.image} sizes="(min-width: 1024px) 520px, (min-width: 640px) 44vw, 78vw" />}
       </div>
       <div data-card-caption className="mt-[var(--card-caption-gap)] flex items-start justify-between gap-space-md">
         <span className="type-label-caption">{project.title}</span>
@@ -45,16 +48,37 @@ function ProjectCard({ project }: { project: CategoryProject }) {
   );
 }
 
+/** An opened row's photos wipe in one after another, then their names fade up. */
+function revealCards(slot: Element, instant: boolean) {
+  const s = gsap.utils.selector(slot);
+  const cards = s("[data-card]");
+  if (!cards.length) return;
+  // A fade-out still running would hide the cards again after they open
+  gsap.killTweensOf(cards);
+  gsap.set(cards, { autoAlpha: 1 });
+  gsap.fromTo(
+    s("[data-card-media]"),
+    { clipPath: "inset(100% 0% 0% 0%)" },
+    { clipPath: "inset(0% 0% 0% 0%)", duration: instant ? 0 : 0.8, stagger: 0.08, delay: instant ? 0 : 0.25, ease: "power3.inOut", overwrite: true },
+  );
+  gsap.fromTo(
+    s("[data-card-caption]"),
+    { autoAlpha: 0, y: 8 },
+    { autoAlpha: 1, y: 0, duration: instant ? 0 : 0.5, stagger: 0.08, delay: instant ? 0 : 0.6, ease: "power2.out", overwrite: true },
+  );
+}
+
 /**
- * Residential / HORECA. Both rows start closed. Hovering (or focusing, or
- * tapping) a row opens its projects directly above it; one row is open at a
+ * Residential / HORECA. Both rows start closed. On desktop, hovering (or
+ * focusing) a row opens its projects directly above it; one row is open at a
  * time, and leaving the section closes it. The page scrolls along with the
  * opening, so the row stays under the cursor and the content above it moves
  * up; near the top of the screen the row moves down instead, just enough to
  * show its projects. Only a pointer that really moves opens a row: the page
- * scrolling past under a still cursor doesn't. On touch screens a tap opens a
- * row and a second tap closes it. Hovering a project wipes its photo into its
- * sketch, when it has one.
+ * scrolling past under a still cursor doesn't. Hovering a project wipes its
+ * photo into its sketch, when it has one.
+ * On phones and tablets a row opens by itself when it reaches the middle of
+ * the screen, with its projects under the name in a carousel, and stays open.
  */
 export default function Categories({ categories: CATEGORIES }: { categories: Category[] }) {
   const t = useTranslations("Home");
@@ -103,7 +127,18 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
     { scope: root },
   );
 
-  // Open the active slot, close the other
+  // Phones and tablets: each row opens as it reaches the middle of the screen
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(root);
+      const heads = q("[data-cat-row]") as HTMLElement[];
+      const slots = q("[data-slot]") as HTMLElement[];
+      return openAtMiddle(heads.map((head, i) => ({ head, panel: slots[i] })), revealCards);
+    },
+    { scope: root },
+  );
+
+  // Desktop: open the active slot, close the other
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
@@ -111,7 +146,8 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
         firstRun.current = false;
         return; // everything starts closed
       }
-      const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (isCompact()) return;
+      const instant = prefersReducedMotion();
       const slots = q("[data-slot]") as HTMLElement[];
       const page = document.documentElement;
 
@@ -149,26 +185,13 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
       tl.to(shift, { down: lack }, 0);
 
       slots.forEach((slot, i) => {
-        const s = gsap.utils.selector(slot);
-        const cards = s("[data-card]");
+        const cards = slot.querySelectorAll("[data-card]");
         const open = i === active;
         tl.to(slot, { height: open ? "auto" : 0 }, 0);
         if (!cards.length) return;
-        // A fade-out still running would hide the cards again after they open
-        gsap.killTweensOf(cards);
-        if (open) {
-          gsap.set(cards, { autoAlpha: 1 });
-          gsap.fromTo(
-            s("[data-card-media]"),
-            { clipPath: "inset(100% 0% 0% 0%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", duration: instant ? 0 : 0.8, stagger: 0.08, delay: instant ? 0 : 0.25, ease: "power3.inOut", overwrite: true },
-          );
-          gsap.fromTo(
-            s("[data-card-caption]"),
-            { autoAlpha: 0, y: 8 },
-            { autoAlpha: 1, y: 0, duration: instant ? 0 : 0.5, stagger: 0.08, delay: instant ? 0 : 0.6, ease: "power2.out", overwrite: true },
-          );
-        } else {
+        if (open) revealCards(slot, instant);
+        else {
+          gsap.killTweensOf(cards);
           gsap.to(cards, { autoAlpha: 0, duration: instant ? 0 : 0.4 });
         }
       });
@@ -194,29 +217,19 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
       <PageGuides border={{ "data-cat-line": true }} />
 
       {CATEGORIES.map((category, i) => (
-        <div key={category.slug}>
-          {/* This category's projects (3 columns each), open while hovered */}
-          <div data-slot={i} className="h-0 overflow-hidden">
-            <div aria-live="polite" className="container-page grid-12 gap-y-space-xl pt-space-xl pb-space-md">
-              {category.projects.map((project) => (
-                <ProjectCard key={project.key} project={project} />
-              ))}
-            </div>
-          </div>
-
+        <div key={category.slug} className="flex flex-col">
           {/* Category row */}
           <div
             id={category.slug}
+            data-cat-row
             onPointerMove={(e) => {
-              if (pointerMoved(e)) setActive(i);
+              if (pointerMoved(e) && !isCompact()) setActive(i);
             }}
             onClick={(e) => {
-              if ((e.target as HTMLElement).closest("a")) return;
-              const touch = window.matchMedia("(hover: none)").matches;
-              setActive((open) => (touch && open === i ? null : i));
+              if (!isCompact() && !(e.target as HTMLElement).closest("a")) setActive(i);
             }}
             onFocus={(e) => {
-              if (e.target.matches(":focus-visible")) setActive(i);
+              if (!isCompact() && e.target.matches(":focus-visible")) setActive(i);
             }}
             className="relative"
           >
@@ -227,6 +240,17 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
               <TextLink data-cat-all href={category.allHref}>{t("seeAll", { category: category.name })}</TextLink>
             </div>
             <span aria-hidden data-cat-line className="guide-h pointer-events-none absolute inset-x-0 bottom-0 origin-left" />
+          </div>
+
+          {/* This category's projects: above the row on desktop, open while it is hovered; under it on phones and tablets */}
+          <div data-slot={i} className="h-0 overflow-hidden compact:invisible desktop:order-first">
+            <div className="container-page pt-space-xl desktop:pb-space-md">
+              <Carousel label={category.name} className="desktop:grid-12 desktop:gap-y-space-xl">
+                {category.projects.map((project) => (
+                  <ProjectCard key={project.key} project={project} />
+                ))}
+              </Carousel>
+            </div>
           </div>
         </div>
       ))}

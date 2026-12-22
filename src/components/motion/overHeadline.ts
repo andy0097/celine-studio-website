@@ -24,8 +24,12 @@ export const OVER_HEADLINE_DELAY = `${REVEAL + HOLD}svh`;
  * reached the top of the screen (the headline is sticky there); below, as
  * the section scrolls in.
  */
-export function revealOverHeadline(headline: Element, section: Element) {
-  const desktop = window.matchMedia("(min-width: 1024px)").matches;
+export function revealOverHeadline(
+  headline: Element,
+  section: Element,
+  /** Whether the headline is sticky. */
+  desktop = window.matchMedia("(min-width: 1024px)").matches,
+) {
   return revealLines(
     headline,
     desktop

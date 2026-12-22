@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import SectionBorder from "@/components/layout/SectionBorder";
 import NumberedList from "@/components/elements/NumberedList";
 import { Caption } from "@/components/elements/labels";
+import Carousel from "@/components/elements/Carousel";
 import SketchImage from "@/components/elements/SketchImage";
 import type { Img } from "@/sanity/lib/content-types";
 import { NO_IMAGE, toImage } from "@/sanity/lib/image";
@@ -24,8 +25,9 @@ function frameRatio(image: Img, row: number, whole: boolean) {
  * Left, on three columns: number and name, a short text and, when there are
  * any, the numbered deliverables; it stays on screen while the images pass.
  * Right, on nine: any number of images in two columns, the second starting
- * lower. Images alternate left / right in the order given, and stack in that
- * same order on phones. Under each: its FIG. number and caption.
+ * lower. Images alternate left / right in the order given. On phones and
+ * tablets they follow each other, in that same order, in a carousel under the
+ * text. Under each: its FIG. number and caption.
  */
 export default function ProjectStage({
   id,
@@ -59,8 +61,8 @@ export default function ProjectStage({
     >
       <SectionBorder />
       <div className="container-page grid-12 gap-y-space-2xl">
-        <div className="col-span-12 sm:max-lg:col-span-8 lg:col-span-4 xl:col-span-3">
-          <div className="flex flex-col gap-space-lg lg:sticky lg:top-[var(--header-h)] lg:pr-space-md">
+        <div className="col-span-12 compact:sm:col-span-8 desktop:col-span-4 desktop:xl:col-span-3">
+          <div className="flex flex-col gap-space-lg desktop:sticky desktop:top-[var(--header-h)] desktop:pr-space-md">
             <h2 id={`${id}-title`} data-fade className="type-link-list font-semibold">
               {number} — {name}
             </h2>
@@ -75,24 +77,27 @@ export default function ProjectStage({
         </div>
 
         {items.length > 0 && (
-          <div className="col-span-12 flex flex-col gap-x-[var(--grid-gutter)] gap-y-space-xl sm:flex-row sm:items-start lg:col-span-8 xl:col-span-9">
-            {columns.map((column, c) => (
-              <div key={c} className={`contents sm:flex sm:flex-1 sm:flex-col sm:gap-space-xl ${c === 1 ? "sm:pt-space-4xl" : ""}`}>
-                {column.map(({ image, order, ratio }) => (
-                  <figure
-                    key={order}
-                    tabIndex={image.sketch ? 0 : undefined}
-                    className="group order-[var(--order)] flex flex-col gap-[var(--caption-gap)] outline-none sm:order-none"
-                    style={{ "--order": order } as CSSProperties}
-                  >
-                    <div data-wipe className="relative w-full overflow-clip bg-surface-alt" style={{ aspectRatio: ratio }}>
-                      <SketchImage image={toImage(image) ?? NO_IMAGE} sizes="(min-width: 1280px) 38vw, (min-width: 640px) 50vw, 100vw" />
-                    </div>
-                    <Caption data-fade number={firstFig + order} text={image.caption} />
-                  </figure>
-                ))}
-              </div>
-            ))}
+          <div className="col-span-12 min-w-0 desktop:col-span-8 desktop:xl:col-span-9">
+            <Carousel label={name} className="desktop:flex desktop:items-start desktop:gap-[var(--grid-gutter)]">
+              {columns.map((column, c) => (
+                <div key={c} className={`compact:contents desktop:flex desktop:flex-1 desktop:flex-col desktop:gap-space-xl ${c === 1 ? "desktop:pt-space-4xl" : ""}`}>
+                  {column.map(({ image, order, ratio }) => (
+                    <figure
+                      key={order}
+                      tabIndex={image.sketch ? 0 : undefined}
+                      data-carousel-item
+                      className="group flex flex-col gap-[var(--caption-gap)] outline-none compact:order-[var(--order)] compact:carousel-item"
+                      style={{ "--order": order } as CSSProperties}
+                    >
+                      <div data-wipe className="relative w-full overflow-clip bg-surface-alt" style={{ aspectRatio: ratio }}>
+                        <SketchImage image={toImage(image) ?? NO_IMAGE} sizes="(min-width: 640px) 44vw, 78vw" />
+                      </div>
+                      <Caption data-fade number={firstFig + order} text={image.caption} />
+                    </figure>
+                  ))}
+                </div>
+              ))}
+            </Carousel>
           </div>
         )}
       </div>

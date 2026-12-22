@@ -299,4 +299,21 @@ export const UI_COMPONENTS: ComponentMeta[] = [
     pages: ["/", "/studio"],
     motion: "Crop marks draw on, the image wipes in, then the dimension line (drawInCard).",
   },
+  {
+    name: "Carousel",
+    kind: "component",
+    group: "Media",
+    summary: "Photos side by side that can be dragged, with a horizontal scroll bar under them, on phones, tablets and narrow windows; the section's own grid on desktop.",
+    source: { file: "src/components/elements/Carousel.tsx" },
+    uses: [],
+    props: { label: { type: "text", label: "Label (screen readers)", localized: true, required: true } },
+    design: {
+      gap: { type: "spacing", label: "Space between photos", value: "space-md" },
+      bar: { type: "color", label: "Scroll bar", value: "color-ink" },
+    },
+    samples: { en: { label: "Project photos" }, ro: { label: "Fotografii din proiect" } },
+    pages: ["/", "/residential", "/studio", "/projects/[slug]"],
+    motion: "Fingers scroll it, a mouse drags it, and the bar can be dragged; it settles on the nearest photo.",
+    notes: "Items take the class compact:carousel-item and data-carousel-item. When it applies: the compact / desktop variants in globals.css.",
+  },
 ];

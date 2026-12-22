@@ -6,9 +6,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import Carousel from "@/components/elements/Carousel";
 import { Caption } from "@/components/elements/labels";
 import SketchImage from "@/components/elements/SketchImage";
 import { TextLink } from "@/components/elements/links";
+import { isCompact, prefersReducedMotion } from "@/components/motion/compact";
+import { openAtMiddle } from "@/components/motion/openAtMiddle";
 import { caseLink } from "@/i18n/links";
 import type { CaseStudyRow, Img } from "@/sanity/lib/content-types";
 import { NO_IMAGE, toImage } from "@/sanity/lib/image";
@@ -20,26 +23,28 @@ const STRIP_COUNT = 3;
 
 /**
  * The project's three photos: its cover, then its first gallery images,
- * repeated from the start while a project has fewer.
+ * repeated from the start while a project has fewer (`repeat`: the carousel
+ * leaves those out).
  */
-function stripImages(p: CaseStudyRow): Img[] {
+function stripImages(p: CaseStudyRow): { img: Img; repeat: boolean }[] {
   const all = [p.image, ...(p.gallery ?? [])].filter((img): img is Img => !!img?.src);
   const seen = new Set<string>();
   const unique = all.filter((img) => (seen.has(img.src!) ? false : (seen.add(img.src!), true)));
   if (!unique.length) return [];
-  return Array.from({ length: STRIP_COUNT }, (_, k) => unique[k % unique.length]);
+  return Array.from({ length: STRIP_COUNT }, (_, k) => ({ img: unique[k % unique.length], repeat: k >= unique.length }));
 }
 
 /**
  * Completed projects as rows, in the structure of the home page's
  * Residential / HORECA rows: number, title at the same size, place and
- * year, and the case-study link. Hovering (or focusing, or tapping) a row dims the others
+ * year, and the case-study link. On desktop, hovering (or focusing) a row dims the others
  * and opens the project's three photos under it: the main one at 60% of the
  * width, the other two at 20% each. The photos themselves stay put; hovering
  * one wipes its plan (its sketch) in over it, as everywhere. The open row is as tall as
  * the screen allows while the rows above and below it stay in view. Leaving
- * the section closes it. On touch screens the first project is open from the
- * start.
+ * the section closes it. On phones and tablets a project opens by itself when
+ * it reaches the middle of the screen, as on Home, with its photos in a
+ * carousel, and stays open.
  */
 export default function ProjectAccordion({
   id,
@@ -56,19 +61,22 @@ export default function ProjectAccordion({
   const [active, setActive] = useState<number | null>(null);
   const firstRun = useRef(true);
 
-  // Touch screens start on the first project
+  // Phones and tablets: each project opens as it reaches the middle of the screen
   useGSAP(
     () => {
-      if (window.matchMedia("(hover: none)").matches) setActive(0);
+      const q = gsap.utils.selector(root);
+      const heads = q("[data-pa-head]") as HTMLElement[];
+      const panels = q("[data-pa-panel]") as HTMLElement[];
+      return openAtMiddle(heads.map((head, i) => ({ head, panel: panels[i] })));
     },
     { scope: root },
   );
 
-  // Open the active row, close the rest
+  // Desktop: open the active row, close the rest
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
-      const instant = firstRun.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const instant = firstRun.current || prefersReducedMotion();
       firstRun.current = false;
 
       // Tall enough to fill the screen while the open row and one row above and below stay visible
@@ -82,6 +90,10 @@ export default function ProjectAccordion({
       };
 
       const layout = (animate: boolean) => {
+        if (isCompact()) {
+          gsap.set([...q("[data-pa-media]"), ...q("[data-pa-head]")], { clearProps: "height,opacity" });
+          return;
+        }
         const h = photoHeight();
         q("[data-pa-row]").forEach((row) => {
           const r = row as HTMLElement;
@@ -125,10 +137,10 @@ export default function ProjectAccordion({
               <div
                 data-pa-head
                 onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") setActive(i);
+                  if (e.pointerType === "mouse" && !isCompact()) setActive(i);
                 }}
-                onClick={() => setActive(i)}
-                onFocus={() => setActive(i)}
+                onClick={() => !isCompact() && setActive(i)}
+                onFocus={() => !isCompact() && setActive(i)}
                 className="relative"
               >
                 <span aria-hidden className="guide-h pointer-events-none absolute inset-x-[var(--content-inset)] top-0" />
@@ -139,7 +151,7 @@ export default function ProjectAccordion({
                       {href ? <Link href={href}>{name}</Link> : name}
                     </h3>
                   </div>
-                  <div className="flex flex-col items-end gap-space-sm pb-space-xs">
+                  <div className="flex flex-col items-end gap-space-sm pb-space-xs compact:items-start">
                     {meta && <p className="type-label text-ink-muted">{meta}</p>}
                     {href ? (
                       <TextLink href={href}>{t("viewCaseStudy")}</TextLink>
@@ -150,22 +162,24 @@ export default function ProjectAccordion({
                 </div>
               </div>
 
-              {/* Photos, 60 / 20 / 20, shown while the row is open; hovering one lays its plan over it */}
-              <div data-pa-panel className="h-0 overflow-hidden" aria-hidden={active !== i}>
-                <div className="container-page grid grid-cols-[3fr_1fr_1fr] gap-space-xs">
-                  {images.map((img, k) => {
-                    const sizes = k === 0 ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 20vw, 50vw";
-                    return (
-                      <figure key={k} className="group flex min-w-0 flex-col gap-space-sm">
-                        <div data-pa-media className="relative h-[320px] overflow-clip bg-surface-alt">
-                          <SketchImage image={toImage(img) ?? NO_IMAGE} sizes={sizes} />
-                        </div>
-                        <Caption number={k + 1} text={img.caption} className="min-h-[18px] truncate" />
-                      </figure>
-                    );
-                  })}
+              {/* Photos, 60 / 20 / 20 or a carousel, shown while the row is open; hovering one lays its plan over it */}
+              <div data-pa-panel className="h-0 overflow-hidden compact:invisible">
+                <div className="container-page">
+                  <Carousel label={p.title} className="desktop:grid desktop:grid-cols-[3fr_1fr_1fr] desktop:gap-space-xs">
+                    {images.map(({ img, repeat }, k) => {
+                      const sizes = k === 0 ? "(min-width: 1024px) 60vw, (min-width: 640px) 44vw, 78vw" : "(min-width: 640px) 44vw, 78vw";
+                      return (
+                        <figure key={k} data-carousel-item className={`group flex min-w-0 flex-col gap-space-sm compact:carousel-item ${repeat ? "compact:hidden" : ""}`}>
+                          <div data-pa-media className="relative overflow-clip bg-surface-alt compact:aspect-[4/5] desktop:h-[320px]">
+                            <SketchImage image={toImage(img) ?? NO_IMAGE} sizes={sizes} />
+                          </div>
+                          <Caption number={k + 1} text={img.caption} className="min-h-[18px] truncate" />
+                        </figure>
+                      );
+                    })}
+                  </Carousel>
                 </div>
-                <div data-pa-spacer className="h-space-xl" />
+                <div data-pa-spacer className="desktop:h-space-xl" />
               </div>
             </li>
           );

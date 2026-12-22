@@ -7,7 +7,9 @@
     "residential": "Rezidențial",
     "horeca": "HORECA",
     "home": "Celine Studio, prima pagină",
-    "main": "Principal"
+    "main": "Principal",
+    "menu": "Meniu",
+    "close": "Închide"
   },
   "Language": {
     "label": "Schimbă limba în engleză"

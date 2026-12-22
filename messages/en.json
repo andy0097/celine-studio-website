@@ -7,7 +7,9 @@
     "residential": "Residential",
     "horeca": "HORECA",
     "home": "Celine Studio, home",
-    "main": "Main"
+    "main": "Main",
+    "menu": "Menu",
+    "close": "Close"
   },
   "Language": {
     "label": "Change language to Romanian"

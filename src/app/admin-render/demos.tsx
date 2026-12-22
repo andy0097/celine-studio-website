@@ -9,6 +9,8 @@ import { CropMarks, DimensionLine } from "@/components/elements/drawing";
 import Button from "@/components/elements/Button";
 import Field, { fieldInput } from "@/components/elements/Field";
 import FramedImage from "@/components/elements/FramedImage";
+import Carousel from "@/components/elements/Carousel";
+import MobileMenu from "@/components/layout/MobileMenu";
 import MainNav from "@/components/layout/MainNav";
 import CardsOverHeadline, { CARD_ITEM, HeadlineCardImage } from "@/components/sections/CardsOverHeadline";
 import PageGuides from "@/components/elements/PageGuides";
@@ -209,6 +211,33 @@ export const DEMOS: Record<string, Demo> = {
           </li>
         ))}
       </CardsOverHeadline>
+    ),
+  },
+  Carousel: {
+    frame: "page",
+    render: (l) => (
+      <div className="container-page py-space-4xl">
+        <Carousel label={str(s("Carousel", l).label)} className="desktop:grid desktop:grid-cols-3 desktop:gap-space-md">
+          {[IMAGES.living, IMAGES.dining, IMAGES.bathroom].map((image, i) => (
+            <figure key={i} data-carousel-item className="group flex flex-col gap-[var(--caption-gap)] compact:carousel-item">
+              <div className="relative aspect-[4/5] overflow-clip bg-surface-alt">
+                <SketchImage image={image(l)} sizes="(min-width: 640px) 44vw, 78vw" />
+              </div>
+              <Caption number={i + 1} />
+            </figure>
+          ))}
+        </Carousel>
+      </div>
+    ),
+  },
+  MobileMenu: {
+    frame: "bare",
+    render: () => (
+      <div className="relative min-h-[800px]">
+        <div className="absolute top-space-lg right-space-lg">
+          <MobileMenu />
+        </div>
+      </div>
     ),
   },
   MainNav: {

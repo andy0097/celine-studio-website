@@ -64,9 +64,9 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     name: "Categories",
     kind: "section",
     group: "Home",
-    summary: "Residential / HORECA rows; closed at first, hovering (or tapping) a row opens its projects above it, hovering a project wipes it into its sketch.",
+    summary: "Residential / HORECA rows, closed at first. Desktop: hovering a row opens its projects above it, hovering a project wipes it into its sketch. Phones and tablets: a row opens when it reaches the middle of the screen, its projects under it in a carousel.",
     source: { file: "src/components/sections/Categories.tsx" },
-    uses: ["SketchImage", "TextLink"],
+    uses: ["SketchImage", "TextLink", "Carousel"],
     props: { categories: { type: "list", label: "Categories", of: "{ name (localized), projects: caseStudy[] }", min: 2, max: 2 } },
     design: { titleStyle: { type: "typeStyle", label: "Category style", value: "type-display-tight" } },
     samples: {

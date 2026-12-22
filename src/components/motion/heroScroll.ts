@@ -130,10 +130,13 @@ export function buildHeroScroll(q: gsap.utils.SelectorFunc, hero: HTMLElement) {
   });
   lock.disable();
 
-  // Re-measure the logo's target after a resize, keeping the progress.
+  // Re-measure the logo's target after a resize, keeping the progress. Also
+  // the header's colour: further down the page the sections there have set it.
   const onRefresh = () => {
     const p = tl.progress();
+    const color = header.style.color;
     tl.progress(0).invalidate().progress(p);
+    header.style.color = color;
   };
   ScrollTrigger.addEventListener("refresh", onRefresh);
 
