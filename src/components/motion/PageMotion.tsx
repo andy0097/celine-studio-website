@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import { drawInCard } from "./overHeadline";
 import { revealLines } from "./revealLines";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
@@ -160,20 +161,9 @@ export default function PageMotion() {
     );
 
     q("[data-frame]").forEach((frame) => {
-      const f = gsap.utils.selector(frame);
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: frame, start: "top 90%", end: "top 40%", scrub: 0.8 },
-        })
-        .fromTo(f("[data-frame-line='v']"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut" }, 0)
-        .fromTo(f("[data-frame-line='h']"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0)
-        .fromTo(f("[data-frame-image]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.7, ease: "power2.inOut" }, 0.25)
-        .fromTo(f("[data-frame-image] img"), { scale: 1.08 }, { scale: 1, duration: 0.9, ease: "power2.out" }, 0.25)
-        .fromTo(f("[data-dim-line]"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.45)
-        .fromTo(f("[data-tick]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 }, 0.85)
-        .fromTo(f("[data-fig]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.7)
-        .fromTo(f("[data-frame-text]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.75);
+      const text = frame.querySelectorAll("[data-frame-text]");
+      const tl = drawInCard(frame, "top 40%");
+      if (text.length) tl.fromTo(text, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.75);
     });
 
     // Loose dimension lines (outside a frame) draw on by themselves

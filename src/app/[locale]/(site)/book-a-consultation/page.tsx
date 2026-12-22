@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -9,13 +8,9 @@ import { quoteProps } from "@/components/sections/quote";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { BOOK_QUERY } from "@/sanity/lib/queries";
 import type { BookContent } from "@/sanity/lib/content-types";
-import { getSettings, seoMetadata } from "@/sanity/lib/site";
+import { getSettings, pageSeo } from "@/sanity/lib/site";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/book-a-consultation">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<BookContent>(BOOK_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/book-a-consultation", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/book-a-consultation", BOOK_QUERY);
 
 /** Paper "Book a Consultation — B Split". No closing CTA: this page is the CTA. */
 export default async function BookPage({ params }: PageProps<"/[locale]/book-a-consultation">) {

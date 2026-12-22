@@ -1,40 +1,32 @@
 "use client";
 
-import PageGuides from "@/components/elements/PageGuides";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import ProjectsOverlay from "./ProjectsOverlay";
 import { revealOnTop } from "@/components/motion/stack";
-import { useTranslations } from "next-intl";
-import { NAV as NAV_LINKS, ROUTES, type Href } from "@/i18n/links";
+import { ROUTES, type Href } from "@/i18n/links";
 import type { SketchImageData } from "@/components/elements/SketchImage";
 import { TextLink } from "@/components/elements/links";
-import NavItem from "@/components/layout/NavItem";
+import PageGuides from "@/components/elements/PageGuides";
+import MainNav from "@/components/layout/MainNav";
+import { WORDMARK, heroAssetsReady, playHeroIntro } from "@/components/motion/heroIntro";
+import { buildHeroScroll } from "@/components/motion/heroScroll";
 
-gsap.registerPlugin(ScrambleTextPlugin, ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
-const WORDMARK = ["Celine", "Studio"];
-/* Scramble only with the wordmark's own letters so it never looks like noise. */
-const SCRAMBLE_CHARS = "CELINSTUDO";
-/* Longest we hold the blank screen waiting for fonts and images. */
-const ASSET_TIMEOUT_MS = 3000;
-/* How far you scroll before the hero animation plays through on its own. */
-const PLAY_THRESHOLD_PX = 8;
-/* Height of the wordmark once it has shrunk into the navbar. */
-const NAV_LOGO_HEIGHT_PX = 30;
-
-function waitForImage(img: HTMLImageElement | null) {
-  if (!img) return Promise.resolve();
-  if (img.complete && img.naturalWidth) return img.decode().catch(() => {});
-  return new Promise<void>((resolve) => {
-    img.addEventListener("load", () => resolve(), { once: true });
-    img.addEventListener("error", () => resolve(), { once: true });
-  });
-}
+/** A reference project over the hero image (homePage.hero.slides in Sanity). */
+export type HeroSlide = {
+  key: string;
+  number: string;
+  title: string;
+  location: string;
+  photo: SketchImageData;
+  /** Framed image beside the list: the sketch, or a detail crop. */
+  panel: string | null;
+  href: Href | null;
+};
 
 /**
  * Home hero, with the loading intro built into it:
@@ -48,350 +40,58 @@ function waitForImage(img: HTMLImageElement | null) {
  * Then, once you scroll a few pixels, it plays through on its own (scroll
  * input is held until it finishes; scrolling back to the top reverses it):
  * 1. The image grows to the full height of the screen while the wordmark
- *    shrinks into the navbar (top left, NAV_LOGO_HEIGHT_PX tall) and the
+ *    shrinks into the navbar (top left) and the
  *    tagline fades out; then it grows to the full width.
  * 2. The reference projects appear over it: overlay, guides, list, panel.
  * Hovering a project swaps the background photo (here) and the panel image
  * (ProjectsOverlay).
  *
  * The wordmark and nav live in a fixed header layer outside the pinned
- * section, so they stay on screen for the rest of the page.
+ * section, so they stay on screen for the rest of the page. The motion itself
+ * is in motion/heroIntro and motion/heroScroll.
  */
-/** A reference project over the hero image (homePage.hero.slides in Sanity). */
-export type HeroSlide = {
-  key: string;
-  number: string;
-  title: string;
-  location: string;
-  photo: SketchImageData;
-  /** Framed image beside the list: the sketch, or a detail crop. */
-  panel: string | null;
-  href: Href | null;
-};
-
 export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; ctaLabel: string; slides: HeroSlide[] }) {
-  const PROJECTS = slides;
   const scope = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
-  const t = useTranslations("Nav");
-  const photoZ = useRef(PROJECTS.length);
+  const photoZ = useRef(slides.length);
   const shownActive = useRef(0);
 
   useGSAP(
     (_, contextSafe) => {
       const q = gsap.utils.selector(scope);
-      let onRefresh: (() => void) | undefined;
-
+      let stopScroll: (() => void) | undefined;
       const buildScroll = contextSafe!(() => {
-        const image = q("[data-hero-image]")[0];
-        const header = q("[data-header]")[0] as HTMLElement;
-        const wordmark = q("[data-wordmark]")[0] as HTMLElement;
-        const nav = q("[data-nav]")[0] as HTMLElement;
-        const onDark = getComputedStyle(document.documentElement)
-          .getPropertyValue("--color-on-dark")
-          .trim();
-
-        // Navbar logo: top left, mirroring the nav's inset on the right, with
-        // its top aligned to the nav's. Measured from layout offsets (not
-        // getBoundingClientRect) so the wordmark's own transform is ignored.
-        const box = wordmark.offsetParent as HTMLElement;
-        const homeLeft = () => box.offsetLeft + wordmark.offsetLeft;
-        const homeTop = () => box.offsetTop + wordmark.offsetTop;
-        const navRect = () => nav.getBoundingClientRect();
-        const reduced = window.matchMedia(
-          "(prefers-reduced-motion: reduce)",
-        ).matches;
-        const tl = gsap
-          .timeline({
-            paused: true,
-            defaults: { ease: "none" },
-            onComplete: () => lock.disable(),
-            // Back on the first screen the header is always ink, even if
-            // another section's tone switch got in the way of the reverse.
-            onReverseComplete: () => {
-              lock.disable();
-              gsap.set(header, { clearProps: "color" });
-            },
-          })
-          // 1. Full height, hero content steps aside
-          .fromTo(
-            image,
-            { "--grow-y": 0 },
-            { "--grow-y": 1, duration: 1, ease: "power2.inOut" },
-            0,
-          )
-          .to(
-            wordmark,
-            {
-              transformOrigin: "0 0",
-              scale: () => NAV_LOGO_HEIGHT_PX / wordmark.offsetHeight,
-              x: () => header.clientWidth - navRect().right - homeLeft(),
-              y: () => navRect().top - homeTop(),
-              duration: 1,
-              ease: "power2.inOut",
-            },
-            0,
-          )
-          .to("[data-side-item]", { autoAlpha: 0, duration: 0.4 }, 0)
-          // 2. Full width
-          .fromTo(
-            image,
-            { "--grow-x": 0 },
-            { "--grow-x": 1, duration: 1, ease: "power2.inOut" },
-            1,
-          )
-          // 3. Projects
-          .fromTo(
-            "[data-proj-overlay]",
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.6 },
-            1.5,
-          )
-          // Logo and nav switch to light over the dark overlay
-          .to(header, { color: onDark, duration: 0.6 }, 1.5)
-          .fromTo(
-            "[data-proj-guide='v']",
-            { autoAlpha: 1, scaleY: 0 },
-            { scaleY: 1, duration: 0.8 },
-            2,
-          )
-          .fromTo(
-            "[data-proj-guide='h']",
-            { autoAlpha: 1, scaleX: 0 },
-            { scaleX: 1, duration: 0.8 },
-            2,
-          )
-          .fromTo(
-            "[data-proj-row]",
-            { autoAlpha: 0, y: 24 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.5,
-              stagger: 0.12,
-              ease: "power2.out",
-            },
-            2.1,
-          )
-          .fromTo(
-            "[data-proj-panel]",
-            { autoAlpha: 0 },
-            { autoAlpha: 1, duration: 0.3 },
-            2.2,
-          )
-          .fromTo(
-            "[data-proj-panel-inner]",
-            { clipPath: "inset(0% 0% 100% 0%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              duration: 0.8,
-              ease: "power2.inOut",
-            },
-            2.3,
-          );
-
-        // While it plays, swallow scroll input so the hero stays put until
-        // the animation has finished.
-        const lock = ScrollTrigger.observe({
-          type: "wheel,touch",
-          preventDefault: true,
-        });
-        lock.disable();
-
-        // Re-measure the logo's target after a resize, keeping the progress.
-        onRefresh = () => {
-          const p = tl.progress();
-          tl.progress(0).invalidate().progress(p);
-        };
-        ScrollTrigger.addEventListener("refresh", onRefresh);
-
-        // Pinned for a short stretch. Past the first few pixels the whole
-        // animation plays on its own; back near the top it reverses.
-        let forward = false;
-        const sync = (scrolled: number) => {
-          const next = scrolled > PLAY_THRESHOLD_PX;
-          if (next === forward) return;
-          forward = next;
-          if (reduced) {
-            tl.progress(forward ? 1 : 0);
-          } else if (forward) {
-            lock.enable();
-            tl.timeScale(1).play();
-          } else {
-            tl.timeScale(1.6).reverse();
-          }
-        };
-        ScrollTrigger.create({
-          trigger: root.current,
-          start: "top top",
-          end: "+=100%",
-          pin: true,
-          onUpdate: (self) => sync(self.scroll() - self.start),
-          onLeave: () => sync(Infinity),
-        });
-        // This pin is created after the intro, i.e. after the sections below
-        // set up their triggers; re-order and re-measure them around it.
-        ScrollTrigger.sort();
-        ScrollTrigger.refresh();
+        stopScroll = buildHeroScroll(q, root.current!);
       });
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         buildScroll();
-        return () => {
-          if (onRefresh)
-            ScrollTrigger.removeEventListener("refresh", onRefresh);
-        };
+        return () => stopScroll?.();
       }
 
       const html = document.documentElement;
       const unlock = () => html.classList.remove("is-intro");
-
       window.scrollTo(0, 0);
       html.classList.add("is-intro");
 
-      const play = contextSafe!(() => {
-        const wordmark = q("[data-wordmark]")[0] as HTMLElement;
-        const lines = q("[data-wordmark-line]");
-        const navItems = q("[data-nav-item]");
-        const pen = q("[data-pen]");
-        const sketch = q("[data-sketch]");
-        const photo = q("[data-photo]");
-        const photoInner = q("[data-project-photo='0']");
+      const play = contextSafe!(() =>
+        playHeroIntro(q, () => {
+          unlock();
+          buildScroll();
+        }),
+      );
 
-        // FLIP: measure the wordmark in its final place, then offset it to
-        // the centre of the viewport and let the timeline bring it home.
-        const r = wordmark.getBoundingClientRect();
-        const dx = window.innerWidth / 2 - (r.left + r.width / 2);
-        const dy = window.innerHeight / 2 - (r.top + r.height / 2);
-        gsap.set(wordmark, { x: dx, y: dy, autoAlpha: 1 });
-        gsap.set(lines, { textContent: "" });
-        gsap.set(navItems, { textContent: "" });
-
-        const tl = gsap.timeline({
-          defaults: { ease: "power3.inOut" },
-          onComplete: () => {
-            unlock();
-            gsap.set(wordmark, { clearProps: "transform" });
-            buildScroll();
-          },
-        });
-
-        // 1. Wordmark scrambles in, centred
-        lines.forEach((line, i) => {
-          tl.to(
-            line,
-            {
-              duration: 1.3,
-              ease: "none",
-              scrambleText: {
-                text: WORDMARK[i].toUpperCase(),
-                chars: SCRAMBLE_CHARS,
-                revealDelay: 0.35,
-                speed: 0.45,
-              },
-            },
-            0.2 + i * 0.3,
-          );
-        });
-
-        // 2. The drawing is drawn top to bottom behind it; the pen line leads
-        tl.fromTo(
-          "[data-image-frame]",
-          { autoAlpha: 1, clipPath: "inset(0% 0% 100% 0%)" },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 1.6,
-            ease: "power2.inOut",
-          },
-          0.7,
-        ).fromTo(
-          pen,
-          { autoAlpha: 1, top: "0%" },
-          { top: "100%", duration: 1.6, ease: "power2.inOut" },
-          0.7,
-        );
-
-        // 3. Guides draw on, nav scrambles in
-        tl.fromTo(
-          "[data-guide='v']",
-          { autoAlpha: 1, scaleY: 0 },
-          { scaleY: 1, duration: 1.4, stagger: 0.12 },
-          2.0,
-        ).fromTo(
-          "[data-guide='h']",
-          { autoAlpha: 1, scaleX: 0 },
-          { scaleX: 1, duration: 1.4 },
-          2.0,
-        );
-        navItems.forEach((item, i) => {
-          tl.set(item, { autoAlpha: 1 }, 2.3 + i * 0.08).to(
-            item,
-            {
-              duration: 0.8,
-              ease: "none",
-              scrambleText: {
-                text: (item.getAttribute("aria-label") ?? "").toUpperCase(),
-                chars: "upperCase",
-                speed: 0.6,
-              },
-            },
-            2.3 + i * 0.08,
-          );
-        });
-
-        // 4. Wordmark travels to its place in the layout
-        tl.to(wordmark, { x: 0, y: 0, duration: 1.4 }, 2.4);
-
-        // 5. Drawing turns into the render (pen sweeps back up)
-        tl.fromTo(
-          photo,
-          { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5 },
-          3.0,
-        )
-          .fromTo(
-            photoInner,
-            { scale: 1.08 },
-            { scale: 1, duration: 1.8, ease: "power3.out" },
-            3.0,
-          )
-          .to(sketch, { scale: 1.04, duration: 1.5 }, 3.0)
-          .to(pen, { top: "0%", duration: 1.5 }, 3.0)
-          .to(pen, { autoAlpha: 0, duration: 0.3, ease: "none" }, 4.3);
-
-        // 6. The rest of the page
-        tl.fromTo(
-          "[data-side-item]",
-          { autoAlpha: 0, y: 16 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.9,
-            stagger: 0.12,
-            ease: "power3.out",
-          },
-          3.7,
-        );
-      });
-
-      // Hold the blank screen until the fonts (for the FLIP measurement) and
-      // both images are ready, but never longer than ASSET_TIMEOUT_MS.
+      // Hold the blank screen until everything the intro needs is loaded
       let cancelled = false;
-      const ready = Promise.all([
-        document.fonts.ready,
-        waitForImage(q("[data-sketch] img")[0] as HTMLImageElement),
-        waitForImage(q("[data-project-photo='0']")[0] as HTMLImageElement),
-      ]);
-      const timeout = new Promise((r) => setTimeout(r, ASSET_TIMEOUT_MS));
-      Promise.race([ready, timeout]).then(() => {
+      heroAssetsReady(q).then(() => {
         if (!cancelled) play();
       });
 
       return () => {
         cancelled = true;
         unlock();
-        if (onRefresh) ScrollTrigger.removeEventListener("refresh", onRefresh);
+        stopScroll?.();
       };
     },
     { scope },
@@ -452,7 +152,7 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
               data-photo
               className="absolute inset-0 overflow-clip"
             >
-              {PROJECTS.map((project, i) => (
+              {slides.map((project, i) => (
                 <Image
                   key={project.key}
                   data-project-photo={i}
@@ -504,18 +204,7 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
         data-header
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-svh min-h-[640px] text-ink"
       >
-        {/* Nav */}
-        <nav
-          data-nav
-          aria-label={t("main")}
-          className="pointer-events-auto absolute right-[calc(var(--page-guide)+var(--spacing-space-sm))] top-[calc(var(--section-border-offset)+var(--spacing-space-xs))]"
-        >
-          <ul className="flex flex-col items-end gap-space-md">
-            {NAV_LINKS.map((item) => (
-              <NavItem key={item.key} item={item} linkProps={{ "data-intro": true, "data-nav-item": true }} />
-            ))}
-          </ul>
-        </nav>
+        <MainNav data-nav itemProps={{ "data-intro": true, "data-nav-item": true }} />
 
         <div className="hero-content container-page grid-12 absolute inset-x-0">
           <h1

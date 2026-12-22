@@ -42,16 +42,16 @@ export function revealOverHeadline(headline: Element, section: Element) {
 /**
  * One card drawing itself in as it scrolls up the screen, scrubbed: crop
  * marks, the image wiped in from its bottom edge, then the dimension line.
- * `card` holds CropMarks (ui/drawing) and the image in `[data-frame-image]`.
- * Returns the timeline so the caller can add its own caption steps (they
+ * `card` holds CropMarks (elements/drawing) and the image in `[data-frame-image]`.
+ * Also PageMotion's [data-frame]. Returns the timeline so the caller can add its own caption steps (they
  * read well from about 0.7).
  */
-export function drawInCard(card: Element) {
+export function drawInCard(card: Element, end = "top 35%") {
   const f = gsap.utils.selector(card);
   const tl = gsap
     .timeline({
       defaults: { ease: "none" },
-      scrollTrigger: { trigger: card, start: "top 90%", end: "top 35%", scrub: 0.8 },
+      scrollTrigger: { trigger: card, start: "top 90%", end, scrub: 0.8 },
     })
     .fromTo(f("[data-frame-line='v']"), { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "power2.inOut" }, 0)
     .fromTo(f("[data-frame-line='h']"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0)

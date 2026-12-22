@@ -3,11 +3,11 @@
 import { useRef } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import NavItem from "./NavItem";
+import MainNav from "./MainNav";
 import gsap from "gsap";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { useGSAP } from "@gsap/react";
-import { NAV, ROUTES } from "@/i18n/links";
+import { ROUTES } from "@/i18n/links";
 
 gsap.registerPlugin(ScrambleTextPlugin, useGSAP);
 
@@ -66,17 +66,7 @@ export default function SiteHeader() {
         <span aria-hidden className="block">Studio</span>
       </Link>
 
-      <nav
-        aria-label={t("main")}
-        data-header-nav
-        className="pointer-events-auto absolute top-[calc(var(--section-border-offset)+var(--spacing-space-xs))] right-[calc(var(--page-guide)+var(--spacing-space-sm))]"
-      >
-        <ul className="flex flex-col items-end gap-space-md">
-          {NAV.map((item) => (
-            <NavItem key={item.key} item={item} linkProps={{ "data-header-nav-item": true }} />
-          ))}
-        </ul>
-      </nav>
+      <MainNav data-header-nav itemProps={{ "data-header-nav-item": true }} />
     </header>
   );
 }

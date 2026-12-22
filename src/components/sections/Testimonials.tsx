@@ -1,12 +1,10 @@
 "use client";
 
-import PageGuides from "@/components/elements/PageGuides";
-import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { CropMarks } from "@/components/elements/drawing";
+import PageGuides from "@/components/elements/PageGuides";
 import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
+import { drawInCard } from "@/components/motion/overHeadline";
+import CardsOverHeadline, { CARD_ITEM, HeadlineCardImage } from "./CardsOverHeadline";
 
 /** A client quote on the home page (homePage.testimonials in Sanity). */
 export type HomeTestimonial = {
@@ -17,147 +15,67 @@ export type HomeTestimonial = {
   client: { name: string; initials: string };
   image: SketchImageData | null;
 };
-import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-/*
- * Layout (Paper "06 Testimonials", 1440 wide): two staggered columns of
- * 440 × 550 images. Left cards on columns 1–5, right cards on 8–12, each
- * 30px in from the content edge (as in Custom elements). A right card sits
- * STAGGER below its left neighbour; rows are 226px apart (1000px card to card).
- */
-const STAGGER = "382px";
+/** The section's top border draws on as it arrives; each card draws itself in, then its text. */
+function motion(q: gsap.utils.SelectorFunc, section: HTMLElement) {
+  gsap.fromTo(
+    q("[data-t-guide='h']"),
+    { scaleX: 0 },
+    { scaleX: 1, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "top 30%", scrub: true } },
+  );
+  q("[data-t-card]").forEach((card) => {
+    const f = gsap.utils.selector(card);
+    drawInCard(card)
+      .fromTo(f("[data-t-text]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.8)
+      .fromTo(f("[data-t-text] > *"), { y: 12 }, { y: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" }, 0.8);
+  });
+}
 
 /**
- * "Kind words from our clients".
- * 1. Once the section reaches the top of the screen, the headline rises in
- *    line by line, stays alone for a moment, then stays put (sticky) while
- *    the testimonials scroll up over it (pacing in motion/overHeadline).
- * 2. Each testimonial draws itself in as it enters the screen, scrubbed by
- *    scroll: crop marks, the image wiped in from its bottom edge, the
- *    dimension line and FIG label, then the text.
- * Under 1024px it is a single column and the headline scrolls normally.
- * With prefers-reduced-motion everything is simply shown.
+ * "Kind words from our clients": framed photos with a quote, scrolling up
+ * over the headline (CardsOverHeadline). Left cards on columns 1–5, right
+ * cards on 8–12, each 30px in from the content edge (as in Custom elements).
  */
-export default function Testimonials({ title, items: TESTIMONIALS }: { title: string; items: HomeTestimonial[] }) {
-  const root = useRef<HTMLElement>(null);
-
-  useGSAP(
-    () => {
-      const section = root.current!;
-      const q = gsap.utils.selector(section);
-
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      // Section top border and guides draw on as it arrives
-      gsap.fromTo(
-        q("[data-t-guide='h']"),
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: { trigger: section, start: "top bottom", end: "top 30%", scrub: true },
-        },
-      );
-
-      // 1. Headline rises in line by line (desktop: once the section has
-      // reached the top; the cards are spaced to arrive after the hold).
-      revealOverHeadline(q("[data-t-headline]")[0], section);
-
-      // 2. Each testimonial, as it enters
-      q("[data-t-card]").forEach((card) => {
-        const f = gsap.utils.selector(card);
-        drawInCard(card)
-          .fromTo(f("[data-t-text]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0.8)
-          .fromTo(
-            f("[data-t-text] > *"),
-            { y: 12 },
-            { y: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" },
-            0.8,
-          );
-      });
-    },
-    { scope: root },
-  );
-
+export default function Testimonials({ title, items }: { title: string; items: HomeTestimonial[] }) {
   return (
-    <section
-      ref={root}
+    <CardsOverHeadline
       id="testimonials"
-      aria-labelledby="testimonials-title"
-      className="relative w-full overflow-clip bg-surface"
-      style={
-        {
-          "--t-stagger": STAGGER,
-          "--t-delay": OVER_HEADLINE_DELAY,
-        } as CSSProperties
-      }
+      title={title}
+      className="bg-surface"
+      listClassName="grid-12"
+      before={<PageGuides border={{ "data-t-guide": "h" }} />}
+      motion={motion}
     >
-      {/* Page guides + section top border */}
-      <PageGuides border={{ "data-t-guide": "h" }} />
+      {items.map((t, i) => (
+        <li
+          key={t.key}
+          className={`${CARD_ITEM} col-span-12 lg:col-span-5 lg:w-[min(440px,calc(100%-var(--frame-overshoot-outer)))] ${
+            i % 2 === 1
+              ? "lg:relative lg:top-[var(--t-stagger)] lg:col-start-8 lg:mr-[var(--frame-overshoot-outer)] lg:justify-self-end lg:[--side-l:var(--frame-overshoot-inner)]"
+              : "lg:col-start-1 lg:ml-[var(--frame-overshoot-outer)] lg:justify-self-start lg:[--side-r:var(--frame-overshoot-inner)]"
+          }`}
+        >
+          <figure data-t-card className="group">
+            <HeadlineCardImage index={i}>
+              {t.image && <SketchImage image={t.image} sizes="(min-width: 1024px) 440px, 90vw" />}
+            </HeadlineCardImage>
 
-      {/* Headline: sticky on desktop so the cards scroll up over it */}
-      <div className="pt-space-5xl lg:sticky lg:top-0 lg:h-svh lg:pt-[23svh]">
-        <div className="container-page">
-          <h2
-            id="testimonials-title"
-            data-t-headline
-            className="type-display mx-auto max-w-[1192px] text-center"
-          >
-            {title}
-          </h2>
-        </div>
-      </div>
-
-      {/* Desktop: the list starts a screen (the sticky headline) plus
-          --t-delay below the section top, so the first card only enters once
-          the headline has risen and held.
-          Bottom space is padding on the list, not the section: the sticky
-          headline stops at the section's content edge, and section padding
-          would release it before the last card has passed. */}
-      <ul className="container-page grid-12 relative z-10 mt-space-4xl gap-y-space-5xl pb-space-5xl lg:mt-[var(--t-delay)] lg:gap-y-[226px] lg:pb-[calc(124px+var(--t-stagger))]">
-        {TESTIMONIALS.map((t, i) => {
-          const right = i % 2 === 1;
-          return (
-            <li
-              key={t.key}
-              className={`col-span-12 w-[min(440px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center [--side-l:var(--frame-overshoot-outer)] [--side-r:var(--frame-overshoot-outer)] lg:col-span-5 lg:w-[min(440px,calc(100%-var(--frame-overshoot-outer)))] ${
-                right
-                  ? "lg:relative lg:top-[var(--t-stagger)] lg:col-start-8 lg:mr-[var(--frame-overshoot-outer)] lg:justify-self-end lg:[--side-l:var(--frame-overshoot-inner)]"
-                  : "lg:col-start-1 lg:ml-[var(--frame-overshoot-outer)] lg:justify-self-start lg:[--side-r:var(--frame-overshoot-inner)]"
-              }`}
-            >
-              <figure data-t-card className="group">
-                <div className="relative aspect-[440/550]">
-                  <div data-frame-image className="absolute inset-0 overflow-clip bg-surface-alt">
-                    {t.image && <SketchImage image={t.image} sizes="(min-width: 1024px) 440px, 90vw" />}
-                  </div>
-                  <CropMarks ovL="var(--side-l)" ovR="var(--side-r)" dimension={`FIG. ${String(i + 1).padStart(2, "0")}`} />
-                </div>
-
-                {/* Cream backing so the text reads cleanly as it passes over
-                    the headline */}
-                <div data-t-text className="flex flex-col gap-[20px] bg-surface pt-[20px] pb-space-xs">
-                  <p className="type-label">{t.project}</p>
-                  <blockquote className="type-body">
-                    <p>“{t.quote}”</p>
-                  </blockquote>
-                  <figcaption className="flex items-center gap-[14px] pt-space-2xs">
-                    <span
-                      aria-hidden
-                      className="type-label flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-on-dark"
-                    >
-                      {t.client.initials}
-                    </span>
-                    <span className="type-link">{t.client.name}</span>
-                  </figcaption>
-                </div>
-              </figure>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+            {/* Cream backing so the text reads cleanly as it passes over the headline */}
+            <div data-t-text className="flex flex-col gap-[20px] bg-surface pt-[20px] pb-space-xs">
+              <p className="type-label">{t.project}</p>
+              <blockquote className="type-body">
+                <p>“{t.quote}”</p>
+              </blockquote>
+              <figcaption className="flex items-center gap-[14px] pt-space-2xs">
+                <span aria-hidden className="type-label flex size-10 shrink-0 items-center justify-center rounded-full bg-ink text-on-dark">
+                  {t.client.initials}
+                </span>
+                <span className="type-link">{t.client.name}</span>
+              </figcaption>
+            </div>
+          </figure>
+        </li>
+      ))}
+    </CardsOverHeadline>
   );
 }

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -14,13 +13,9 @@ import { ROUTES } from "@/i18n/links";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { STUDIO_QUERY } from "@/sanity/lib/queries";
 import type { StudioContent } from "@/sanity/lib/content-types";
-import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { ctaProps, getSettings, pageSeo } from "@/sanity/lib/site";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/studio">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<StudioContent>(STUDIO_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/studio", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/studio", STUDIO_QUERY);
 
 /** Paper "Studio — A Editorial". */
 export default async function StudioPage({ params }: PageProps<"/[locale]/studio">) {

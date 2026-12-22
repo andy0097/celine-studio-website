@@ -200,6 +200,7 @@ export const processPage = page("processPage", "Process", [
           localized("title", "Title", { required: true }),
           localized("text", "Text", { kind: "text" }),
           defineField({ name: "receive", title: "What you receive", type: "localeStringList" }),
+          defineField({ name: "image", title: "Image", type: "figure", description: "Shown at 3:2. Empty = the placeholder that is there now." }),
         ],
         preview: { select: { title: "title.ro", subtitle: "text.ro" } },
       }),

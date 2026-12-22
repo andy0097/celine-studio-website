@@ -29,7 +29,6 @@ const CARD_FIELDS = `
   "summary": ${t("summary")},
   "location": ${t("location")},
   year,
-  area,
   "hasPage": hasPage != false,
   "image": cover${IMAGE}
 `;
@@ -54,11 +53,10 @@ const SEO = `seo{ "title": ${t("title")}, "description": ${t("description")}, "i
 
 /** Shared by many pages: contact, stages, closing CTA, footer, default SEO. */
 export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
-  "contact": contact{ email, phone, "address": ${t("address")}, instagram },
+  "contact": contact{ email, phone, "address": ${t("address")} },
   "services": services[]${TITLED},
-  "servicesIntro": servicesIntro${TITLED},
   "onSite": onSite{ "duration": ${t("duration")}, "fee": ${t("fee")} },
-  "cta": cta{ "fig": ${t("fig")}, "title": ${t("title")}, "buttonLabel": ${t("buttonLabel")} },
+  "cta": cta{ "title": ${t("title")}, "buttonLabel": ${t("buttonLabel")} },
   "footer": footer{
     "projects": projects[]->${CASE_STUDY_CARD},
     "tagline": ${t("tagline")},
@@ -110,7 +108,6 @@ export const RESIDENTIAL_QUERY = `*[_id == "residentialPage"][0]{
   "hero": hero{
     "title": ${t("title")},
     "intro": ${t("intro")},
-    "services": services${LINES},
     "ctaLabel": ${t("ctaLabel")},
     "image": image${IMAGE}
   },
@@ -138,7 +135,7 @@ export const HORECA_QUERY = `*[_id == "horecaPage"][0]{
   "numbers": numbers{ "title": ${t("title")} },
   "timeline": timeline{ "title": ${t("title")}, "steps": steps[]{ _key, "title": ${t("title")}, "text": ${t("text")} } },
   "testimonial": testimonial->${TESTIMONIAL},
-  "cta": cta{ "fig": ${t("fig")}, "title": ${t("title")}, "buttonLabel": ${t("buttonLabel")} },
+  "cta": cta{ "title": ${t("title")}, "buttonLabel": ${t("buttonLabel")} },
   ${SEO}
 }`;
 
@@ -149,8 +146,8 @@ export const PROCESS_QUERY = `*[_id == "processPage"][0]{
     "note": ${t("note")},
     "ctaLabel": ${t("ctaLabel")}
   },
-  "steps": steps[]{ _key, "title": ${t("title")}, "text": ${t("text")}, "receive": receive${LINES} },
-  "services": services${TITLED},
+  "steps": steps[]{ _key, "title": ${t("title")}, "text": ${t("text")}, "receive": receive${LINES}, "image": image${IMAGE} },
+  "services": services{ "title": ${t("title")} },
   "faq": faq{ "title": ${t("title")}, "items": items[]->${FAQ} },
   ${SEO}
 }`;

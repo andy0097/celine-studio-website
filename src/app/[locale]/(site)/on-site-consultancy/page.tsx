@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -11,13 +10,9 @@ import { Caption } from "@/components/elements/labels";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { ON_SITE_QUERY } from "@/sanity/lib/queries";
 import type { OnSiteContent } from "@/sanity/lib/content-types";
-import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { ctaProps, getSettings, pageSeo } from "@/sanity/lib/site";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/on-site-consultancy">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<OnSiteContent>(ON_SITE_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/on-site-consultancy", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/on-site-consultancy", ON_SITE_QUERY);
 
 /** Paper "On-Site Consultancy — A Editorial". */
 export default async function OnSitePage({ params }: PageProps<"/[locale]/on-site-consultancy">) {

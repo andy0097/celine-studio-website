@@ -137,7 +137,7 @@ export const SECTION_COMPONENTS: ComponentMeta[] = [
     group: "Lists",
     summary: "The team as in the home Testimonials: a centred, sticky headline with framed portraits scrolling up over it in two staggered columns.",
     source: { file: "src/components/sections/TeamOverHeadline.tsx" },
-    uses: ["CropMarks"],
+    uses: ["CardsOverHeadline"],
     props: {
       title: { type: "text", label: "Title", localized: true, required: true },
       members: { type: "list", label: "Members", of: "teamMember reference", min: 1 },
@@ -526,5 +526,18 @@ export const SECTION_COMPONENTS: ComponentMeta[] = [
     },
     pages: ["/privacy"],
     sanity: "privacyPage",
+  },
+  {
+    name: "CardsOverHeadline",
+    kind: "section",
+    group: "Lists",
+    summary: "Base of Testimonials and TeamOverHeadline: a sticky, centred headline with two staggered columns of framed cards scrolling up over it.",
+    source: { file: "src/components/sections/CardsOverHeadline.tsx" },
+    uses: ["FramedImage"],
+    props: { title: { type: "text", label: "Title", localized: true, required: true } },
+    design: {},
+    samples: { en: { title: "Kind words from our clients" }, ro: { title: "Cuvinte frumoase de la clienții noștri" } },
+    pages: ["/", "/studio"],
+    motion: "Headline rises line by line and holds, then the cards pass over it (motion/overHeadline).",
   },
 ];

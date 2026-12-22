@@ -8,7 +8,7 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     group: "Page",
     summary: "Inner-page header: the homepage header in its scrolled state — wordmark top left, vertical nav top right; light over dark bands.",
     source: { file: "src/components/layout/SiteHeader.tsx" },
-    uses: [],
+    uses: ["MainNav"],
     props: { nav: { type: "list", label: "Nav items", of: "{ label (localized), href, children? }", min: 1, max: 5 } },
     design: {
       logoStyle: { type: "typeStyle", label: "Wordmark style", value: "type-nav-logo" },
@@ -86,5 +86,17 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     pages: ["all pages"],
     motion: "Wordmark rises out of its band as you reach it (scrubbed).",
     sanity: "settings.contact, caseStudy (featured)",
+  },
+  {
+    name: "MainNav",
+    kind: "layout",
+    group: "Page",
+    summary: "The main nav, top right: a vertical list where Projects opens a submenu. Shared by the home header and SiteHeader.",
+    source: { file: "src/components/layout/MainNav.tsx" },
+    uses: [],
+    props: {},
+    design: {},
+    samples: { en: {}, ro: {} },
+    pages: ["all pages"],
   },
 ];

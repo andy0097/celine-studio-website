@@ -9,8 +9,8 @@ type Step = {
   text: string | null;
   /** What the client gets at the end of the stage. */
   receive: string[] | null;
-  /** Decorative, so it has no alt text. */
-  image?: string;
+  /** Decorative, so it has no alt text. `position` is its focus point. */
+  image?: { src: string; position?: string } | null;
 };
 
 /** The stages of the process: a large number, the stage with its image and text, and what the client receives. */
@@ -37,7 +37,7 @@ export default function ProcessSteps({ steps }: { steps: Step[] }) {
               {step.image && (
                 <figure className="flex flex-col gap-[var(--caption-gap)]">
                   <div data-wipe className="relative aspect-[3/2] w-full overflow-clip">
-                    <Image src={step.image} alt="" fill sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" className="object-cover" />
+                    <Image src={step.image.src} alt="" fill sizes="(min-width: 1024px) 40vw, (min-width: 640px) 75vw, 100vw" className="object-cover" style={{ objectPosition: step.image.position }} />
                   </div>
                   <Caption number={i + 1} />
                 </figure>

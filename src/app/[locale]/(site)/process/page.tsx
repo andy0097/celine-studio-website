@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -8,19 +7,16 @@ import ServicesBand from "@/components/sections/ServicesBand";
 import FaqSplit from "@/components/sections/FaqSplit";
 import CtaConversation from "@/components/sections/CtaConversation";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
+import { toImage } from "@/sanity/lib/image";
 import { PROCESS_QUERY } from "@/sanity/lib/queries";
 import type { ProcessContent } from "@/sanity/lib/content-types";
-import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { ctaProps, getSettings, pageSeo } from "@/sanity/lib/site";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/process">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<ProcessContent>(PROCESS_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/process", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/process", PROCESS_QUERY);
 
 /**
- * One image per stage, in order. Placeholders from existing projects until
- * each stage has its own image in Sanity; decorative, so no alt text.
+ * Stand-ins, in order, for stages that have no image of their own in Sanity
+ * yet; decorative, so no alt text.
  */
 const STEP_IMAGES = [
   "/images/custom-elements/staircase.png",
@@ -56,7 +52,7 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
       <PageHero title={hero?.title} text={hero?.note} ctaLabel={hero?.ctaLabel} className="pb-space-5xl" />
 
       {/* 02 Steps */}
-      <ProcessSteps steps={(page?.steps ?? []).map((step, i) => ({ ...step, image: STEP_IMAGES[i] }))} />
+      <ProcessSteps steps={(page?.steps ?? []).map((step, i) => ({ ...step, image: toImage(step.image) ?? (STEP_IMAGES[i] ? { src: STEP_IMAGES[i] } : null) }))} />
 
       {/* 03 All our services */}
       <ServicesBand

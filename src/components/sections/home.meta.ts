@@ -47,7 +47,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     group: "Home",
     summary: "\"Custom elements that we have designed\": sticky headline with three framed detail images scrolling up over it (left / centre / right), as in Testimonials.",
     source: { file: "src/components/sections/CustomElements.tsx" },
-    uses: ["CropMarks", "Caption", "SketchImage"],
+    uses: ["FramedImage", "Caption", "SketchImage"],
     props: {
       title: { type: "text", label: "Title", localized: true },
       items: { type: "list", label: "Elements", of: "{ title (localized), image }", min: 3, max: 3 },
@@ -100,7 +100,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     group: "Home",
     summary: "\"Kind words from our clients\": sticky headline with framed testimonial cards scrolling over it.",
     source: { file: "src/components/sections/Testimonials.tsx" },
-    uses: ["CropMarks", "SketchImage"],
+    uses: ["CardsOverHeadline", "SketchImage"],
     props: { items: { type: "list", label: "Testimonials", of: "testimonial reference", min: 2 } },
     design: { titleStyle: { type: "typeStyle", label: "Title style", value: "type-display" } },
     samples: {

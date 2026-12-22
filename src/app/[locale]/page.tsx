@@ -1,5 +1,4 @@
 import PageGuides from "@/components/elements/PageGuides";
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { caseLink, ROUTES } from "@/i18n/links";
@@ -16,13 +15,9 @@ import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { HOME_QUERY } from "@/sanity/lib/queries";
 import type { CaseStudyCard, HomeContent } from "@/sanity/lib/content-types";
 import { NO_IMAGE, toImage } from "@/sanity/lib/image";
-import { cardHref, ctaProps, footerContent, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { cardHref, ctaProps, footerContent, getSettings, pageSeo } from "@/sanity/lib/site";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<HomeContent>(HOME_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/", locale, page?.seo ?? null, { defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/", HOME_QUERY);
 
 export default async function Home({ params }: PageProps<"/[locale]">) {
   const locale = (await params).locale as Locale;

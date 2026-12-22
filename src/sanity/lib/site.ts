@@ -66,6 +66,22 @@ export async function footerContent(settings: Settings | null): Promise<FooterCo
   };
 }
 
+/** The parts of a page's content its metadata falls back to. */
+type PageText = { seo: Seo; title?: string | null; hero?: { title?: string | null; intro?: string | null } | null };
+
+/** `generateMetadata` of a static page: its SEO fields, else its title and intro, else the site defaults. */
+export function pageSeo(href: StaticPathname, query: string) {
+  return async ({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> => {
+    const locale = (await params).locale as Locale;
+    const [page, settings] = await Promise.all([getContent<PageText | null>(query, locale), getSettings(locale)]);
+    return seoMetadata(href, locale, page?.seo ?? null, {
+      title: page?.hero?.title ?? page?.title,
+      description: page?.hero?.intro,
+      defaults: settings?.seo,
+    });
+  };
+}
+
 /** Page metadata from the page's own SEO fields, falling back to its title and the site defaults. */
 export function seoMetadata(
   href: PageHref,

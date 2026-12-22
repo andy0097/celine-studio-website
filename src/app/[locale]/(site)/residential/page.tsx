@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -11,14 +10,10 @@ import CtaConversation from "@/components/sections/CtaConversation";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { RESIDENTIAL_QUERY } from "@/sanity/lib/queries";
 import type { ResidentialContent } from "@/sanity/lib/content-types";
-import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { ctaProps, getSettings, pageSeo } from "@/sanity/lib/site";
 import { quoteProps } from "@/components/sections/quote";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/residential">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<ResidentialContent>(RESIDENTIAL_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/residential", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/residential", RESIDENTIAL_QUERY);
 
 /** Paper "Residential (from code)" with the project rows of Variant B. */
 export default async function ResidentialPage({ params }: PageProps<"/[locale]/residential">) {

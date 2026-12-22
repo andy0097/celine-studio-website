@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
@@ -15,13 +14,9 @@ import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { HORECA_QUERY } from "@/sanity/lib/queries";
 import type { HorecaContent } from "@/sanity/lib/content-types";
 import { toImage } from "@/sanity/lib/image";
-import { ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { ctaProps, getSettings, pageSeo } from "@/sanity/lib/site";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/horeca">): Promise<Metadata> {
-  const locale = (await params).locale as Locale;
-  const [page, settings] = await Promise.all([getContent<HorecaContent>(HORECA_QUERY, locale), getSettings(locale)]);
-  return seoMetadata("/horeca", locale, page?.seo ?? null, { title: page?.hero?.title, description: page?.hero?.intro, defaults: settings?.seo });
-}
+export const generateMetadata = pageSeo("/horeca", HORECA_QUERY);
 
 /** Paper "HORECA — image left, project rows right". */
 export default async function HorecaPage({ params }: PageProps<"/[locale]/horeca">) {

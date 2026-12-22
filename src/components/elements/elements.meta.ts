@@ -286,4 +286,17 @@ export const UI_COMPONENTS: ComponentMeta[] = [
     pages: ["all pages"],
     motion: "Drawn on by the section around it, through the data attributes it passes.",
   },
+  {
+    name: "FramedImage",
+    kind: "component",
+    group: "Media",
+    summary: "An image framed with crop marks and a dimension line above it.",
+    source: { file: "src/components/elements/FramedImage.tsx" },
+    uses: ["CropMarks"],
+    props: { image: { type: "image", label: "Image" } },
+    design: {},
+    samples: { en: {}, ro: {} },
+    pages: ["/", "/studio"],
+    motion: "Crop marks draw on, the image wipes in, then the dimension line (drawInCard).",
+  },
 ];

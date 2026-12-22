@@ -5,7 +5,7 @@ import { useRef, type CSSProperties } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { CropMarks } from "@/components/elements/drawing";
+import FramedImage from "@/components/elements/FramedImage";
 import { Caption } from "@/components/elements/labels";
 import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 
@@ -149,12 +149,9 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
               className={`group relative col-span-12 w-[min(320px,calc(100%-2*var(--frame-overshoot-outer)))] justify-self-center lg:col-span-4 lg:row-start-1 lg:mt-[calc(var(--ce-step)*var(--ce-i))] lg:w-[min(calc(100%-var(--frame-overshoot-outer)),320px)] ${p.className}`}
               style={{ "--ce-i": p.step } as CSSProperties}
             >
-              <div className="relative aspect-[320/420]">
-                <div data-frame-image className="absolute inset-0 overflow-clip">
-                  <SketchImage image={item.image} sizes="(min-width: 1024px) 320px, 90vw" />
-                </div>
-                <CropMarks ovL={p.ovL} ovR={p.ovR} dimension />
-              </div>
+              <FramedImage aspect="aspect-[320/420]" ovL={p.ovL} ovR={p.ovR} dimension>
+                <SketchImage image={item.image} sizes="(min-width: 1024px) 320px, 90vw" />
+              </FramedImage>
               {/* Backed with the surface so it reads cleanly over the headline */}
               <Caption number={i + 1} text={item.title} className="mt-[var(--caption-gap)] bg-surface pb-space-xs" />
             </figure>

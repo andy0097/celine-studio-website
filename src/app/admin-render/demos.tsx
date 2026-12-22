@@ -8,6 +8,9 @@ import { Caption, Fig, Tag } from "@/components/elements/labels";
 import { CropMarks, DimensionLine } from "@/components/elements/drawing";
 import Button from "@/components/elements/Button";
 import Field, { fieldInput } from "@/components/elements/Field";
+import FramedImage from "@/components/elements/FramedImage";
+import MainNav from "@/components/layout/MainNav";
+import CardsOverHeadline, { CARD_ITEM, HeadlineCardImage } from "@/components/sections/CardsOverHeadline";
 import PageGuides from "@/components/elements/PageGuides";
 import Photo from "@/components/elements/Photo";
 import SketchImage from "@/components/elements/SketchImage";
@@ -184,6 +187,38 @@ export const DEMOS: Record<string, Demo> = {
       </div>
     ),
   },
+  FramedImage: {
+    frame: "stage",
+    render: (l) => (
+      <div className="w-full max-w-[320px]">
+        <FramedImage aspect="aspect-[320/420]" dimension="FIG. 01">
+          <SketchImage image={IMAGES.living(l)} sizes="320px" />
+        </FramedImage>
+      </div>
+    ),
+  },
+  CardsOverHeadline: {
+    frame: "page",
+    render: (l) => (
+      <CardsOverHeadline id="cards" title={str(s("CardsOverHeadline", l).title)} listClassName="grid grid-cols-1 lg:grid-cols-2">
+        {[IMAGES.living, IMAGES.dining].map((image, i) => (
+          <li key={i} data-frame className={CARD_ITEM}>
+            <HeadlineCardImage index={i}>
+              <SketchImage image={image(l)} sizes="440px" />
+            </HeadlineCardImage>
+          </li>
+        ))}
+      </CardsOverHeadline>
+    ),
+  },
+  MainNav: {
+    frame: "bare",
+    render: () => (
+      <div className="relative min-h-[400px]">
+        <MainNav />
+      </div>
+    ),
+  },
   PageGuides: {
     frame: "bare",
     render: () => (
@@ -262,7 +297,6 @@ export const DEMOS: Record<string, Demo> = {
           summary: null,
           location: p.location,
           year: null,
-          area: null,
           hasPage: false,
           image: asImg(IMAGES.bathroom(l), 3 / 4),
           gallery: [asImg(IMAGES.living(l), 3 / 2), asImg(IMAGES.dining(l), 3 / 4)],
@@ -284,7 +318,7 @@ export const DEMOS: Record<string, Demo> = {
         steps={list<{ title: string; text: string; receive: string[] }>(s("ProcessSteps", l).steps).map((step, i) => ({
           ...step,
           _key: String(i),
-          image: IMAGES.living(l).src,
+          image: IMAGES.living(l),
         }))}
       />
     ),

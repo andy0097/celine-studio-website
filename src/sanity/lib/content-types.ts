@@ -19,7 +19,6 @@ export type CaseStudyCard = {
   summary: string | null;
   location: string | null;
   year: number | null;
-  area: string | null;
   hasPage: boolean;
   image: Img | null;
 };
@@ -43,11 +42,10 @@ export type Seo = { title: string | null; description: string | null; image: str
 export type CaseLink = { s: string; p: boolean } | null;
 
 export type Settings = {
-  contact: { email: string; phone: string | null; address: string | null; instagram: string | null } | null;
+  contact: { email: string; phone: string | null; address: string | null } | null;
   services: Titled[] | null;
-  servicesIntro: { title: string | null; text: string | null } | null;
   onSite: { duration: string | null; fee: string | null } | null;
-  cta: { fig: string | null; title: string; buttonLabel: string } | null;
+  cta: { title: string; buttonLabel: string } | null;
   footer: {
     projects: CaseStudyCard[] | null;
     tagline: string | null;
@@ -72,7 +70,7 @@ export type HomeContent = {
 };
 
 export type ResidentialContent = {
-  hero: { title: string; intro: string | null; services: string[] | null; ctaLabel: string | null; image: Img | null } | null;
+  hero: { title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
   projects: { title: string | null; items: CaseStudyRow[] | null } | null;
   onSite: { title: string; text: string | null; ctaLabel: string | null; image: Img | null } | null;
   testimonial: Testimonial | null;
@@ -88,14 +86,14 @@ export type HorecaContent = {
   numbers: { title: string | null } | null;
   timeline: { title: string | null; steps: ({ _key: string } & Titled)[] | null } | null;
   testimonial: Testimonial | null;
-  cta: { fig: string | null; title: string | null; buttonLabel: string | null } | null;
+  cta: { title: string | null; buttonLabel: string | null } | null;
   seo: Seo;
 };
 
 export type ProcessContent = {
   hero: { title: string; intro: string | null; note: string | null; ctaLabel: string | null } | null;
-  steps: { _key: string; title: string; text: string | null; receive: string[] | null }[] | null;
-  services: { title: string | null; text: string | null } | null;
+  steps: { _key: string; title: string; text: string | null; receive: string[] | null; image: Img | null }[] | null;
+  services: { title: string | null } | null;
   faq: { title: string | null; items: FaqItem[] | null } | null;
   seo: Seo;
 };
