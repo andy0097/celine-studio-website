@@ -22,6 +22,32 @@ export function DimensionLine({ fig, className = "" }: { fig?: ReactNode; classN
 }
 
 /**
+ * Hover state of every button: a dotted frame 4px outside it, whose four
+ * lines run 16px past the corners and cross, like construction lines on a
+ * plan. They draw on from the top left. Put inside the button, which needs
+ * `group/button relative`. The overshoot is a multiple of dash + gap, so the
+ * lines cross on a dash. Also shown on keyboard focus. `className` replaces
+ * the distance and line colour (TextLink).
+ */
+export function ButtonLines({ className = "-inset-space-2xs [--guide-color:var(--color-ink-subtle)]" }: { className?: string }) {
+  const line =
+    "absolute transition-transform duration-500 ease-[cubic-bezier(0.455,0.03,0.515,0.955)] motion-reduce:transition-none group-disabled/button:hidden";
+  const h = `${line} guide-h inset-x-[calc(-1*var(--spacing-space-md))] origin-left scale-x-0 group-hover/button:scale-x-100 group-focus-visible/button:scale-x-100`;
+  const v = `${line} guide-v inset-y-[calc(-1*var(--spacing-space-md))] origin-top scale-y-0 group-hover/button:scale-y-100 group-focus-visible/button:scale-y-100`;
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute ${className}`}
+    >
+      <span className={`${h} top-0`} />
+      <span className={`${h} bottom-0`} />
+      <span className={`${v} left-0`} />
+      <span className={`${v} right-0`} />
+    </span>
+  );
+}
+
+/**
  * Crop marks around an image, as on Home: verticals from 56px above to 12px
  * below, horizontals running --ov-l / --ov-r past each side (default: the
  * inner overshoot). Put inside the image's `relative` box.

@@ -104,44 +104,6 @@ export const titledText = defineType({
   preview: { select: { title: "title.ro", subtitle: "text.ro" } },
 });
 
-/** Label + value (project facts: Type · Location · Area · Year · Scope). */
-export const labelValue = defineType({
-  name: "labelValue",
-  title: "Fact",
-  type: "object",
-  fields: [localized("label", "Label", { required: true }), localized("value", "Value", { required: true })],
-  preview: { select: { title: "label.ro", subtitle: "value.ro" } },
-});
-
-/** A number and what it measures (case-study results). */
-export const statItem = defineType({
-  name: "statItem",
-  title: "Number",
-  type: "object",
-  fields: [
-    defineField({
-      name: "value",
-      type: "string",
-      description: "As shown, e.g. “48”, “120 m²”, “+30%”.",
-      validation: (rule) => rule.required(),
-    }),
-    localized("label", "What it measures", { required: true }),
-  ],
-  preview: { select: { title: "value", subtitle: "label.ro" } },
-});
-
-/** Section intro: eyebrow, title, paragraph (SplitHeading). */
-export const sectionIntro = defineType({
-  name: "sectionIntro",
-  title: "Section heading",
-  type: "object",
-  fields: [
-    localized("eyebrow", "Eyebrow", { description: "Small label above the title, e.g. “01 — Concept”." }),
-    localized("title", "Title"),
-    localized("text", "Paragraph", { kind: "text" }),
-  ],
-});
-
 /** Search and social preview. Empty fields fall back to the page's own title and the site defaults. */
 export const seo = defineType({
   name: "seo",
@@ -163,4 +125,4 @@ export const localeStringList = defineType({
   of: [defineArrayMember({ type: "localeString" })],
 });
 
-export const objectTypes = [figure, link, titledText, labelValue, statItem, sectionIntro, seo, localeStringList];
+export const objectTypes = [figure, link, titledText, seo, localeStringList];

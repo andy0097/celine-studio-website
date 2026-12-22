@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ButtonLines } from "@/components/ui/drawing";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { PROJECT_TYPES, type ProjectType } from "@/lib/leads/lead";
 import { submitLead, type LeadState } from "@/app/[locale]/(site)/book-a-consultation/actions";
@@ -119,10 +120,11 @@ export default function ConsultationForm({ email }: { email: string }) {
         type="submit"
         disabled={pending}
         aria-busy={pending}
-        className="type-link group flex w-full items-center justify-between bg-ink px-[22px] py-space-md text-surface disabled:opacity-60"
+        className="type-link group/button relative flex w-full items-center justify-between bg-ink px-[22px] py-space-md text-surface disabled:opacity-60"
       >
+        <ButtonLines />
         {pending ? t("sending") : t("submit")}
-        <span className="transition-transform duration-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+        <span className="transition-transform duration-500 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5">
           <ArrowUpRight />
         </span>
       </button>

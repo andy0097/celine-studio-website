@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { ButtonLines } from "@/components/ui/drawing";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -134,11 +135,13 @@ export function CookieConsent() {
               {t("privacy")}
             </Link>
           </p>
-          <div className="mt-space-lg flex flex-wrap gap-space-sm">
-            <button type="button" onClick={() => decide("granted")} className="type-link bg-ink px-[22px] py-space-md text-surface">
+          <div className="mt-space-lg flex flex-wrap gap-space-lg">
+            <button type="button" onClick={() => decide("granted")} className="type-link group/button relative bg-ink px-[22px] py-space-md text-surface">
+              <ButtonLines />
               {t("accept")}
             </button>
-            <button type="button" onClick={() => decide("denied")} className="type-link border border-ink px-[22px] py-space-md">
+            <button type="button" onClick={() => decide("denied")} className="type-link group/button relative border border-ink px-[22px] py-space-md">
+              <ButtonLines />
               {t("decline")}
             </button>
           </div>

@@ -33,11 +33,13 @@
     "sketchSoon": "Schiță — în curând"
   },
   "CaseStudy": {
-    "breadcrumb": "Proiecte / {category} / {number}",
-    "gallery": "Galerie",
-    "galleryNumbered": "{number} — Galerie",
-    "hoverSketch": "Treci cu mouse-ul peste o fotografie ca să vezi schița",
-    "heroImage": "Fotografie din proiect"
+    "deliverables": "Livrabile:",
+    "stages": {
+      "concept": "Concept",
+      "planning": "Planificare",
+      "renderings": "Randări",
+      "execution": "Execuție"
+    }
   },
   "Process": {
     "stages": "Etapele",

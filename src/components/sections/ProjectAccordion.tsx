@@ -7,8 +7,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/ui/links";
 import { caseLink } from "@/i18n/links";
-import { ArrowUpRight } from "@/components/ui/icons";
 import type { CaseStudyRow, Img } from "@/sanity/lib/content-types";
 import { objectPosition } from "@/sanity/lib/image";
 
@@ -141,10 +141,7 @@ export default function ProjectAccordion({
                   <div className="flex flex-col items-end gap-space-sm pb-space-xs">
                     {meta && <p className="type-label text-ink-muted">{meta}</p>}
                     {href ? (
-                      <Link href={href} className="type-link flex items-center gap-space-sm border-b border-ink pb-space-xs">
-                        {t("viewCaseStudy")}
-                        <ArrowUpRight />
-                      </Link>
+                      <TextLink href={href}>{t("viewCaseStudy")}</TextLink>
                     ) : (
                       <span className="type-link text-ink-subtle">{t("caseStudySoon")}</span>
                     )}

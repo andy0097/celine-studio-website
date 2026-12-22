@@ -19,7 +19,7 @@ export function getSettings(locale: Locale, mode?: FetchMode) {
 /** Props for the closing CTA (CtaConversation) from Site settings. */
 export function ctaProps(settings: Settings | null) {
   const cta = settings?.cta;
-  return cta ? { title: cta.title, fig: cta.fig ?? "", cta: cta.buttonLabel } : {};
+  return cta ? { title: cta.title, cta: cta.buttonLabel } : {};
 }
 
 /** Where a case study links to: its page, or its category while it has none. */

@@ -15,11 +15,13 @@ import ProjectRows from "@/components/sections/ProjectRows";
 import VenueCard from "@/components/sections/VenueCard";
 import ProjectShowcase from "@/components/sections/ProjectShowcase";
 import GuidedHeadline from "@/components/sections/GuidedHeadline";
+import StatementBehind from "@/components/sections/StatementBehind";
+import TeamOverHeadline, { type TeamMember } from "@/components/sections/TeamOverHeadline";
 import TimelineStrip from "@/components/sections/TimelineStrip";
 import QuotePhoto from "@/components/sections/QuotePhoto";
 import ServicesGrid from "@/components/sections/ServicesGrid";
-import FourColumns from "@/components/sections/FourColumns";
-import SpecRow from "@/components/sections/SpecRow";
+import ProjectHero from "@/components/sections/ProjectHero";
+import ProjectStage from "@/components/sections/ProjectStage";
 import NumberedList from "@/components/sections/NumberedList";
 import SplitHeading from "@/components/sections/SplitHeading";
 import QuoteCentred from "@/components/sections/QuoteCentred";
@@ -38,6 +40,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SectionBorder from "@/components/layout/SectionBorder";
 import SectionGap from "@/components/layout/SectionGap";
 import Footer from "@/components/footer/Footer";
+import type { Img } from "@/sanity/lib/content-types";
 import { ProjectsOverlayDemo, NoSubmit } from "./demo-client";
 import { CONTACT_EMAIL, FILL, IMAGES } from "./fixtures";
 
@@ -60,6 +63,16 @@ const s = (name: string, locale: Locale): Sample => getComponent(name)?.samples[
 const str = (v: unknown, fallback = "") => (typeof v === "string" ? v : fallback);
 const list = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
+/** A fixture image in the shape the queries return. */
+const asImg = (image: { src: string; alt: string; sketch?: string }, ratio: number): Img => ({
+  src: image.src,
+  alt: image.alt,
+  sketch: image.sketch ?? null,
+  hotspot: null,
+  caption: null,
+  ratio,
+});
+
 /** Who said the sample quotes (Attribution's sample). */
 const who = (locale: Locale) => {
   const a = s("Attribution", locale);
@@ -77,6 +90,7 @@ export const DEMOS: Record<string, Demo> = {
     frame: "stage",
     render: (l) => <DimensionLine fig={str(s("DimensionLine", l).fig)} className="w-full max-w-[584px]" />,
   },
+  ButtonLines: { frame: "stage", render: (l) => <ButtonLink href={ROUTES.book}>{str(s("ButtonLink", l).label)}</ButtonLink> },
   CropMarks: {
     frame: "stage",
     render: (l) => (
@@ -174,7 +188,7 @@ export const DEMOS: Record<string, Demo> = {
     frame: "page",
     render: (l) => {
       const x = s("CtaConversation", l);
-      return <CtaConversation fig={str(x.fig)} title={str(x.title)} cta={str(x.cta)} />;
+      return <CtaConversation title={str(x.title)} cta={str(x.cta)} />;
     },
   },
   ProjectRows: {
@@ -222,6 +236,28 @@ export const DEMOS: Record<string, Demo> = {
     frame: "page",
     render: (l) => <GuidedHeadline title={str(s("GuidedHeadline", l).title)} fig={str(s("GuidedHeadline", l).fig)} />,
   },
+  StatementBehind: {
+    frame: "page",
+    render: (l) => (
+      <StatementBehind id="statement" title={str(s("StatementBehind", l).title)} text={str(s("StatementBehind", l).text)} points={list<string>(s("StatementBehind", l).points)}>
+        <div className="container-page">
+          <div className="relative aspect-[1192/640] overflow-clip">
+            <SketchImage image={IMAGES.dining(l)} sizes="100vw" />
+          </div>
+        </div>
+      </StatementBehind>
+    ),
+  },
+  TeamOverHeadline: {
+    frame: "page",
+    render: (l) => (
+      <TeamOverHeadline
+        id="team"
+        title={str(s("TeamOverHeadline", l).title)}
+        members={list<Omit<TeamMember, "_id" | "portrait">>(s("TeamOverHeadline", l).members).map((m, i) => ({ ...m, _id: String(i), portrait: null }))}
+      />
+    ),
+  },
   TimelineStrip: {
     frame: "page",
     render: (l) => (
@@ -242,28 +278,31 @@ export const DEMOS: Record<string, Demo> = {
       </div>
     ),
   },
-  FourColumns: {
+  ProjectHero: {
     frame: "page",
-    render: (l) => (
-      <div className="container-page py-space-4xl">
-        <FourColumns
-          cells={list<{ value: string; label: string }>(s("FourColumns", l).cells).map((c) => (
-            <>
-              <span className="type-heading-sm whitespace-pre">{c.value}</span>
-              <span className="type-label pt-space-xs">{c.label}</span>
-            </>
-          ))}
-        />
-      </div>
-    ),
+    render: (l) => {
+      const x = s("ProjectHero", l);
+      return <ProjectHero title={str(x.title)} location={str(x.location)} services={list<string>(x.services)} image={asImg(IMAGES.dining(l), 3 / 4)} />;
+    },
   },
-  SpecRow: {
+  ProjectStage: {
     frame: "page",
-    render: (l) => (
-      <div className="container-page py-space-4xl">
-        <SpecRow specs={list<{ label: string; value: string }>(s("SpecRow", l).specs)} />
-      </div>
-    ),
+    render: (l) => {
+      const x = s("ProjectStage", l);
+      const images = [asImg(IMAGES.dining(l), 3 / 4), asImg(IMAGES.bathroom(l), 4 / 3), asImg(IMAGES.dining(l), 3 / 4)];
+      return (
+        <ProjectStage
+          id="stage"
+          number="01"
+          name={str(x.name)}
+          text={str(x.text)}
+          deliverablesLabel={str(x.deliverablesLabel)}
+          deliverables={list<string>(x.deliverables)}
+          images={images}
+          firstFig={1}
+        />
+      );
+    },
   },
   QuoteCentred: { frame: "page", render: (l) => <QuoteCentred quote={str(s("QuoteCentred", l).quote)} {...who(l)} /> },
   QuoteDisplay: {

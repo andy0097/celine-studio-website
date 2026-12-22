@@ -79,7 +79,7 @@ export default async function HorecaPage({ params }: PageProps<"/[locale]/horeca
       {quote && (quoteImage ? <QuotePhoto {...quoteProps(quote)} image={quoteImage} fig="FIG. 03" /> : <QuoteCentred {...quoteProps(quote)} />)}
 
       {/* 07 CTA */}
-      <CtaConversation title={page?.cta?.title || cta.title} fig={page?.cta?.fig || cta.fig} cta={page?.cta?.buttonLabel || cta.cta} />
+      <CtaConversation title={page?.cta?.title || cta.title} cta={page?.cta?.buttonLabel || cta.cta} />
     </PageShell>
   );
 }

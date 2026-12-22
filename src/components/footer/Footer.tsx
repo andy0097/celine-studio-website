@@ -7,18 +7,12 @@ import { useGSAP } from "@gsap/react";
 import { NAV as EXPLORE_LINKS, ROUTES, type Href } from "@/i18n/links";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import LanguageSwitch from "@/components/layout/LanguageSwitch";
+import { ButtonLink } from "@/components/ui/links";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const ANALYTICS_ENABLED = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID);
-
-function ArrowUpRight() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="shrink-0">
-      <path d="M2 12L12 2M5 2h7v7" fill="none" stroke="currentColor" style={{ strokeWidth: "var(--stroke-icon)" }} />
-    </svg>
-  );
-}
 
 function ArrowRight() {
   return (
@@ -110,13 +104,7 @@ export default function Footer({ content }: { content: FooterContent }) {
               )}
               {CONTACT.address && <span className="type-link-list font-normal text-ink-muted">{CONTACT.address}</span>}
             </address>
-            <Link
-              href={ROUTES.book}
-              className="type-link flex items-center gap-[14px] bg-ink px-[22px] py-space-md text-surface"
-            >
-              {c("bookConsultation")}
-              <ArrowUpRight />
-            </Link>
+            <ButtonLink href={ROUTES.book}>{c("bookConsultation")}</ButtonLink>
           </div>
 
           {/* Explore */}
@@ -130,6 +118,10 @@ export default function Footer({ content }: { content: FooterContent }) {
                   </Link>
                 </li>
               ))}
+              {/* Language: under Contact, the last page link. */}
+              <li className="pt-space-xs">
+                <LanguageSwitch />
+              </li>
             </ul>
           </nav>
 

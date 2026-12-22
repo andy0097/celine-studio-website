@@ -7,83 +7,31 @@ export const CATEGORIES = [
   { title: "HORECA", value: "horeca" },
 ];
 
-/* ---------- Optional story sections (each at most once per case study) ---------- */
+/* ---------- Stages (the same four on every case study) ---------- */
 
-/** "01 — Concept": intro, numbered points and a sketch (Apartment Oradea). */
-export const conceptSection = defineType({
-  name: "conceptSection",
-  title: "Concept",
+/** One stage of a project: text, deliverables and as many images as the project has. */
+export const projectStage = defineType({
+  name: "projectStage",
+  title: "Stage",
   type: "object",
+  options: { collapsible: true, collapsed: false },
   fields: [
-    defineField({ name: "intro", title: "Heading", type: "sectionIntro" }),
+    localized("text", "Text", { kind: "text", description: "Two to four short sentences, on the left of the images." }),
     defineField({
-      name: "points",
-      title: "Points",
+      name: "deliverables",
+      title: "Deliverables",
       type: "localeStringList",
-      description: "Shown as 01, 02, 03…",
+      description: "Optional. What the client received, e.g. “Plan de mobilare”. Shown as 01, 02, 03… under the text.",
     }),
-    defineField({ name: "sketch", title: "Sketch", type: "figure" }),
-  ],
-  preview: { select: { title: "intro.title.ro" }, prepare: ({ title }) => ({ title: "Concept", subtitle: title }) },
-});
-
-/** "Value for the business": four points (HORECA). */
-export const valueSection = defineType({
-  name: "valueSection",
-  title: "Value",
-  type: "object",
-  fields: [
-    defineField({ name: "intro", title: "Heading", type: "sectionIntro" }),
     defineField({
-      name: "items",
-      title: "Points",
+      name: "images",
+      title: "Images",
       type: "array",
-      of: [defineArrayMember({ type: "titledText" })],
-      validation: (rule) => rule.length(4).warning("The layout has four columns"),
+      of: [defineArrayMember({ type: "figure" })],
+      description: "Any number, in two columns: the first goes left, the second right, and so on. Give each a short caption, without a number: “FIG. 01 —” is added by the page.",
     }),
   ],
-  preview: { select: { title: "intro.title.ro" }, prepare: ({ title }) => ({ title: "Value", subtitle: title }) },
 });
-
-/** "Results": four numbers. */
-export const resultsSection = defineType({
-  name: "resultsSection",
-  title: "Results",
-  type: "object",
-  fields: [
-    defineField({ name: "intro", title: "Heading", type: "sectionIntro" }),
-    defineField({
-      name: "items",
-      title: "Numbers",
-      type: "array",
-      of: [defineArrayMember({ type: "statItem" })],
-      validation: (rule) => rule.length(4).warning("The layout has four columns"),
-    }),
-  ],
-  preview: { select: { title: "intro.title.ro" }, prepare: ({ title }) => ({ title: "Results", subtitle: title }) },
-});
-
-/** A client quote, from the testimonials list. */
-export const testimonialSection = defineType({
-  name: "testimonialSection",
-  title: "Testimonial",
-  type: "object",
-  fields: [
-    localized("eyebrow", "Eyebrow", { description: "e.g. “What the owner says”." }),
-    defineField({
-      name: "testimonial",
-      type: "reference",
-      to: [{ type: "testimonial" }],
-      validation: (rule) => rule.required(),
-    }),
-  ],
-  preview: {
-    select: { title: "testimonial.clientName", subtitle: "testimonial.quote.ro" },
-    prepare: ({ title, subtitle }) => ({ title: `Testimonial — ${title ?? ""}`, subtitle }),
-  },
-});
-
-export const caseStudySectionTypes = [conceptSection, valueSection, resultsSection, testimonialSection];
 
 /* ---------- Case study ---------- */
 
@@ -94,9 +42,10 @@ export const caseStudy = defineType({
   icon: CaseIcon,
   groups: [
     { name: "overview", title: "Overview", default: true },
-    { name: "hero", title: "Hero & facts" },
-    { name: "gallery", title: "Gallery" },
-    { name: "story", title: "Story" },
+    { name: "hero", title: "Hero" },
+    { name: "stages", title: "Stages" },
+    { name: "gallery", title: "List photos" },
+    { name: "story", title: "Testimonial & next" },
     { name: "seo", title: "Search & sharing" },
   ],
   fields: [
@@ -119,7 +68,7 @@ export const caseStudy = defineType({
       name: "number",
       type: "string",
       group: "overview",
-      description: "Shown in the breadcrumb (“Projects / Residential / 01”).",
+      description: "Order in the project lists, e.g. “01”.",
       validation: (rule) => rule.regex(/^\d{2}$/, { name: "two digits" }),
     }),
     localized("summary", "Summary", {
@@ -128,7 +77,7 @@ export const caseStudy = defineType({
       description: "One or two sentences for the project lists.",
     }),
     localized("kind", "Kind of venue", { group: "overview", description: "HORECA only: the tag on the HORECA page, e.g. “Cafenea”." }),
-    localized("location", "Location", { group: "overview", description: "e.g. “Oradea”." }),
+    localized("location", "City", { group: "overview", description: "Only the city, e.g. “Oradea”. Also shown over the hero photo." }),
     defineField({ name: "year", type: "number", group: "overview", validation: (rule) => rule.integer().min(2000).max(2100) }),
     defineField({ name: "area", type: "string", group: "overview", description: "e.g. “120 m²”." }),
     defineField({
@@ -148,23 +97,36 @@ export const caseStudy = defineType({
       description: "Off while the case study is still being written: lists show it without a link (“Case study soon”).",
     }),
 
-    /* Hero & facts (fixed part of every case study) */
-    localized("lead", "Lead", { kind: "text", required: true, group: "hero", description: "The line under the title." }),
+    /* Hero: photo with the title, city and services over it */
+    localized("lead", "Lead", { kind: "text", group: "seo", description: "One line about the project, for search results." }),
     defineField({ name: "hero", title: "Hero image", type: "figure", group: "hero", validation: (rule) => rule.required() }),
     defineField({
-      name: "specs",
-      title: "Facts",
-      type: "array",
+      name: "services",
+      title: "Services",
+      type: "localeStringList",
       group: "hero",
-      of: [defineArrayMember({ type: "labelValue" })],
-      description: "Type · Location · Area · Year · Scope (3 to 5).",
-      validation: (rule) => rule.min(3).max(5),
+      description: "What the studio provided, one per line, e.g. “Consultanță”, “Design 2D”.",
     }),
 
-    /* Gallery (fixed) */
+    /* Stages: always in this order; an empty one is left out of the page */
+    defineField({
+      name: "stages",
+      type: "object",
+      group: "stages",
+      fields: [
+        defineField({ name: "concept", title: "Concept", type: "projectStage" }),
+        defineField({ name: "planning", title: "Planning", type: "projectStage", description: "Plans are never cropped." }),
+        defineField({ name: "renderings", title: "Renderings", type: "projectStage" }),
+        defineField({ name: "execution", title: "Execution", type: "projectStage" }),
+      ],
+    }),
+
+    /* Photos beside the cover in the Residential project list */
     defineField({
       name: "gallery",
+      title: "List photos",
       type: "array",
+      description: "The first three open next to the project on the Residential page.",
       group: "gallery",
       of: [
         defineArrayMember({
@@ -172,34 +134,22 @@ export const caseStudy = defineType({
           type: "object",
           fields: [
             defineField({ name: "image", type: "figure", validation: (rule) => rule.required() }),
-            defineField({ name: "wide", title: "Full width", type: "boolean", initialValue: false }),
           ],
           preview: {
-            select: { title: "image.photo.name", subtitle: "image.caption.ro", media: "image.photo.image", wide: "wide" },
-            prepare: ({ title, subtitle, media, wide }) => ({ title: `${title ?? "Image"}${wide ? " (wide)" : ""}`, subtitle, media }),
+            select: { title: "image.photo.name", subtitle: "image.caption.ro", media: "image.photo.image" },
+            prepare: ({ title, subtitle, media }) => ({ title: title ?? "Image", subtitle, media }),
           },
         }),
       ],
     }),
-    localized("galleryNote", "Gallery note", { group: "gallery", description: "Optional line under the gallery." }),
 
-    /* Story: optional sections, in the order they appear */
+    /* After the stages */
     defineField({
-      name: "sections",
-      title: "Story sections",
-      type: "array",
+      name: "testimonial",
+      type: "reference",
       group: "story",
-      description: "Optional. Add the ones this project needs: Concept, Value, Results, Testimonial.",
-      of: caseStudySectionTypes.map((t) => defineArrayMember({ type: t.name })),
-      validation: (rule) =>
-        rule.custom((items: { _type: string }[] | undefined) => {
-          const seen = new Set<string>();
-          for (const item of items ?? []) {
-            if (seen.has(item._type)) return "Each section can be used once";
-            seen.add(item._type);
-          }
-          return true;
-        }),
+      to: [{ type: "testimonial" }],
+      description: "Optional. The client's quote, shown after the last stage.",
     }),
     defineField({
       name: "next",

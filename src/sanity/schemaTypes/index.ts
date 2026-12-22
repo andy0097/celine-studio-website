@@ -1,5 +1,5 @@
 import type { SchemaTypeDefinition } from "sanity";
-import { caseStudy, caseStudySectionTypes } from "./documents/caseStudy";
+import { caseStudy, projectStage } from "./documents/caseStudy";
 import { faq, teamMember, testimonial } from "./documents/library";
 import { photo } from "./documents/photo";
 import { localizedTypes } from "./localized";
@@ -17,7 +17,7 @@ export const SINGLETON_TYPES = [siteSettings, ...pageTypes].map((t) => t.name);
 export const schemaTypes: SchemaTypeDefinition[] = [
   ...localizedTypes,
   ...objectTypes,
-  ...caseStudySectionTypes,
+  projectStage,
   // Documents
   caseStudy,
   photo,

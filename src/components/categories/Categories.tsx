@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/ui/links";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -86,25 +87,45 @@ function ProjectCard({ project }: { project: CategoryProject }) {
 }
 
 /**
- * Residential / HORECA. Hovering (or focusing, or tapping) a category row
- * opens that category's projects directly above it. Each row has its own
- * collapsible card slot, plus an empty spacer at the top for when nothing is
- * open; exactly one of the three is open at a time, so the section's height
- * never changes and the hovered row stays under the cursor (hovering HORECA
- * moves Residential up). Leaving the section closes the cards. Hovering a
- * project wipes its photo into its sketch. On touch screens Residential is
- * open from the start.
+ * Residential / HORECA. Both rows start closed. Hovering (or focusing, or
+ * tapping) a row opens its projects directly above it; one row is open at a
+ * time, and leaving the section closes it. The page scrolls along with the
+ * opening, so the row stays under the cursor and the content above it moves
+ * up; near the top of the screen the row moves down instead, just enough to
+ * show its projects. Only a pointer that really moves opens a row: the page
+ * scrolling past under a still cursor doesn't. On touch screens a tap opens a
+ * row and a second tap closes it. Hovering a project wipes its photo into its
+ * sketch.
  */
 export default function Categories({ categories: CATEGORIES }: { categories: Category[] }) {
   const t = useTranslations("Home");
   const root = useRef<HTMLElement>(null);
   const [active, setActive] = useState<number | null>(null);
   const firstRun = useRef(true);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const opened = useRef<number | null>(null);
+  const leftUpwards = useRef(false);
+  const motion = useRef<gsap.core.Timeline | null>(null);
 
-  // Section lines draw on as it scrolls in; touch screens start on Residential
+  // Scrolling and the rows' own movement also fire pointer events under a still
+  // cursor, so a row only opens once the cursor's screen position has changed
+  const pointerMoved = (e: PointerEvent) => {
+    const last = pointer.current;
+    pointer.current = { x: e.screenX, y: e.screenY };
+    return e.pointerType === "mouse" && !!last && (last.x !== e.screenX || last.y !== e.screenY);
+  };
+
+  useEffect(
+    () => () => {
+      motion.current?.kill();
+      document.documentElement.style.overflowAnchor = "";
+    },
+    [],
+  );
+
+  // Section lines draw on as it scrolls in
   useGSAP(
     () => {
-      if (window.matchMedia("(hover: none)").matches) setActive(0);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const q = gsap.utils.selector(root);
       gsap
@@ -123,38 +144,60 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
     { scope: root },
   );
 
-  // Open the active slot (or the idle spacer), close the rest
+  // Open the active slot, close the other
   useGSAP(
     () => {
       const q = gsap.utils.selector(root);
-      const instant =
-        firstRun.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      firstRun.current = false;
-      const open = active === null ? "idle" : String(active);
+      if (firstRun.current) {
+        firstRun.current = false;
+        return; // everything starts closed
+      }
+      const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const slots = q("[data-slot]") as HTMLElement[];
+      const page = document.documentElement;
 
-      // Every slot gets the tallest slot's height, so the sum stays constant
-      const layout = (animate: boolean) => {
-        const inners = q("[data-slot-inner]");
-        gsap.set(inners, { minHeight: 0 });
-        const h = Math.max(...inners.map((el) => (el as HTMLElement).offsetHeight));
-        gsap.set(inners, { minHeight: h });
-        q("[data-slot]").forEach((slot) => {
-          gsap.to(slot, {
-            height: (slot as HTMLElement).dataset.slot === open ? h : 0,
-            duration: animate ? 0.8 : 0,
-            ease: "power3.inOut",
-            overwrite: "auto",
-          });
-        });
-      };
-      layout(!instant);
+      // The row to hold still: the one opening, or the one that was open
+      const held = active ?? opened.current ?? 0;
+      opened.current = active;
+      const above = slots.slice(0, held + 1);
+      const sum = () => above.reduce((total, el) => total + el.offsetHeight, 0);
+      const from = sum();
+      // Leaving upwards, what is above the projects stays put instead
+      const hold = active === null && leftUpwards.current ? 0 : 1;
+      // Near the top of the screen the row moves down by what its projects lack above it
+      const lack = active === null ? 0 : Math.max(0, slots[active].scrollHeight - slots[active].getBoundingClientRect().bottom);
+      const shift = { down: 0 };
+      leftUpwards.current = false;
 
-      // Cards: the opening slot's wipe in; the others fade out
-      q("[data-slot]").forEach((slot) => {
+      let scrolled = 0;
+      motion.current?.kill();
+      page.style.overflowAnchor = "none"; // the browser's own correction would double this one
+      const tl = gsap.timeline({
+        defaults: { duration: instant ? 0 : 0.8, ease: "power3.inOut" },
+        onUpdate: () => {
+          const target = Math.round((sum() - from) * hold - shift.down);
+          if (target === scrolled) return;
+          window.scrollBy({ top: target - scrolled, behavior: "instant" });
+          scrolled = target;
+        },
+        onComplete: () => {
+          page.style.overflowAnchor = "";
+          // The page's height changed: re-measure the sections below, once scrolling stops
+          ScrollTrigger.refresh(true);
+        },
+      });
+      motion.current = tl;
+      tl.to(shift, { down: lack }, 0);
+
+      slots.forEach((slot, i) => {
         const s = gsap.utils.selector(slot);
         const cards = s("[data-card]");
+        const open = i === active;
+        tl.to(slot, { height: open ? "auto" : 0 }, 0);
         if (!cards.length) return;
-        if ((slot as HTMLElement).dataset.slot === open) {
+        // A fade-out still running would hide the cards again after they open
+        gsap.killTweensOf(cards);
+        if (open) {
           gsap.set(cards, { autoAlpha: 1 });
           gsap.fromTo(
             s("[data-card-media]"),
@@ -167,23 +210,12 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
             { autoAlpha: 1, y: 0, duration: instant ? 0 : 0.5, stagger: 0.08, delay: instant ? 0 : 0.6, ease: "power2.out", overwrite: true },
           );
         } else {
-          gsap.to(cards, { autoAlpha: 0, duration: instant ? 0 : 0.4, overwrite: true });
+          gsap.to(cards, { autoAlpha: 0, duration: instant ? 0 : 0.4 });
         }
       });
-
-      const onResize = () => layout(false);
-      window.addEventListener("resize", onResize);
-      return () => window.removeEventListener("resize", onResize);
+      if (instant) tl.progress(1); // before the next paint
     },
     { dependencies: [active], scope: root },
-  );
-
-  const slot = (key: string, children?: ReactNode) => (
-    <div data-slot={key} className="h-0 overflow-hidden">
-      <div data-slot-inner className="container-page pt-space-xl pb-space-md">
-        {children}
-      </div>
-    </div>
   );
 
   return (
@@ -191,8 +223,11 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
       ref={root}
       id="projects"
       aria-label={t("projectsByCategory")}
+      onPointerEnter={pointerMoved}
       onPointerLeave={(e) => {
-        if (e.pointerType === "mouse") setActive(null);
+        if (e.pointerType !== "mouse") return;
+        leftUpwards.current = e.clientY <= e.currentTarget.getBoundingClientRect().top;
+        setActive(null);
       }}
       className="relative bg-surface pt-[var(--section-border-offset)] pb-[calc(var(--spacing-space-5xl)+var(--spacing-space-xs))]"
     >
@@ -203,43 +238,38 @@ export default function Categories({ categories: CATEGORIES }: { categories: Cat
         <span data-cat-line className="guide-h absolute inset-x-0 top-[var(--section-border-offset)] origin-left" />
       </div>
 
-      {/* Empty space held while no category is open */}
-      {slot("idle")}
-
       {CATEGORIES.map((category, i) => (
         <div key={category.slug}>
           {/* This category's projects (3 columns each), open while hovered */}
-          {slot(
-            String(i),
-            <div aria-live="polite" className="grid-12 gap-y-space-xl">
+          <div data-slot={i} className="h-0 overflow-hidden">
+            <div aria-live="polite" className="container-page grid-12 gap-y-space-xl pt-space-xl pb-space-md">
               {category.projects.map((project) => (
                 <ProjectCard key={project.key} project={project} />
               ))}
-            </div>,
-          )}
+            </div>
+          </div>
 
           {/* Category row */}
           <div
             id={category.slug}
-            onPointerEnter={(e) => {
-              if (e.pointerType === "mouse") setActive(i);
+            onPointerMove={(e) => {
+              if (pointerMoved(e)) setActive(i);
             }}
-            onClick={() => setActive(i)}
-            onFocus={() => setActive(i)}
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest("a")) return;
+              const touch = window.matchMedia("(hover: none)").matches;
+              setActive((open) => (touch && open === i ? null : i));
+            }}
+            onFocus={(e) => {
+              if (e.target.matches(":focus-visible")) setActive(i);
+            }}
             className="relative"
           >
             <div className="container-page flex flex-wrap items-baseline justify-between gap-x-space-lg gap-y-space-md pt-[calc(var(--spacing-space-3xl)+var(--spacing-space-xs))] pb-[var(--section-border-offset)]">
               <h2 data-cat-title className="type-display-tight">
                 {category.name}
               </h2>
-              <Link
-                data-cat-all
-                href={category.allHref}
-                className="type-link flex items-center gap-space-sm border-b border-ink pb-space-xs"
-              >
-                {t("seeAll", { category: category.name })}
-                <Arrow />
-              </Link>
+              <TextLink data-cat-all href={category.allHref}>{t("seeAll", { category: category.name })}</TextLink>
             </div>
             <span aria-hidden data-cat-line className="guide-h pointer-events-none absolute inset-x-0 bottom-0 origin-left" />
           </div>

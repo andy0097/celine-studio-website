@@ -7,7 +7,8 @@ gsap.registerPlugin(ScrollTrigger);
 /*
  * "Cards over the headline": a display headline stays put (sticky) while
  * framed images scroll up over it, each drawing itself in as it arrives.
- * Used by Testimonials and Custom elements on the home page.
+ * Used by Testimonials and Custom elements on the home page, and the
+ * philosophy and team on Studio.
  *
  * Desktop pacing, in % of the screen height scrolled. The headline only
  * starts once its section reaches the top of the screen, rises over REVEAL,

@@ -64,7 +64,7 @@ export const HOME_SECTIONS: ComponentMeta[] = [
     name: "Categories",
     kind: "section",
     group: "Home",
-    summary: "Residential / HORECA rows; hovering a row opens its projects above it, hovering a project wipes it into its sketch.",
+    summary: "Residential / HORECA rows; closed at first, hovering (or tapping) a row opens its projects above it, hovering a project wipes it into its sketch.",
     source: { file: "src/components/categories/Categories.tsx" },
     uses: [],
     props: { categories: { type: "list", label: "Categories", of: "{ name (localized), projects: caseStudy[] }", min: 2, max: 2 } },

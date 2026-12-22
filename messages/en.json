@@ -33,11 +33,13 @@
     "sketchSoon": "Sketch — coming soon"
   },
   "CaseStudy": {
-    "breadcrumb": "Projects / {category} / {number}",
-    "gallery": "Gallery",
-    "galleryNumbered": "{number} — Gallery",
-    "hoverSketch": "Hover a photo to see the sketch",
-    "heroImage": "Project photo"
+    "deliverables": "Deliverables:",
+    "stages": {
+      "concept": "Concept",
+      "planning": "Planning",
+      "renderings": "Renderings",
+      "execution": "Execution"
+    }
   },
   "Process": {
     "stages": "The stages",

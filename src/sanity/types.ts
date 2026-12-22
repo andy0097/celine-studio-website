@@ -499,70 +499,15 @@ export type Faq = {
   topics?: Array<string>;
 };
 
-export type TestimonialSection = {
-  _type: "testimonialSection";
-  eyebrow?: LocaleString;
-  testimonial?: TestimonialReference;
-};
-
-export type Testimonial = {
-  _id: string;
-  _type: "testimonial";
-  _createdAt: string;
-  _updatedAt: string;
-  _rev: string;
-  quote?: LocaleText;
-  clientName?: string;
-  initials?: string;
-  project?: LocaleString;
-  caseStudy?: CaseStudyReference;
-  image?: Figure;
-};
-
-export type ResultsSection = {
-  _type: "resultsSection";
-  intro?: SectionIntro;
-  items?: Array<
-    {
-      _key: string;
-    } & StatItem
-  >;
-};
-
-export type ValueSection = {
-  _type: "valueSection";
-  intro?: SectionIntro;
-  items?: Array<
-    {
-      _key: string;
-    } & TitledText
-  >;
-};
-
-export type ConceptSection = {
-  _type: "conceptSection";
-  intro?: SectionIntro;
-  points?: LocaleStringList;
-  sketch?: Figure;
-};
-
-export type SectionIntro = {
-  _type: "sectionIntro";
-  eyebrow?: LocaleString;
-  title?: LocaleString;
+export type ProjectStage = {
+  _type: "projectStage";
   text?: LocaleText;
-};
-
-export type StatItem = {
-  _type: "statItem";
-  value?: string;
-  label?: LocaleString;
-};
-
-export type LabelValue = {
-  _type: "labelValue";
-  label?: LocaleString;
-  value?: LocaleString;
+  deliverables?: LocaleStringList;
+  images?: Array<
+    {
+      _key: string;
+    } & Figure
+  >;
 };
 
 export type TitledText = {
@@ -632,32 +577,19 @@ export type CaseStudy = {
   hasPage?: boolean;
   lead?: LocaleText;
   hero?: Figure;
-  specs?: Array<
-    {
-      _key: string;
-    } & LabelValue
-  >;
+  services?: LocaleStringList;
+  stages?: {
+    concept?: ProjectStage;
+    planning?: ProjectStage;
+    renderings?: ProjectStage;
+    execution?: ProjectStage;
+  };
   gallery?: Array<{
     image?: Figure;
-    wide?: boolean;
     _type: "galleryItem";
     _key: string;
   }>;
-  galleryNote?: LocaleString;
-  sections?: Array<
-    | ({
-        _key: string;
-      } & ConceptSection)
-    | ({
-        _key: string;
-      } & ValueSection)
-    | ({
-        _key: string;
-      } & ResultsSection)
-    | ({
-        _key: string;
-      } & TestimonialSection)
-  >;
+  testimonial?: TestimonialReference;
   next?: CaseStudyReference;
   seo?: Seo;
 };
@@ -676,6 +608,20 @@ export type SanityImageHotspot = {
   y?: number;
   height?: number;
   width?: number;
+};
+
+export type Testimonial = {
+  _id: string;
+  _type: "testimonial";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  quote?: LocaleText;
+  clientName?: string;
+  initials?: string;
+  project?: LocaleString;
+  caseStudy?: CaseStudyReference;
+  image?: Figure;
 };
 
 export type LocaleSlug = {
@@ -806,20 +752,14 @@ export type AllSanitySchemaTypes =
   | SiteSettings
   | TeamMember
   | Faq
-  | TestimonialSection
-  | Testimonial
-  | ResultsSection
-  | ValueSection
-  | ConceptSection
-  | SectionIntro
-  | StatItem
-  | LabelValue
+  | ProjectStage
   | TitledText
   | Link
   | Photo
   | CaseStudy
   | SanityImageCrop
   | SanityImageHotspot
+  | Testimonial
   | LocaleSlug
   | SanityImagePaletteSwatch
   | SanityImagePalette

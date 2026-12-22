@@ -167,6 +167,16 @@
   text-transform: uppercase;
 }
 
+/* Short summaries beside a display headline. */
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 /* Text links, buttons, names. */
 @utility type-link {
   font-family: var(--font-sans);

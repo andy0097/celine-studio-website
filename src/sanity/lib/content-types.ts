@@ -6,6 +6,8 @@ export type Img = {
   sketch: string | null;
   hotspot: { x: number; y: number } | null;
   caption: string | null;
+  /** Width / height of the file. */
+  ratio?: number | null;
 };
 
 export type CaseStudyCard = {
@@ -134,22 +136,16 @@ export type PrivacyContent = {
   seo: Seo;
 };
 
-export type CaseStudySection =
-  | { _key: string; _type: "conceptSection"; intro: SectionIntro | null; points: string[] | null; sketch: Img | null }
-  | { _key: string; _type: "valueSection"; intro: SectionIntro | null; items: Titled[] | null }
-  | { _key: string; _type: "resultsSection"; intro: SectionIntro | null; items: { value: string; label: string }[] | null }
-  | { _key: string; _type: "testimonialSection"; eyebrow: string | null; testimonial: Testimonial | null };
-
-export type SectionIntro = { eyebrow: string | null; title: string | null; text: string | null };
+/** One stage of a case study (Concept, Planning, Renderings, Execution). */
+export type CaseStudyStage = { text: string | null; deliverables: string[] | null; images: (Img | null)[] | null };
 
 export type CaseStudyContent = CaseStudyCard & {
   slugs: { ro: string; en: string };
   lead: string | null;
   hero: Img | null;
-  specs: { label: string; value: string }[] | null;
-  gallery: { _key: string; wide: boolean | null; image: Img | null }[] | null;
-  galleryNote: string | null;
-  sections: CaseStudySection[] | null;
+  services: string[] | null;
+  stages: Record<"concept" | "planning" | "renderings" | "execution", CaseStudyStage | null> | null;
+  testimonial: Testimonial | null;
   next: CaseStudyCard | null;
   seo: Seo;
 };

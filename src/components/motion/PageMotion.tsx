@@ -31,6 +31,8 @@ const HEADER_LINE_END = "bottom 64px";
  *   [data-frame]         framed image draws itself: crop marks, image,
  *                        dimension line, ticks, FIG., then [data-frame-text]
  *   [data-parallax]      full-bleed image drifts against the scroll
+ *   [data-grow]          full-width media that starts at the content width and
+ *                        grows to the screen's edges (needs a plain parent)
  *   [data-cta]           perspective CTA: the room opens out from the centre
  * Header: over [data-tone="dark"] bands the whole header turns light; over
  * [data-tone="dark-start"] (a dark left half) only the wordmark does.
@@ -191,13 +193,25 @@ export default function PageMotion() {
       });
     });
 
+    q("[data-grow]").forEach((el) => {
+      // Measured on the parent: the element itself is scaled
+      const box = el.parentElement!;
+      const start = () => {
+        const margin = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--page-margin"));
+        return Math.max(1 - (2 * margin) / box.offsetWidth, 0.75);
+      };
+      gsap.fromTo(el, { scale: start }, {
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: box, start: "clamp(top 80%)", end: "center center", scrub: true, invalidateOnRefresh: true },
+      });
+    });
+
     q("[data-cta]").forEach((cta) => {
       const c = gsap.utils.selector(cta);
       gsap
         .timeline({ scrollTrigger: { trigger: cta, start: "top 80%", end: "center 55%", scrub: 0.8 } })
         .fromTo(c("[data-cta-room]"), { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: "power2.out" }, 0)
-        .fromTo(c("[data-cta-rays]"), { clipPath: "inset(25% 22% 25% 22%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "power2.inOut" }, 0.3)
-        .fromTo(c("[data-cta-fig]"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0.5)
         .fromTo(c("[data-cta-button]"), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 1);
     });
   });

@@ -11,8 +11,7 @@ import { revealOnTop } from "./stack";
 import { useTranslations } from "next-intl";
 import { NAV as NAV_LINKS, ROUTES, type Href } from "@/i18n/links";
 import type { SketchImageData } from "@/components/ui/SketchImage";
-import { Link } from "@/i18n/navigation";
-import LanguageSwitch from "@/components/layout/LanguageSwitch";
+import { TextLink } from "@/components/ui/links";
 import NavItem from "@/components/layout/NavItem";
 
 gsap.registerPlugin(ScrambleTextPlugin, ScrollTrigger, useGSAP);
@@ -339,7 +338,6 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
             2.3 + i * 0.08,
           );
         });
-        tl.fromTo(q("[data-lang-switch]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 2.7);
 
         // 4. Wordmark travels to its place in the layout
         tl.to(wordmark, { x: 0, y: 0, duration: 1.4 }, 2.4);
@@ -503,28 +501,7 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
             <p data-intro data-side-item className="type-lead tracking-normal">
               {tagline}
             </p>
-            <Link
-              data-intro
-              data-side-item
-              href={ROUTES.book}
-              className="type-link flex w-max items-center gap-space-sm border-b border-ink pb-space-xs"
-            >
-              {ctaLabel}
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 14 14"
-                aria-hidden
-                className="shrink-0"
-              >
-                <path
-                  d="M2 12L12 2M5 2h7v7"
-                  fill="none"
-                  stroke="currentColor"
-                  style={{ strokeWidth: "var(--stroke-icon)" }}
-                />
-              </svg>
-            </Link>
+            <TextLink data-intro data-side-item href={ROUTES.book}>{ctaLabel}</TextLink>
           </div>
         </div>
 
@@ -552,9 +529,6 @@ export default function Hero({ tagline, ctaLabel, slides }: { tagline: string; c
             {NAV_LINKS.map((item) => (
               <NavItem key={item.key} item={item} linkProps={{ "data-intro": true, "data-nav-item": true }} />
             ))}
-            <li className="pt-space-xs">
-              <LanguageSwitch data-intro data-lang-switch />
-            </li>
           </ul>
         </nav>
 

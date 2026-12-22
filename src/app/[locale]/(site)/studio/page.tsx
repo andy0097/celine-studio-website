@@ -5,6 +5,8 @@ import Image from "next/image";
 import PageShell from "@/components/layout/PageShell";
 import SectionBorder from "@/components/layout/SectionBorder";
 import CtaConversation from "@/components/sections/CtaConversation";
+import StatementBehind from "@/components/sections/StatementBehind";
+import TeamOverHeadline from "@/components/sections/TeamOverHeadline";
 import SketchImage from "@/components/ui/SketchImage";
 import { TextLink } from "@/components/ui/links";
 import { ROUTES } from "@/i18n/links";
@@ -51,65 +53,47 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
         </p>
       </section>
 
-      {/* 02 Image */}
-      <section aria-label={hero?.image?.alt ?? undefined} className="container-page pb-space-5xl">
+      {/* 02 Image: starts at the content width and grows to the full screen
+          width on scroll. Laid out full width; it grows upwards, into the
+          space above, so nothing below moves (hence the smaller gap). */}
+      <section aria-label={hero?.image?.alt ?? undefined} className="-mt-space-2xl pb-space-5xl">
         <figure className="flex flex-col gap-space-md">
-          <div data-page-intro data-intro-media className="relative aspect-[1192/640] min-h-[320px] overflow-clip">
-            <div data-parallax className="absolute inset-0">
-              {hero?.image?.src && (
-                <Image
-                  src={hero.image.src}
-                  alt={hero.image.alt ?? ""}
-                  fill
-                  priority
-                  sizes="(min-width: 1700px) 1600px, 100vw"
-                  className="object-cover"
-                  style={{ objectPosition: objectPosition(hero.image) }}
-                />
-              )}
+          <div>
+            <div data-grow className="origin-bottom">
+              <div data-page-intro data-intro-media className="relative aspect-square overflow-clip sm:aspect-[1192/640]">
+                <div data-parallax className="absolute inset-0">
+                  {hero?.image?.src && (
+                    <Image
+                      src={hero.image.src}
+                      alt={hero.image.alt ?? ""}
+                      fill
+                      priority
+                      sizes="100vw"
+                      className="object-cover"
+                      style={{ objectPosition: objectPosition(hero.image) }}
+                    />
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-          <figcaption data-page-intro data-intro-item className="flex flex-wrap justify-between gap-space-md">
+          <figcaption data-page-intro data-intro-item className="container-page flex flex-wrap justify-between gap-space-md">
             <span className="type-label">{hero?.image?.caption}</span>
             <span className="type-label text-ink-muted">{hero?.since}</span>
           </figcaption>
         </figure>
       </section>
 
-      {/* 03 Philosophy */}
-      <section aria-labelledby="philosophy-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-5xl))] pb-space-5xl">
-        <SectionBorder />
-        <div className="container-page grid-12 gap-y-space-2xl">
-          <div className="col-span-12 flex flex-col gap-space-lg lg:col-span-6">
-            <h2 id="philosophy-title" data-lines className="type-heading">{philosophy?.title}</h2>
-            <p data-fade className="type-body max-w-[480px] pt-space-md">
-              {philosophy?.intro}
-            </p>
-          </div>
-          <ol data-stagger className="col-span-12 border-b border-dashed border-ink/20 lg:col-span-6">
-            {(philosophy?.principles ?? []).map((p, i) => (
-              <li key={p.title} className={`flex gap-space-lg border-t border-dashed py-[28px] ${i === 0 ? "border-ink/50" : "border-ink/20"}`}>
-                <span className="type-label w-10 shrink-0 leading-7 text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
-                <div className="flex flex-col gap-space-xs">
-                  <h3 className="type-lead">{p.title}</h3>
-                  <p className="type-link-list text-ink-muted">{p.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* 04 Our work */}
-      <section aria-labelledby="work-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
-        <SectionBorder />
-        <div className="container-page flex flex-col gap-space-2xl">
-          <div className="flex flex-wrap items-end justify-between gap-space-lg">
-            <h2 id="work-title" data-lines className="type-heading">{work?.title}</h2>
-            <div data-fade className="pb-space-xs">
-              <TextLink href={ROUTES.residential}>{work?.ctaLabel}</TextLink>
-            </div>
-          </div>
+      {/* 03 Philosophy, with 04 Our work scrolling up over it */}
+      <StatementBehind
+        id="philosophy"
+        title={philosophy?.title ?? ""}
+        text={philosophy?.intro}
+        points={(philosophy?.principles ?? []).map((p) => p.title)}
+        border={<SectionBorder />}
+      >
+        <section aria-labelledby="work-title" className="container-page">
+          <h2 id="work-title" className="sr-only">{work?.title}</h2>
           <div className="grid grid-cols-1 items-start gap-space-lg sm:grid-cols-3">
             {workColumns.map((column, c) => (
               <div key={c} className={`flex flex-col gap-space-lg ${COLUMN_OFFSET[c]}`}>
@@ -126,43 +110,18 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
               </div>
             ))}
           </div>
+        </section>
+      </StatementBehind>
+      <div className="container-page flex justify-end pt-space-xl pb-space-5xl">
+        <div data-fade>
+          <TextLink href={ROUTES.residential}>{work?.ctaLabel}</TextLink>
         </div>
-      </section>
+      </div>
 
-      {/* 05 Team, stone */}
-      <section aria-labelledby="team-title" className="relative bg-surface-alt py-space-5xl">
-        <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
-        <div className="container-page grid-12 gap-y-space-2xl">
-          <div className="col-span-12 lg:col-span-6">
-            <h2 id="team-title" data-lines className="type-heading max-w-[584px]">{team?.title}</h2>
-          </div>
-          <ul className="col-span-12 grid grid-cols-2 gap-space-lg lg:col-span-6">
-            {(team?.members ?? []).filter(Boolean).map((person, i) => (
-              <li key={person._id} className={`flex flex-col gap-space-md ${i === 1 ? "pt-[80px]" : ""}`}>
-                <div data-wipe aria-hidden className="relative flex aspect-[280/350] items-center justify-center overflow-clip bg-ink">
-                  {person.portrait?.src ? (
-                    <Image
-                      src={person.portrait.src}
-                      alt=""
-                      fill
-                      sizes="(min-width: 1024px) 300px, 50vw"
-                      className="object-cover"
-                      style={{ objectPosition: objectPosition(person.portrait) }}
-                    />
-                  ) : (
-                    <span className="type-quote leading-none text-on-dark">{person.name.charAt(0)}</span>
-                  )}
-                </div>
-                <div data-fade className="flex flex-col gap-space-2xs">
-                  <h3 className="type-link-list">{person.name}</h3>
-                  <p className="type-label text-ink-muted">{person.role}</p>
-                </div>
-                <p data-fade className="type-link-list text-ink-muted">{person.bio}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* 05 Team, as the home page's Testimonials */}
+      <TeamOverHeadline id="team" title={team?.title ?? ""} members={(team?.members ?? []).filter(Boolean)}>
+        <SectionBorder />
+      </TeamOverHeadline>
 
       {/* 06 CTA (as on Residential) */}
       <CtaConversation {...ctaProps(settings)} />

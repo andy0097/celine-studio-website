@@ -68,7 +68,7 @@ export const LAYOUT_COMPONENTS: ComponentMeta[] = [
     name: "Footer",
     kind: "layout",
     group: "Page",
-    summary: "Footer: contact and CTA, explore links, projects, newsletter; the Celine wordmark rising out of its band; legal bar.",
+    summary: "Footer: contact and CTA, explore links with the RO / EN switch under Contact, projects, newsletter; the Celine wordmark rising out of its band; legal bar.",
     source: { file: "src/components/footer/Footer.tsx" },
     uses: ["Icons"],
     props: {

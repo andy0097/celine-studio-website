@@ -12,7 +12,7 @@
  * Placeholders (XX values, team, venues, FAQ drafts) are marked as in the design.
  * Romanian is a draft to review with Celine (decision 0.3).
  */
-import { fig, img, item, L, lines, ref, refItem, richText, slugs, type Doc, type SeedAsset } from "./helpers";
+import { fig, img, item, key, L, lines, ref, refItem, richText, slugs, type Doc, type SeedAsset } from "./helpers";
 
 /* ---------- Image files (public/) ---------- */
 
@@ -33,6 +33,19 @@ const A = {
   pizzaLabSeating: { id: "image-seed-pizza-lab-seating", path: "images/projects/horeca/pizza-lab-seating.jpg", width: 2880, height: 1920 },
   pizzaLabCounter: { id: "image-seed-pizza-lab-counter", path: "images/projects/horeca/pizza-lab-counter.jpg", width: 1600, height: 2400 },
   pizzaLabOwners: { id: "image-seed-pizza-lab-owners", path: "images/projects/horeca/pizza-lab-owners.jpg", width: 1200, height: 1600 },
+  kitchenArch: { id: "image-seed-kitchen-arch", path: "images/projects/residential/kitchen-arch.jpg", width: 1590, height: 2000 },
+  livingDining: { id: "image-seed-living-dining", path: "images/projects/residential/living-dining.jpg", width: 2000, height: 1500 },
+  diningLiving: { id: "image-seed-dining-living", path: "images/projects/residential/dining-living.jpg", width: 1500, height: 2000 },
+  livingWindow: { id: "image-seed-living-window", path: "images/projects/residential/living-window.jpg", width: 2000, height: 1500 },
+  streetCoffeeShelvesBar: { id: "image-seed-street-coffee-shelves-bar", path: "images/projects/horeca/street-coffee-shelves-bar.jpg", width: 1650, height: 2200 },
+  streetCoffeeBench: { id: "image-seed-street-coffee-bench", path: "images/projects/horeca/street-coffee-bench.jpg", width: 1650, height: 2200 },
+  streetCoffeeShelving: { id: "image-seed-street-coffee-shelving", path: "images/projects/horeca/street-coffee-shelving.jpg", width: 1650, height: 2200 },
+  streetCoffeeMachine: { id: "image-seed-street-coffee-machine", path: "images/projects/horeca/street-coffee-machine.jpg", width: 1237, height: 2200 },
+  streetCoffeeMenu: { id: "image-seed-street-coffee-menu", path: "images/projects/horeca/street-coffee-menu.jpg", width: 1650, height: 2200 },
+  // Drawn as stand-ins until the studio's own plans are added
+  sampleFloorPlan: { id: "image-seed-sample-floor-plan", path: "images/projects/placeholder/sample-floor-plan.png", width: 1440, height: 1800 },
+  sampleLightingPlan: { id: "image-seed-sample-lighting-plan", path: "images/projects/placeholder/sample-lighting-plan.png", width: 1440, height: 1800 },
+  sampleElevation: { id: "image-seed-sample-elevation", path: "images/projects/placeholder/sample-kitchen-elevation.png", width: 1600, height: 1120 },
 } satisfies Record<string, SeedAsset>;
 
 export const SEED_ASSETS: SeedAsset[] = Object.values(A);
@@ -176,6 +189,23 @@ const photos: Doc[] = [
     L("Doi oameni în fața rafturilor arcuite de la Pizza Lab", "Two people in front of the arched shelving at Pizza Lab"),
     { project: "caseStudy-pizza-lab" },
   ),
+  photo("photo-bathroom-sketch", "Home remodel Oradea — bathroom sketch", A.bathroomSketch, L("Schiță de design a băii", "Design sketch of the bathroom")),
+  photo("photo-kitchen-arch", "Render — kitchen with oak arch", A.kitchenArch, L("Randare: bucătărie cu arcadă din stejar și insulă gri", "Render: kitchen with an oak arch and a grey island")),
+  photo("photo-living-dining", "Render — living and dining", A.livingDining, L("Randare: living deschis spre dining, cu bibliotecă arcuită", "Render: living room open to the dining area, with arched shelving")),
+  photo("photo-dining-living", "Render — dining towards living", A.diningLiving, L("Randare: masă de dining și canapea, în lumina ferestrelor", "Render: dining table and sofa in the window light")),
+  photo("photo-living-window", "Render — living room windows", A.livingWindow, L("Randare: living cu draperii deschise la culoare și măsuță din lemn", "Render: living room with pale curtains and a wooden coffee table")),
+  ...(
+    [
+      ["photo-street-coffee-shelves-bar", "Street Coffee — shelves behind the bar", A.streetCoffeeShelvesBar, L("Rafturi înalte luminate, lângă barul Street Coffee", "Tall lit shelves beside the Street Coffee bar")],
+      ["photo-street-coffee-bench", "Street Coffee — bench", A.streetCoffeeBench, L("Bancă ondulată cu jardinieră și mese rotunde la Street Coffee", "Curved bench with a planter and round tables at Street Coffee")],
+      ["photo-street-coffee-shelving", "Street Coffee — shelving", A.streetCoffeeShelving, L("Raft din lemn închis cu nișe de stejar la Street Coffee", "Dark wood shelving with oak niches at Street Coffee")],
+      ["photo-street-coffee-machine", "Street Coffee — espresso machine", A.streetCoffeeMachine, L("Espressor pe bar, sub corpul de iluminat din oțel", "Espresso machine on the bar, under the steel light fixture")],
+      ["photo-street-coffee-menu", "Street Coffee — menu wall", A.streetCoffeeMenu, L("Meniul de pe perete, lângă rafturile din stejar", "The menu on the wall, beside the oak shelves")],
+    ] as const
+  ).map(([id, name, asset, alt]) => photo(id, name, asset, alt, { project: "caseStudy-street-coffee" })),
+  photo("photo-sample-floor-plan", "PLACEHOLDER — furniture plan", A.sampleFloorPlan, L("Plan de mobilare (exemplu)", "Furniture plan (sample)")),
+  photo("photo-sample-lighting-plan", "PLACEHOLDER — lighting plan", A.sampleLightingPlan, L("Plan de iluminat (exemplu)", "Lighting plan (sample)")),
+  photo("photo-sample-elevation", "PLACEHOLDER — kitchen elevation", A.sampleElevation, L("Desfășurată de bucătărie (exemplu)", "Kitchen elevation (sample)")),
 ];
 
 /* ---------- Testimonials ---------- */
@@ -390,11 +420,19 @@ const team: Doc[] = [
 
 /* ---------- Case studies ---------- */
 
-const RES = { type: L("Tip", "Type"), location: L("Locație", "Location"), area: L("Suprafață", "Area"), year: L("An", "Year"), scope: L("Servicii", "Scope") };
-
-function spec(label: { ro: string; en: string }, value: { ro: string; en: string }) {
-  return item("labelValue", { label, value });
+/** One stage's images: library image and caption (the page adds "FIG. 01 —"). */
+function figs(...images: [id: string, ro: string, en: string][]) {
+  return images.map(([id, ro, en]) => ({ _key: key(), ...fig(id, L(ro, en)) }));
 }
+
+/** What the studio provided, as listed over a case study's photo. */
+const SERVICES = [
+  L("Consultanță", "Consultation"),
+  L("Design 2D", "2D design"),
+  L("Randări 3D", "3D rendering"),
+  L("Materiale", "Materials"),
+  L("Supervizare", "Supervision"),
+];
 
 function titled(title: { ro: string; en: string }, text: { ro: string; en: string }) {
   return item("titledText", { title, text });
@@ -419,40 +457,68 @@ const caseStudies: Doc[] = [
     hasPage: true,
     lead: L("Un apartament de oraș refăcut în jurul luminii și al depozitării.", "A city apartment rebuilt around light and storage."),
     hero: fig("photo-living-room"),
-    specs: [
-      spec(RES.type, L("Rezidențial", "Residential")),
-      spec(RES.location, L("Oradea, Bihor", "Oradea, Bihor")),
-      spec(RES.area, L("XX m²", "XX m²")),
-      spec(RES.year, L("2025", "2025")),
-      spec(RES.scope, L("Design + supervizare pe șantier", "Design + site supervision")),
-    ],
-    gallery: [
-      item("galleryItem", { image: fig("photo-kitchen", L("Bucătărie — mobilier din nuc, insulă din piatră", "Kitchen — walnut joinery, stone island")), wide: true }),
-      item("galleryItem", { image: fig("photo-bathroom", L("Baie — schița peste fotografie", "Bathroom — sketch overlay")), wide: false }),
-      item("galleryItem", { image: fig("photo-staircase", L("Hol — scară și stejar", "Hallway — staircase and oak")), wide: false }),
-      item("galleryItem", { image: fig("photo-dining", L("Dining — rafturi arcuite", "Dining — arched shelving")), wide: true }),
-    ],
-    sections: [
-      item("conceptSection", {
-        intro: {
-          eyebrow: L("01 — Concept", "01 — Concept"),
-          title: L("Am păstrat ce funcționa și am redesenat restul.", "We kept what worked and redrew the rest."),
-          text: L(
-            "Am păstrat compartimentarea care funcționa deja și am regândit tot restul în jurul luminii și al depozitării, ca fiecare obiect să aibă locul lui.",
-            "We kept the layout that already worked and rethought everything else around light and storage, so every object has a place.",
-          ),
-        },
-        points: lines([
-          L(
-            "Bucătăria se deschide spre living, cu o insulă care separă și depozitează în același timp.",
-            "The kitchen opens to the living area, with an island that both separates and stores.",
-          ),
-          L("Mobilier desenat pe dimensiunile camerei — fără goluri, fără colțuri moarte.", "Furniture drawn to the room’s dimensions — no gaps, no dead corners."),
-          L("Lumină în straturi — generală, de lucru și ambientală, pe scenarii separate.", "Layered lighting — general, task and ambient, on separate scenes."),
+    services: lines(SERVICES),
+    // Draft copy and stand-in images: to replace with the project's own
+    stages: {
+      concept: {
+        text: L(
+          "Am păstrat compartimentarea care funcționa deja și am regândit tot restul în jurul luminii și al depozitării, ca fiecare obiect să aibă locul lui.",
+          "We kept the layout that already worked and rethought everything else around light and storage, so every object has a place.",
+        ),
+        deliverables: lines([
+          L("Releveul spațiului existent", "Survey of the existing space"),
+          L("Schițe de concept", "Concept sketches"),
+          L("Plan de zonare", "Zoning plan"),
+          L("Paletă de materiale și culori", "Material and colour palette"),
         ]),
-        sketch: fig("photo-living-room-sketch", L("FIG. 02 — Living, schiță de design", "FIG. 02 — Living room, design sketch")),
-      }),
+        images: figs(
+          ["photo-kitchen", "Bucătărie, arcadă din stejar", "Kitchen, oak arch"],
+          ["photo-living-room-sketch", "Living, schiță de concept", "Living room, concept sketch"],
+          ["photo-bathroom-sketch", "Baie, schiță de concept", "Bathroom, concept sketch"],
+        ),
+      },
+      planning: {
+        text: L(
+          "Bucătăria se deschide spre living, cu o insulă care separă și depozitează în același timp. Mobilierul e desenat pe dimensiunile camerei, fără goluri și fără colțuri moarte.",
+          "The kitchen opens to the living area, with an island that both separates and stores. The furniture is drawn to the room’s dimensions, with no gaps and no dead corners.",
+        ),
+        images: figs(
+          ["photo-sample-floor-plan", "Plan de mobilare, exemplu", "Furniture plan, sample"],
+          ["photo-sample-lighting-plan", "Plan de iluminat, exemplu", "Lighting plan, sample"],
+          ["photo-sample-elevation", "Desfășurată de bucătărie, exemplu", "Kitchen elevation, sample"],
+        ),
+      },
+      renderings: {
+        text: L(
+          "Imagini realiste după care să decizi: lumina de zi, materialele și mobilierul, văzute împreună înainte să înceapă lucrările.",
+          "Realistic images to decide with: daylight, materials and furniture seen together before any work begins.",
+        ),
+        images: figs(
+          ["photo-kitchen-arch", "Bucătărie, randare", "Kitchen, render"],
+          ["photo-dining-living", "Dining și living, randare", "Dining and living room, render"],
+          ["photo-living-dining", "Living deschis spre dining, randare", "Living room open to the dining area, render"],
+        ),
+      },
+      execution: {
+        text: L(
+          "Lumina e montată în straturi, generală, de lucru și ambientală, pe scenarii separate. Am urmărit lucrările pe șantier până la ultimul raft.",
+          "Lighting is installed in layers, general, task and ambient, on separate scenes. We followed the work on site until the last shelf was in.",
+        ),
+        images: figs(
+          ["photo-dining", "Dining, bibliotecă arcuită din stejar", "Dining area, arched oak shelving"],
+          ["photo-staircase", "Scară curbă, tencuială și stejar", "Curved staircase, plaster and oak"],
+          ["photo-bathroom", "Baie, oglindă iluminată și marmură", "Bathroom, backlit mirror and marble"],
+          ["photo-living-window", "Living, draperii și măsuță din lemn", "Living room, curtains and wooden table"],
+        ),
+      },
+    },
+    gallery: [
+      item("galleryItem", { image: fig("photo-kitchen", L("Bucătărie — mobilier din nuc, insulă din piatră", "Kitchen — walnut joinery, stone island")) }),
+      item("galleryItem", { image: fig("photo-bathroom", L("Baie — schița peste fotografie", "Bathroom — sketch overlay")) }),
+      item("galleryItem", { image: fig("photo-staircase", L("Hol — scară și stejar", "Hallway — staircase and oak")) }),
+      item("galleryItem", { image: fig("photo-dining", L("Dining — rafturi arcuite", "Dining — arched shelving")) }),
     ],
+    testimonial: ref("testimonial-ana-muresan"),
     next: ref("caseStudy-street-coffee"),
     seo: {
       title: L("Apartament, Oradea — Celine Studio", "Apartment, Oradea — Celine Studio"),
@@ -516,74 +582,56 @@ const caseStudies: Doc[] = [
       "O cafenea reorganizată după cât de repede servește barul și cât contează fiecare loc.",
       "A café reorganised around how fast the bar serves and how much every seat counts.",
     ),
-    hero: fig("photo-lighting"),
-    specs: [
-      spec(RES.type, L("HORECA — Cafenea", "HORECA — Café")),
-      spec(RES.location, L("Timișoara, Timiș", "Timișoara, Timiș")),
-      spec(RES.area, L("XX m²", "XX m²")),
-      spec(L("Locuri", "Seats"), L("XX la mese + bar", "XX at tables + bar")),
-      spec(RES.scope, L("Design complet + iluminat unicat", "Full design + custom lighting")),
-    ],
+    hero: fig("photo-street-coffee-bar"),
+    services: lines([...SERVICES.filter((s) => s.en !== "3D rendering"), L("Iluminat unicat", "Custom lighting")]),
+    // Draft copy. No renderings for this project yet, so that stage is left out.
+    stages: {
+      concept: {
+        text: L(
+          "O cafenea organizată după cât de repede servește barul și cât contează fiecare loc. Corpul de iluminat din oțel urmează forma barului și devine semnul locului.",
+          "A café organised around how fast the bar serves and how much every seat counts. The steel light fixture follows the shape of the bar and becomes the sign of the place.",
+        ),
+        deliverables: lines([
+          L("Analiza fluxurilor pentru clienți și personal", "Guest and staff flow analysis"),
+          L("Plan de zonare", "Zoning plan"),
+          L("Desenul corpului de iluminat", "Drawing of the light fixture"),
+        ]),
+        images: figs(
+          ["photo-lighting", "Corp de iluminat din oțel brunat", "Blackened steel light fixture"],
+          ["photo-street-coffee-menu", "Meniul și rafturile din stejar", "The menu and the oak shelves"],
+        ),
+      },
+      planning: {
+        text: L(
+          "Zonele de lucru sunt destul de scurte încât comenzile să circule fără ca cineva să se încrucișeze. Banca și mesele urmează traseul clienților.",
+          "Work zones are short enough that orders move without anyone crossing paths. The bench and tables follow the route guests take.",
+        ),
+        images: figs(
+          ["photo-sample-lighting-plan", "Plan de iluminat, exemplu", "Lighting plan, sample"],
+          ["photo-sample-elevation", "Desfășurată de bucătărie, exemplu", "Kitchen elevation, sample"],
+        ),
+      },
+      execution: {
+        text: L(
+          "Oțel brunat, stejar și tencuială caldă: finisaje alese să rămână frumoase după mii de cești, ușor de curățat și greu de marcat.",
+          "Blackened steel, oak and warm plaster: finishes chosen to stay beautiful after thousands of cups, easy to clean and hard to mark.",
+        ),
+        images: figs(
+          ["photo-street-coffee-bar", "Barul, stejar și oțel brunat", "The bar, oak and blackened steel"],
+          ["photo-street-coffee-shelves-bar", "Rafturile luminate de lângă bar", "Lit shelves beside the bar"],
+          ["photo-street-coffee-bench", "Banca ondulată cu jardinieră", "Curved bench with planter"],
+          ["photo-street-coffee-shelving", "Raft cu nișe din stejar", "Shelving with oak niches"],
+          ["photo-street-coffee-machine", "Espressorul, sub corpul de iluminat", "Espresso machine under the light fixture"],
+        ),
+      },
+    },
     gallery: [
-      item("galleryItem", { image: fig("photo-lighting"), wide: true }),
-      item("galleryItem", { image: fig("photo-kitchen"), wide: false }),
-      item("galleryItem", { image: fig("photo-dining"), wide: false }),
-      item("galleryItem", { image: fig("photo-living-room-sketch"), wide: true }),
+      item("galleryItem", { image: fig("photo-lighting") }),
+      item("galleryItem", { image: fig("photo-kitchen") }),
+      item("galleryItem", { image: fig("photo-dining") }),
+      item("galleryItem", { image: fig("photo-living-room-sketch") }),
     ],
-    galleryNote: L(
-      "Fotografii provizorii — se înlocuiesc cu ședința foto de la Street Coffee",
-      "Placeholder photos — replace with the Street Coffee shoot",
-    ),
-    sections: [
-      item("valueSection", {
-        intro: {
-          eyebrow: L("01 — Valoare pentru afacere", "01 — Value for the business"),
-          title: L("Ce face designul pentru afacerea ta", "What design does for your business"),
-          text: L(
-            "Un local nu e judecat doar după cum arată, ci și după cum funcționează într-o zi plină.",
-            "A venue isn’t judged only by how it looks, but by how it works on a full day.",
-          ),
-        },
-        items: [
-          titled(
-            L("Locuri așezate după fluxul real", "Seats placed on real flow"),
-            L("Mesele urmează locul unde clienții stau la coadă și se așază, ca nimeni să nu blocheze traseul personalului.", "Tables follow where guests queue and sit, so nobody blocks the staff route."),
-          ),
-          titled(
-            L("Un bar gândit pentru orele de vârf", "A bar built for peak hours"),
-            L("Zone de lucru destul de scurte încât comenzile să circule fără ca cineva să se încrucișeze.", "Work zones short enough that orders move without anyone crossing paths."),
-          ),
-          titled(
-            L("Materiale pentru trafic zilnic", "Materials for daily traffic"),
-            L("Finisaje alese să rămână frumoase după mii de cești — ușor de curățat, greu de marcat.", "Finishes chosen to stay beautiful after thousands of cups — easy to clean, hard to mark."),
-          ),
-          titled(
-            L("Atmosferă în funcție de oră", "Atmosphere by the hour"),
-            L("Scenarii de lumină pentru aglomerația de dimineață și pentru seară, ca spațiul să se potrivească ambelor.", "Lighting scenes for the morning rush and the evening, so the room fits both."),
-          ),
-        ],
-      }),
-      item("resultsSection", {
-        intro: {
-          eyebrow: L("02 — Rezultate", "02 — Results"),
-          title: L("Ce s-a schimbat, în cifre", "What changed, in numbers"),
-          text: L(
-            "Ce urmărește orice proprietar: câte locuri are, cum e folosit spațiul, cât durează până la deschidere.",
-            "What every owner tracks: how many seats, how the space is used, how long it takes to open.",
-          ),
-        },
-        items: [
-          item("statItem", { value: "XX", label: L("Locuri la mese și la bar", "Seats at tables & bar") }),
-          item("statItem", { value: "XX m²", label: L("Suprafață proiectată", "Area designed") }),
-          item("statItem", { value: "+XX%", label: L("Capacitate de servire la ore de vârf", "Peak-hour serving capacity") }),
-          item("statItem", { value: "XX", label: L("Săptămâni de la briefing la predare", "Weeks from briefing to handover") }),
-        ],
-      }),
-      item("testimonialSection", {
-        eyebrow: L("Ce spune proprietarul", "What the owner says"),
-        testimonial: ref("testimonial-mihai-pop-seats"),
-      }),
-    ],
+    testimonial: ref("testimonial-mihai-pop-seats"),
     next: ref("caseStudy-apartment-oradea"),
   },
   {
@@ -964,10 +1012,10 @@ const studioPage: Doc = {
     since: L("Din 20XX", "Since 20XX"),
   },
   philosophy: {
-    title: L("Cum proiectăm", "How we design"),
+    title: L("Gândim totul în jurul unui lucru, omul.", "We design around one thing, people."),
     intro: L(
-      "Patru principii din spatele fiecărui proiect rezidențial și HORECA pe care îl preluăm.",
-      "Four principles behind every residential and HORECA project we take on.",
+      "Pornim de la felul în care trăiești sau lucrezi, nu de la un stil. Stabilim întâi cum funcționează spațiul, urmărim lumina zilei și desenăm pe măsură ce nu se găsește de-a gata. Știi mereu ce primești, cât costă și de ce.",
+      "We start from the way you live or work, not from a style. We settle how the space works first, follow the daylight, and draw to measure what we can't find ready-made. You always know what you get, what it costs and why.",
     ),
     principles: [
       titled(L("Întâi funcțiunea", "Function first"), L("Stabilim cum funcționează spațiul înainte să alegem cum arată.", "We settle how the space works before choosing how it looks.")),

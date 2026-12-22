@@ -15,7 +15,8 @@ export const IMAGE = `{
   "alt": ${t("photo->alt")},
   "sketch": photo->sketch.asset->url,
   "hotspot": photo->image.hotspot{x, y},
-  "caption": ${t("caption")}
+  "caption": ${t("caption")},
+  "ratio": photo->image.asset->metadata.dimensions.aspectRatio
 }`;
 
 /** A case study as lists, cards, the footer and "Next project" show it. */
@@ -221,25 +222,23 @@ export const CASE_STUDY_SLUGS_QUERY = `*[_type == "caseStudy" && hasPage != fals
   "en": coalesce(slug.en.current, slug.ro.current)
 }`;
 
+/** One stage of a case study: text, what was delivered, any number of images. */
+const STAGE = `{ "text": ${t("text")}, "deliverables": deliverables${LINES}, "images": images[]${IMAGE} }`;
+
 /** One case study by its slug in the current language. */
 export const CASE_STUDY_QUERY = `*[_type == "caseStudy" && hasPage != false && coalesce(select($locale == "en" => slug.en.current), slug.ro.current) == $slug][0]{
   ${CARD_FIELDS},
   "slugs": { "ro": slug.ro.current, "en": coalesce(slug.en.current, slug.ro.current) },
   "lead": ${t("lead")},
   "hero": hero${IMAGE},
-  "specs": specs[]{ "label": ${t("label")}, "value": ${t("value")} },
-  "gallery": gallery[]{ _key, wide, "image": image${IMAGE} },
-  "galleryNote": ${t("galleryNote")},
-  "sections": sections[]{
-    _key,
-    _type,
-    "intro": intro{ "eyebrow": ${t("eyebrow")}, "title": ${t("title")}, "text": ${t("text")} },
-    "points": points${LINES},
-    "sketch": sketch${IMAGE},
-    "items": items[]{ "title": ${t("title")}, "text": ${t("text")}, value, "label": ${t("label")} },
-    "eyebrow": ${t("eyebrow")},
-    "testimonial": testimonial->${TESTIMONIAL}
+  "services": services${LINES},
+  "stages": stages{
+    "concept": concept${STAGE},
+    "planning": planning${STAGE},
+    "renderings": renderings${STAGE},
+    "execution": execution${STAGE}
   },
+  "testimonial": testimonial->${TESTIMONIAL},
   "next": next->${CASE_STUDY_CARD},
   ${SEO}
 }`;
