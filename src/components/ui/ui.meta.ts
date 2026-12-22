@@ -88,7 +88,7 @@ export const UI_COMPONENTS: ComponentMeta[] = [
     name: "Eyebrow",
     kind: "component",
     group: "Labels",
-    summary: "Small muted label above a title: breadcrumbs, section numbers (01 — Concept), FAQ.",
+    summary: "Retired: do not use (AGENTS.md, no eyebrows). Small muted label above a title, still on a few older pages until they are cleaned up.",
     source: { file: "src/components/ui/labels.tsx", export: "Eyebrow" },
     uses: [],
     props: { label: { type: "text", label: "Label", localized: true, required: true } },
@@ -97,7 +97,7 @@ export const UI_COMPONENTS: ComponentMeta[] = [
       typeStyle: { type: "typeStyle", label: "Text style", value: "type-label" },
     },
     samples: { en: { label: "Projects / Residential" }, ro: { label: "Proiecte / Rezidențial" } },
-    pages: ["/residential", "/horeca", "/projects/[slug]", "/process", "/studio", "/book-a-consultation", "/on-site-consultancy"],
+    pages: ["/residential", "/horeca", "/projects/[slug]", "/process", "/book-a-consultation", "/on-site-consultancy"],
   },
   {
     name: "DimensionLine",

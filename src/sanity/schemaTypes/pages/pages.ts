@@ -212,9 +212,8 @@ export const processPage = page("processPage", "Process", [
 ]);
 
 export const studioPage = page("studioPage", "Studio", [
-  section("hero", "Hero", [eyebrow(), titleField(), intro(), image("Studio portrait"), localized("since", "Since", { description: "“Since 2015”." })]),
+  section("hero", "Hero", [titleField(), intro(), image("Studio portrait"), localized("since", "Since", { description: "“Since 2015”." })]),
   section("philosophy", "Our philosophy", [
-    eyebrow(),
     titleField(false),
     intro(),
     defineField({ name: "principles", type: "array", of: [defineArrayMember({ type: "titledText" })] }) as FieldDefinition,
@@ -237,7 +236,7 @@ export const studioPage = page("studioPage", "Studio", [
     }) as FieldDefinition,
     ctaLabel("“See all projects”."),
   ]),
-  section("team", "Team", [eyebrow(), titleField(false), refs("members", "Members", "teamMember")]),
+  section("team", "Team", [titleField(false), refs("members", "Members", "teamMember")]),
 ]);
 
 export const onSitePage = page("onSitePage", "On-site consultancy", [

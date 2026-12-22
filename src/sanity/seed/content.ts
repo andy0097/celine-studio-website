@@ -955,7 +955,6 @@ const studioPage: Doc = {
   _id: "studioPage",
   _type: "studioPage",
   hero: {
-    eyebrow: L("Studioul — Oradea", "The studio — Oradea"),
     title: L("Design care face viața de zi cu zi mai ușoară", "Design that makes daily life easier"),
     intro: L(
       "Pentru familiile care locuiesc în camerele noastre și pentru proprietarii care își conduc afacerea în ele.",
@@ -965,7 +964,6 @@ const studioPage: Doc = {
     since: L("Din 20XX", "Since 20XX"),
   },
   philosophy: {
-    eyebrow: L("Filosofia noastră", "Our philosophy"),
     title: L("Cum proiectăm", "How we design"),
     intro: L(
       "Patru principii din spatele fiecărui proiect rezidențial și HORECA pe care îl preluăm.",
@@ -991,7 +989,6 @@ const studioPage: Doc = {
     ctaLabel: L("Vezi toate proiectele", "See all projects"),
   },
   team: {
-    eyebrow: L("Echipa", "Team"),
     title: L("Oamenii din spatele desenelor", "The people behind the drawings"),
     members: [refItem("teamMember-celine"), refItem("teamMember-2")],
   },

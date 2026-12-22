@@ -158,14 +158,12 @@ export const PROCESS_QUERY = `*[_id == "processPage"][0]{
 
 export const STUDIO_QUERY = `*[_id == "studioPage"][0]{
   "hero": hero{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
     "image": image${IMAGE},
     "since": ${t("since")}
   },
   "philosophy": philosophy{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "intro": ${t("intro")},
     "principles": principles[]${TITLED}
@@ -176,7 +174,6 @@ export const STUDIO_QUERY = `*[_id == "studioPage"][0]{
     "ctaLabel": ${t("ctaLabel")}
   },
   "team": team{
-    "eyebrow": ${t("eyebrow")},
     "title": ${t("title")},
     "members": members[]->{ _id, name, "role": ${t("role")}, "bio": ${t("bio")}, "portrait": portrait${IMAGE} }
   },

@@ -6,7 +6,6 @@ import PageShell from "@/components/layout/PageShell";
 import SectionBorder from "@/components/layout/SectionBorder";
 import CtaConversation from "@/components/sections/CtaConversation";
 import SketchImage from "@/components/ui/SketchImage";
-import { Eyebrow } from "@/components/ui/labels";
 import { TextLink } from "@/components/ui/links";
 import { ROUTES } from "@/i18n/links";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
@@ -44,7 +43,6 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
     <PageShell>
       {/* 01 Hero, centred */}
       <section className="container-page flex flex-col items-center gap-space-xl pt-[calc(var(--header-h)+var(--spacing-space-5xl))] pb-space-4xl text-center">
-        <Eyebrow data-page-intro data-intro-item>{hero?.eyebrow}</Eyebrow>
         <h1 data-page-intro data-intro-lines className="type-display max-w-[1192px] text-[length:clamp(56px,9.72vw,140px)]">
           {hero?.title}
         </h1>
@@ -54,7 +52,7 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
       </section>
 
       {/* 02 Image */}
-      <section aria-label={hero?.eyebrow ?? undefined} className="container-page pb-space-5xl">
+      <section aria-label={hero?.image?.alt ?? undefined} className="container-page pb-space-5xl">
         <figure className="flex flex-col gap-space-md">
           <div data-page-intro data-intro-media className="relative aspect-[1192/640] min-h-[320px] overflow-clip">
             <div data-parallax className="absolute inset-0">
@@ -83,7 +81,6 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
         <SectionBorder />
         <div className="container-page grid-12 gap-y-space-2xl">
           <div className="col-span-12 flex flex-col gap-space-lg lg:col-span-6">
-            <Eyebrow data-fade>{philosophy?.eyebrow}</Eyebrow>
             <h2 id="philosophy-title" data-lines className="type-heading">{philosophy?.title}</h2>
             <p data-fade className="type-body max-w-[480px] pt-space-md">
               {philosophy?.intro}
@@ -136,8 +133,7 @@ export default async function StudioPage({ params }: PageProps<"/[locale]/studio
       <section aria-labelledby="team-title" className="relative bg-surface-alt py-space-5xl">
         <span aria-hidden data-line-x className="guide-h pointer-events-none absolute inset-x-0 top-0 origin-left" />
         <div className="container-page grid-12 gap-y-space-2xl">
-          <div className="col-span-12 flex flex-col gap-space-lg lg:col-span-6">
-            <p data-fade className="type-label">{team?.eyebrow}</p>
+          <div className="col-span-12 lg:col-span-6">
             <h2 id="team-title" data-lines className="type-heading max-w-[584px]">{team?.title}</h2>
           </div>
           <ul className="col-span-12 grid grid-cols-2 gap-space-lg lg:col-span-6">

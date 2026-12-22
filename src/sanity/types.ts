@@ -214,14 +214,12 @@ export type StudioPage = {
   _updatedAt: string;
   _rev: string;
   hero?: {
-    eyebrow?: LocaleString;
     title?: LocaleString;
     intro?: LocaleText;
     image?: Figure;
     since?: LocaleString;
   };
   philosophy?: {
-    eyebrow?: LocaleString;
     title?: LocaleString;
     intro?: LocaleText;
     principles?: Array<
@@ -241,7 +239,6 @@ export type StudioPage = {
     ctaLabel?: LocaleString;
   };
   team?: {
-    eyebrow?: LocaleString;
     title?: LocaleString;
     members?: Array<
       {

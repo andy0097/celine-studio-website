@@ -99,11 +99,10 @@ export type ProcessContent = {
 };
 
 export type StudioContent = {
-  hero: { eyebrow: string | null; title: string; intro: string | null; image: Img | null; since: string | null } | null;
-  philosophy: { eyebrow: string | null; title: string | null; intro: string | null; principles: Titled[] | null } | null;
+  hero: { title: string; intro: string | null; image: Img | null; since: string | null } | null;
+  philosophy: { title: string | null; intro: string | null; principles: Titled[] | null } | null;
   work: { title: string | null; images: { _key: string; tall: boolean | null; image: Img | null }[] | null; ctaLabel: string | null } | null;
   team: {
-    eyebrow: string | null;
     title: string | null;
     members: { _id: string; name: string; role: string | null; bio: string | null; portrait: Img | null }[] | null;
   } | null;

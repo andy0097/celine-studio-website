@@ -1165,14 +1165,6 @@
         "value": {
           "type": "object",
           "attributes": {
-            "eyebrow": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
-              },
-              "optional": true
-            },
             "title": {
               "type": "objectAttribute",
               "value": {
@@ -1214,14 +1206,6 @@
         "value": {
           "type": "object",
           "attributes": {
-            "eyebrow": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
-              },
-              "optional": true
-            },
             "title": {
               "type": "objectAttribute",
               "value": {
@@ -1339,14 +1323,6 @@
         "value": {
           "type": "object",
           "attributes": {
-            "eyebrow": {
-              "type": "objectAttribute",
-              "value": {
-                "type": "inline",
-                "name": "localeString"
-              },
-              "optional": true
-            },
             "title": {
               "type": "objectAttribute",
               "value": {
