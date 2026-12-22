@@ -170,7 +170,7 @@ export const UI_COMPONENTS: ComponentMeta[] = [
       en: { image: { src: "/images/projects/residential/bathroom.png", sketch: "/images/projects/residential/bathroom_sketch.png", alt: "Bathroom with a round backlit mirror" } },
       ro: { image: { src: "/images/projects/residential/bathroom.png", sketch: "/images/projects/residential/bathroom_sketch.png", alt: "Baie cu oglindă rotundă iluminată" } },
     },
-    pages: ["/projects/[slug]", "/studio", "/horeca (via VenueCard)"],
+    pages: ["/projects/[slug]", "/studio"],
     motion: "Sketch wipes in bottom to top on hover/focus (CSS clip-path).",
     notes: "Fills its parent; the parent sets the ratio. The sketch must have the same framing as the photo.",
   },

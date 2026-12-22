@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Celine Studio website
 
-## Getting Started
+Website and admin for Celine Studio, an interior design studio in Oradea. Romanian and English, built with Next.js, with content in Sanity (the admin is at `/admin`) and booking requests in Supabase.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The site opens at http://localhost:3000. Until the Sanity dataset has content, pages show the sample content in `src/sanity/seed`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build; must pass before a pull request |
+| `npm run lint` | Code checks |
+| `npm run tokens` | Rebuild `src/app/tokens.css` from `design-system/tokens.json` (also runs before `dev` and `build`) |
+| `npm run typegen` | Write the Sanity schema and types to `src/sanity` for reference (not committed) |
+| `npm run seed:import` | Import the sample content into the Sanity dataset |
 
-## Learn More
+## Where to look
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `AGENTS.md`: rules for changing the site, and what lives where
+- `Resources/design-system-foundations.md`: the design system
+- `Resources/claude-code-handoff.md`: a guide to the code
+- `Resources/implementation-plan.md`: the plan and what is done

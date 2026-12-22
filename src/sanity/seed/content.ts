@@ -27,7 +27,7 @@ const A = {
   bathroom: { id: "image-seed-bathroom", path: "images/projects/residential/bathroom.png", width: 1440, height: 1084 },
   bathroomSketch: { id: "image-seed-bathroom-sketch", path: "images/projects/residential/bathroom_sketch.png", width: 616, height: 464 },
   lighting: { id: "image-seed-lighting", path: "images/custom-elements/lighting.png", width: 1080, height: 1440 },
-  kitchenJoinery: { id: "image-seed-kitchen-joinery", path: "images/custom-elements/kitchen-joinery.png", width: 1440, height: 1920 },
+  kitchenJoinery: { id: "image-seed-kitchen-joinery", path: "images/projects/kitchen.png", width: 1440, height: 1920 },
   staircase: { id: "image-seed-staircase", path: "images/custom-elements/staircase.png", width: 1440, height: 1920 },
   streetCoffeeBar: { id: "image-seed-street-coffee-bar", path: "images/projects/horeca/street-coffee-bar.jpg", width: 1800, height: 2400 },
   pizzaLabSeating: { id: "image-seed-pizza-lab-seating", path: "images/projects/horeca/pizza-lab-seating.jpg", width: 2880, height: 1920 },

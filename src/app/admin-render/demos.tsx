@@ -11,8 +11,6 @@ import Attribution from "@/components/ui/Attribution";
 import Faq, { type FaqItem } from "@/components/ui/Faq";
 import { ArrowLeft, ArrowRight, ArrowUpRight, PlusMinus } from "@/components/ui/icons";
 import CtaConversation from "@/components/sections/CtaConversation";
-import ProjectRows from "@/components/sections/ProjectRows";
-import VenueCard from "@/components/sections/VenueCard";
 import ProjectShowcase from "@/components/sections/ProjectShowcase";
 import GuidedHeadline from "@/components/sections/GuidedHeadline";
 import StatementBehind from "@/components/sections/StatementBehind";
@@ -131,19 +129,6 @@ export const DEMOS: Record<string, Demo> = {
       </ul>
     ),
   },
-  VenueCard: {
-    frame: "stage",
-    render: (l) => (
-      <div className="w-full max-w-[584px]">
-        <VenueCard
-          title={str(s("VenueCard", l).title)}
-          href={null}
-          ratio={s("VenueCard", l).ratio === "584/400" ? "aspect-[584/400]" : "aspect-[584/620]"}
-          image={IMAGES.dining(l)}
-        />
-      </div>
-    ),
-  },
   NumberedList: {
     frame: "stage",
     render: (l) => <NumberedList items={list<string>(s("NumberedList", l).items)} className="w-full max-w-[584px]" />,
@@ -190,31 +175,6 @@ export const DEMOS: Record<string, Demo> = {
       const x = s("CtaConversation", l);
       return <CtaConversation title={str(x.title)} cta={str(x.cta)} />;
     },
-  },
-  ProjectRows: {
-    frame: "page",
-    render: (l) => (
-      <div className="container-page py-space-4xl">
-        <ProjectRows
-          projects={list<{ title: string; summary: string; tags: string[]; meta: string }>(s("ProjectRows", l).projects).map((p, i) => {
-            const [area, year] = p.meta.split(" — ");
-            return {
-              _id: `demo-${i}`,
-              title: p.title,
-              slug: "demo",
-              category: "residential",
-              number: null,
-              summary: p.summary,
-              location: p.tags[1] ?? null,
-              year: Number(year) || null,
-              area: area ?? null,
-              hasPage: false,
-              image: (({ src, alt, sketch }) => ({ src, alt, sketch: sketch ?? null, hotspot: null, caption: null }))(IMAGES.bathroom(l)),
-            };
-          })}
-        />
-      </div>
-    ),
   },
   ProjectShowcase: {
     frame: "page",

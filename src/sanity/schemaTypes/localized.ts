@@ -15,7 +15,6 @@ export const LOCALES = [
 ] as const;
 
 export type SchemaLocale = (typeof LOCALES)[number]["id"];
-export const DEFAULT_LOCALE: SchemaLocale = "ro";
 
 /* ---------- The localized value types ---------- */
 

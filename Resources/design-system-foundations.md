@@ -25,7 +25,7 @@ This is a working reference for developing the Celine Studio site. The values co
 | `color-on-dark-muted` | `#D7D0CA` @ 42% (`#D7D0CA6B`) | Inactive items in lists over photos. |
 | `color-line` | `#000000` @ 48% (`#0000007A`) | Dotted lines on light surfaces. |
 | `color-line-on-dark` | `rgb(219 215 214 / 48%)` | Dotted lines over photos and dark sections. |
-| `color-line-on-photo` | `#FFFFFF` (frames: `#FFFFFF` @ 80%) | Dotted lines drawn inside an image. |
+| `color-line-on-photo` | `#FFFFFF` | Dotted lines drawn inside an image. |
 | `overlay-photo` | `linear-gradient(90deg, #19161862 0%, #1916184D 55%, #19161861 100%)` | A full-bleed photo with text on top (hero scroll state). |
 
 Notes:

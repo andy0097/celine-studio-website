@@ -1,4 +1,4 @@
-import type { ComponentKind, ComponentMeta } from "./types";
+import type { ComponentMeta } from "./types";
 import { UI_COMPONENTS } from "@/components/ui/ui.meta";
 import { SECTION_COMPONENTS } from "@/components/sections/sections.meta";
 import { LAYOUT_COMPONENTS } from "@/components/layout/layout.meta";
@@ -17,7 +17,6 @@ export const REGISTRY: ComponentMeta[] = [
   ...LAYOUT_COMPONENTS,
 ];
 
-export const byKind = (kind: ComponentKind) => REGISTRY.filter((c) => c.kind === kind);
 export const getComponent = (name: string) => REGISTRY.find((c) => c.name === name);
 
 /** Problems in the inventory: duplicate names, unknown `uses`, missing samples. */

@@ -82,8 +82,3 @@ export async function createDraft(type: string, fields: Record<string, unknown>)
   await client.create({ ...rest, _id: id, _type: type }, { autoGenerateArrayKeys: true });
   return `Draft ${id} created. It is not live until someone publishes it in the Studio.`;
 }
-
-/** Studio link that opens the document, for the reply to the owner. */
-export function studioLink(id: string, type: string) {
-  return `/admin/intent/edit/id=${publishedId(id)};type=${type}`;
-}

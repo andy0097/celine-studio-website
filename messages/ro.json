@@ -10,8 +10,6 @@
     "main": "Principal"
   },
   "Language": {
-    "switchTo": "English",
-    "switchToShort": "EN",
     "label": "Schimbă limba în engleză"
   },
   "Common": {

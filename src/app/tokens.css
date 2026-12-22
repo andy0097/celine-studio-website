@@ -19,7 +19,6 @@
   --color-line: #0000001a;
   --color-line-on-dark: rgba(219, 215, 214, 0.48);
   --color-line-on-photo: #ffffff;
-  --color-line-on-photo-frame: #ffffffcc;
 
   --font-display: "Rizoma", var(--font-instrument-sans), ui-sans-serif, sans-serif;
   --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
@@ -53,7 +52,6 @@
   --stroke-icon: 1.2px;
   --line-dash: 4px;
   --line-gap: 4px;
-  --line-clearance: 12px;
   --frame-overshoot-top: 56px;
   --frame-overshoot-bottom: 12px;
   --frame-overshoot-inner: 56px;
