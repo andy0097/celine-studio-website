@@ -33,8 +33,16 @@ const STEP_IMAGES = [
   "/images/projects/kitchen.png",
 ];
 
-/** Empty cells among the services, by position in the 3-column grid. */
-const EMPTY_CELLS = [1, 5, 6];
+/**
+ * Photos among the services, by position in the 3-column grid: one from each
+ * project, none used elsewhere on this page. Cell 5 passes under the fixed
+ * menu, so its photo has to be bright. Decorative, so no alt text.
+ */
+const SERVICE_PHOTOS = {
+  1: { src: "/images/projects/horeca/pizza-lab-seating.jpg", alt: "" },
+  5: { src: "/images/projects/horeca/street-coffee-bench.jpg", alt: "" },
+  6: { src: "/images/projects/residential/living-dining.jpg", alt: "" },
+};
 
 /** Paper "Process — A Editorial". */
 export default async function ProcessPage({ params }: PageProps<"/[locale]/process">) {
@@ -98,7 +106,7 @@ export default async function ProcessPage({ params }: PageProps<"/[locale]/proce
             title={page?.services?.title ?? ""}
             titleWidth="max-w-none"
           />
-          <ServicesGrid items={(settings?.services ?? []).map((s) => ({ title: s.title, text: null }))} emptyCells={EMPTY_CELLS} />
+          <ServicesGrid items={(settings?.services ?? []).map((s) => ({ title: s.title, text: null }))} photos={SERVICE_PHOTOS} />
         </div>
       </section>
 

@@ -196,9 +196,9 @@ export const SECTION_COMPONENTS: ComponentMeta[] = [
     name: "ServicesGrid",
     kind: "section",
     group: "Lists",
-    summary: "The six project stages (or any 3-column list) in a 3 × 2 grid with dashed dividers and column rules.",
+    summary: "The six project stages (or any 3-column list) in a 3 × 2 grid with dashed dividers and column rules. Photos can fill extra cells between them (tablets and up).",
     source: { file: "src/components/sections/ServicesGrid.tsx" },
-    uses: [],
+    uses: ["SketchImage"],
     props: { items: { type: "list", label: "Items", of: "{ title, text } (localized)", min: 2 } },
     design: {
       titleStyle: { type: "typeStyle", label: "Item title style", value: "type-lead" },
