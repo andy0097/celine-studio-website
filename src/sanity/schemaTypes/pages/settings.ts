@@ -40,7 +40,7 @@ const texts = defineField({
 
 /**
  * Site settings (singleton, id "siteSettings"): what is shared by many
- * pages: contact details, the closing invitation, the footer, the site's
+ * pages: the business details, the closing invitation, the footer, the site's
  * own words and the default search settings.
  */
 export const siteSettings = defineType({
@@ -50,7 +50,7 @@ export const siteSettings = defineType({
   icon: CogIcon,
   groups: [
     { ...ALL_FIELDS_GROUP, hidden: true },
-    { name: "contact", title: "Contact", default: true },
+    { name: "contact", title: "Business details", default: true },
     { name: "cta", title: "Closing invitation" },
     { name: "footer", title: "Footer" },
     { name: "texts", title: "Website texts" },
@@ -59,10 +59,22 @@ export const siteSettings = defineType({
   fields: [
     defineField({
       name: "contact",
+      title: "Business details",
       type: "object",
       options: { collapsible: false },
       group: "contact",
       fields: [
+        defineField({
+          name: "name",
+          type: "string",
+          description: "Shown in this admin, in the page titles and to Google. Empty = Celine Studio. The logo on the website is a drawing and stays as it is.",
+        }),
+        defineField({
+          name: "photo",
+          type: "image",
+          options: { hotspot: true },
+          description: "The studio or its logo. Shown in this admin and given to Google as the picture of the business.",
+        }),
         defineField({ name: "email", type: "string", validation: (rule) => rule.required().email() }),
         defineField({ name: "phone", type: "string", description: "As shown, e.g. “+40 745 123 456”." }),
         localized("address", "Address", { kind: "text" }),

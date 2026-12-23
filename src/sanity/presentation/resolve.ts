@@ -69,6 +69,6 @@ export const resolve: PresentationPluginOptions["resolve"] = {
       },
     }),
     // Shared content: shown on every page (footer, CTA) or picked by pages.
-    siteSettings: { message: "Used on every page (contact, closing invitation, footer, website texts).", tone: "positive", locations: both("/", "Home") },
+    siteSettings: { message: "Used on every page (business details, closing invitation, footer, website texts).", tone: "positive", locations: both("/", "Home") },
   },
 };

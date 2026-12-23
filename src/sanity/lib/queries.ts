@@ -87,7 +87,7 @@ const page = (type: string, sections: string) => `*[_id == "${type}"][0]{ _id, _
 export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
   _id,
   _type,
-  "contact": contact{ email, phone, "address": ${t("address")} },
+  "contact": contact{ name, "photo": photo.asset->url, email, phone, "address": ${t("address")} },
   ${CTA},
   "footer": footer{
     ${linked(PROJECT_CARD, "projects")},

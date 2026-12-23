@@ -18,6 +18,11 @@ export function getSettings(locale: Locale, mode?: FetchMode) {
   return getContent<Settings | null>(SETTINGS_QUERY, locale, mode);
 }
 
+/** The studio's name as written in the business details, without click-to-edit markers. */
+export function businessName(settings: Settings | null) {
+  return stegaClean(settings?.contact?.name)?.trim() || "Celine Studio";
+}
+
 /** What CtaConversation shows: the page's own closing invitation, with whatever it leaves empty from Site settings. */
 export function ctaProps(own: SectionFields | null | undefined, settings: Settings | null) {
   const shared = settings?.cta;
@@ -91,7 +96,7 @@ export function pageSeo(href: StaticPathname, query: string) {
     return seoMetadata(href, locale, page?.seo ?? null, {
       title: page?.hero?.headline ?? page?.text?.headline,
       description: page?.hero?.subheadline,
-      defaults: settings?.seo,
+      settings,
     });
   };
 }
@@ -101,12 +106,14 @@ export function seoMetadata(
   href: PageHref,
   locale: Locale,
   seo: Seo,
-  fallback: { title?: string | null; description?: string | null; defaults?: Seo },
+  fallback: { title?: string | null; description?: string | null; settings: Settings | null },
 ): Metadata {
-  const title = seo?.title || (fallback.title ? `${fallback.title} — Celine Studio` : fallback.defaults?.title) || "Celine Studio";
-  const description = seo?.description || fallback.description || fallback.defaults?.description || "";
+  const defaults = fallback.settings?.seo;
+  const name = businessName(fallback.settings);
+  const title = seo?.title || (fallback.title ? `${fallback.title} — ${name}` : defaults?.title) || name;
+  const description = seo?.description || fallback.description || defaults?.description || "";
   const meta = pageMetadata(href, locale, { title, description });
-  const image = seo?.image || fallback.defaults?.image;
+  const image = seo?.image || defaults?.image;
   if (image) meta.openGraph = { ...meta.openGraph, images: [{ url: image, width: 1200, height: 630 }] };
   if (seo?.noIndex) meta.robots = { index: false, follow: true };
   return meta;

@@ -12,6 +12,7 @@ import { useRouterState } from "sanity/router";
 import { apiVersion } from "../../env";
 import { AREAS, SETTINGS, type NavArea } from "../../navigation";
 import { themeVariables } from "../../theme";
+import { Business } from "./Business";
 import { GreenhouseMark } from "./GreenhouseLogo";
 import "./shell.css";
 import { useNav } from "./useNav";
@@ -23,7 +24,6 @@ const HOME = { title: "Home", tool: "home" };
  * the main navigation with the open area's entries under it, settings and account.
  */
 export function AdminSidebar() {
-  const { title } = useWorkspace();
   const { isOpen, linkTo } = useNav();
   const tool = useRouterState((state) => state.tool as string | undefined);
   const counts = useCounts(tool);
@@ -38,13 +38,11 @@ export function AdminSidebar() {
     <aside className="admin-side">
       <style>{themeVariables}</style>
       <div className="admin-head">
-        <a className="admin-brand" {...linkTo(HOME)} aria-label={`Greenhouse, ${title}: home`}>
+        <a className="admin-brand" {...linkTo(HOME)} aria-label="Greenhouse: home">
           <GreenhouseMark className="admin-mark" />
-          <span className="admin-names">
-            <span className="admin-greenhouse">Greenhouse</span>
-            <span className="admin-customer">{title}</span>
-          </span>
+          <span className="admin-greenhouse">Greenhouse</span>
         </a>
+        <Business />
         <Search />
       </div>
 

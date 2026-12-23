@@ -79,5 +79,8 @@ export const AREAS: NavArea[] = [
   },
 ];
 
+/** Behind the customer's name at the top of the sidebar. */
+export const BUSINESS: NavEntry = { title: "Business details", tool: "settings", document: "siteSettings", field: "contact" };
+
 /** At the foot of the sidebar. */
 export const SETTINGS: NavEntry = { title: "Site settings", tool: "settings", document: "siteSettings" };

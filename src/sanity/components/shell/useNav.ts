@@ -24,6 +24,8 @@ export function useNav() {
     },
     /** The part of the open document its form is on, e.g. "seo". */
     field: here.match(/,path=(\w+)/)?.[1],
+    /** The entry's exact address is open, whatever tab its form shows. */
+    isAt: (entry: NavEntry) => base + here === pathTo(entry),
     linkTo(entry: NavEntry) {
       const path = pathTo(entry);
       return {

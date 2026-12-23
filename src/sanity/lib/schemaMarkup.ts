@@ -2,6 +2,7 @@ import { stegaClean } from "next-sanity";
 import { SITE_URL, pageUrl, type PageHref } from "@/i18n/metadata";
 import type { Locale } from "@/i18n/routing";
 import type { CaseStudyContent, FaqItem, Seo, Settings } from "./content-types";
+import { businessName } from "./site";
 
 /**
  * Schema markup (JSON-LD) written from the content itself, so it never says
@@ -20,10 +21,10 @@ function studio(settings: Settings | null): Node {
   return {
     "@type": "ProfessionalService",
     "@id": STUDIO_ID,
-    name: "Celine Studio",
+    name: businessName(settings),
     url: SITE_URL,
     description: settings?.seo?.description || undefined,
-    image: absolute(settings?.seo?.image),
+    image: absolute(contact?.photo ?? settings?.seo?.image),
     email: contact?.email || undefined,
     telephone: contact?.phone || undefined,
     address: contact?.address || undefined,
@@ -75,7 +76,7 @@ export function schemaMarkup({
     nodes.push(studio(settings), {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      name: "Celine Studio",
+      name: businessName(settings),
       url: home,
       inLanguage: locale,
       publisher: { "@id": STUDIO_ID },
@@ -86,7 +87,7 @@ export function schemaMarkup({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Celine Studio", item: home },
+          { "@type": "ListItem", position: 1, name: businessName(settings), item: home },
           { "@type": "ListItem", position: 2, name: title, item: url },
         ],
       },
@@ -102,7 +103,7 @@ export function schemaMarkup({
       inLanguage: locale,
       locationCreated: project.location ? { "@type": "Place", name: project.location } : undefined,
       dateCreated: project.year ? String(project.year) : undefined,
-      creator: { "@type": "ProfessionalService", "@id": STUDIO_ID, name: "Celine Studio", url: SITE_URL },
+      creator: { "@type": "ProfessionalService", "@id": STUDIO_ID, name: businessName(settings), url: SITE_URL },
     });
   }
   if (questions.length) {
