@@ -168,7 +168,7 @@ function Figure({ value, children }: { value: ReactNode; children: ReactNode }) 
 }
 
 /** A row of small bars: `parts` are how many of each colour. */
-function Bars({ parts }: { parts: { tone: "ink" | "lime" | "empty"; count: number }[] }) {
+function Bars({ parts }: { parts: { tone: "ink" | "green" | "empty"; count: number }[] }) {
   return (
     <div className="home-bars" aria-hidden="true">
       {parts.flatMap(({ tone, count }) => Array.from({ length: count }, (_, i) => <span key={`${tone}${i}`} data-tone={tone} />))}
@@ -185,7 +185,7 @@ function Projects({ residential, horeca }: Overview) {
       <Bars
         parts={[
           { tone: "ink", count: residential },
-          { tone: "lime", count: horeca },
+          { tone: "green", count: horeca },
         ]}
       />
     </Card>
@@ -222,7 +222,7 @@ function Drawings({ images, drawn }: Overview) {
       <Figure value={drawn}>of {many(images, "image")}</Figure>
       <Bars
         parts={[
-          { tone: "lime", count: drawn },
+          { tone: "green", count: drawn },
           { tone: "empty", count: images - drawn },
         ]}
       />

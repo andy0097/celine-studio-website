@@ -11,7 +11,7 @@ import { NavbarContext } from "sanity/_singletons";
 import { useRouterState } from "sanity/router";
 import { apiVersion } from "../../env";
 import { AREAS, SETTINGS, type NavArea } from "../../navigation";
-import { themeVariables } from "../../theme";
+import { FONT_URL, themeVariables } from "../../theme";
 import { Business } from "./Business";
 import { GreenhouseMark } from "./GreenhouseLogo";
 import "./shell.css";
@@ -36,6 +36,7 @@ export function AdminSidebar() {
 
   return (
     <aside className="admin-side">
+      <link rel="stylesheet" href={FONT_URL} />
       <style>{themeVariables}</style>
       <div className="admin-head">
         <a className="admin-brand" {...linkTo(HOME)} aria-label="Greenhouse: home">

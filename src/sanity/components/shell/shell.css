@@ -1,20 +1,29 @@
-/* The admin's frame, in the Greenhouse look: warm off-white, white cards, near-black and lime. Always light. */
+/* The admin's frame, in the Greenhouse look: warm grey, white cards, near-black text and Greenhouse green. Always light. */
 /* Plain class names with a prefix: the site's CSS setup (next.config.ts) does not scope *.module.css. */
 
 :root {
-  --admin-canvas: #f3f4ef;
+  --admin-canvas: #e6e6db;
   --admin-card: #fff;
-  --admin-chip: #e6e8e0;
-  --admin-line: #e3e5dd;
-  --admin-ink: #161a16;
-  --admin-text: #2b2f2a;
-  --admin-muted: #6a6d64;
-  --admin-lime: #b3d53f;
-  --admin-lime-bright: #cfed58;
-  --admin-lime-wash: linear-gradient(#f9fde7, #ebf8c6);
-  --admin-card-shadow: 0 0 0 1px #e9ebe4, 0 1px 2px #161a160a;
-  --admin-raised: 0 0 0 1px #e9ebe4, 0 1px 3px #161a1614;
-  --admin-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --admin-chip: #d9d9cb;
+  --admin-line: #d3d3c4;
+  --admin-ink: #272719;
+  --admin-text: #34342a;
+  --admin-muted: #5a5a4e;
+  --admin-green: #aeffa7;
+  --admin-green-hover: #8ff086;
+  --admin-green-wash: linear-gradient(#f6fff5, #e4ffe1);
+  --admin-card-shadow: 0 0 0 1px #dbdbce, 0 1px 2px #2727190a;
+  --admin-raised: 0 0 0 1px #dbdbce, 0 1px 3px #27271914;
+  /* From theme.ts, which also loads it */
+  --admin-font: var(--font-family-base);
+}
+
+/* On white, the greys are a step lighter */
+.admin-panel,
+.admin-search,
+.home-card {
+  --admin-chip: #ebebe2;
+  --admin-line: #ddddcd;
 }
 
 /* Sanity puts the sidebar above the screen; here it stands beside it */
@@ -123,7 +132,7 @@
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: var(--admin-lime-bright);
+  background: var(--admin-green);
   color: var(--admin-ink);
   font-size: 11px;
   font-weight: 600;
@@ -233,7 +242,7 @@
 .admin-count[data-todo] {
   padding: 0 6px;
   border-radius: 6px;
-  background: var(--admin-lime-bright);
+  background: var(--admin-green);
   color: var(--admin-ink);
 }
 
@@ -299,7 +308,7 @@
 .admin-crumb::before {
   content: "/";
   margin-right: 8px;
-  color: #a9aca2;
+  color: #85857a;
 }
 
 .admin-actions {
@@ -326,18 +335,17 @@
 }
 
 .admin-button:hover {
-  background: #fafbf7;
+  background: #f7f7f3;
 }
 
 .admin-button[data-main] {
   padding: 0 9px 0 12px;
-  background: var(--admin-ink);
+  background: var(--admin-green);
   box-shadow: none;
-  color: #fff;
 }
 
 .admin-button[data-main]:hover {
-  background: #2b302a;
+  background: var(--admin-green-hover);
 }
 
 /* The screen */
@@ -392,7 +400,7 @@
 .admin-switch > [aria-current],
 .admin-switch > [aria-pressed="true"] {
   background: var(--admin-card);
-  box-shadow: 0 1px 2px #161a161f;
+  box-shadow: 0 1px 2px #2727191f;
   color: var(--admin-ink);
 }
 
@@ -608,4 +616,9 @@
   .admin-switch > * {
     padding-block: 8px;
   }
+}
+
+/* Page editor: Sanity's form needs 320px, and its share of the width can be less. The preview gives way. */
+.admin-panel #presentation-narrow-panel-content {
+  min-width: 320px;
 }
