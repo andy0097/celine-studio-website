@@ -210,7 +210,7 @@ export function DrawingTool() {
           <Flex align="flex-end" justify="space-between" gap={4} wrap="wrap">
             <Stack gap={3}>
               <Heading as="h1" size={4}>
-                Drawing generator
+                Image generator
               </Heading>
               <Text size={1} muted>
                 Turn a photo into a Celine-style line drawing and save it with the image.

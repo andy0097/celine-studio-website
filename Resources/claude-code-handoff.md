@@ -36,7 +36,7 @@ Owner of the build: Andrei (Greenhouse). Tasks live in Notion, project "C Design
 - Keep the homepage's look and motion on every page. Same nav as the homepage. The CTA section is always the Residential page version (`CtaConversation`).
 - Components in the repo are the source of truth for the design system; tokens.json is the source of truth for brand values. The style guide in the admin is read-only.
 - All page text will live in Sanity (bilingual fields); UI strings (nav, buttons, form labels) stay in next-intl messages.
-- The admin IS Sanity Studio (decision 0.5, "option A"): Dashboard, Leads, Analytics, Style guide and Drawing generator are Studio tools built with `@sanity/ui`, Celine logo in the top bar. Server logic lives in Next.js route handlers that check the Sanity login.
+- The admin IS Sanity Studio (decision 0.5, "option A"): Home, Leads, Analytics, Style guide and the image generator are Studio tools built with `@sanity/ui`, Celine logo in the top bar. Server logic lives in Next.js route handlers that check the Sanity login. The top bar and navigation around them are in `src/sanity/components/shell/`, listed in `src/sanity/navigation.ts`.
 - The text Agent inside the admin was removed in December 2026 (see the plan's log); connecting an outside assistant is for later.
 - When a task is finished, set its Notion status to Done (In progress while working). Add a line to the plan's progress log.
 

@@ -1,60 +1,71 @@
-import { CaseIcon } from "@sanity/icons/Case";
-import { ChartUpwardIcon } from "@sanity/icons/ChartUpward";
-import { CogIcon } from "@sanity/icons/Cog";
-import { ColorWheelIcon } from "@sanity/icons/ColorWheel";
-import { CommentIcon } from "@sanity/icons/Comment";
-import { DashboardIcon } from "@sanity/icons/Dashboard";
+import { DatabaseIcon } from "@sanity/icons/Database";
 import { DocumentsIcon } from "@sanity/icons/Documents";
-import { EnvelopeIcon } from "@sanity/icons/Envelope";
-import { EyeOpenIcon } from "@sanity/icons/EyeOpen";
-import { HelpCircleIcon } from "@sanity/icons/HelpCircle";
-import { ImagesIcon } from "@sanity/icons/Images";
-import { SparklesIcon } from "@sanity/icons/Sparkles";
-import { UsersIcon } from "@sanity/icons/Users";
+import { HomeIcon } from "@sanity/icons/Home";
+import { ImageIcon } from "@sanity/icons/Image";
+import { MenuIcon } from "@sanity/icons/Menu";
+import { WrenchIcon } from "@sanity/icons/Wrench";
 import type { ComponentType } from "react";
+import { PAGES } from "./presentation/pages";
+import { OUTLINE } from "./schemaTypes/fields";
+// Fills OUTLINE with the sections of every page
+import "./schemaTypes/pages/pages";
 
 /**
- * The admin's side navigation, in order. Each entry with a `tool` opens that
- * Studio tool (its name in sanity.config.ts); entries without one are
- * planned areas, shown as "Soon". The Dashboard reads the same list.
+ * The admin's navigation. The main one is the small bar on the left; an area
+ * with several entries opens a second one beside it. An entry is a Studio
+ * tool (its name in sanity.config.ts) and, inside it, optionally a document
+ * and the part of its form to open on.
  */
-export type NavItem = {
+export type NavEntry = {
   title: string;
-  icon: ComponentType;
-  /** Studio tool name; missing = not built yet. */
-  tool?: string;
-  /** One line for the Dashboard card. */
-  description: string;
+  tool: string;
+  document?: string;
+  field?: string;
+  /** Parts of the same document, shown under it while it is open. */
+  parts?: NavEntry[];
 };
 
-export type NavGroup = { title?: string; items: NavItem[] };
+export type NavArea = { title: string; icon: ComponentType; entries: NavEntry[] };
 
-export const NAVIGATION: NavGroup[] = [
+const page = (document: string, title: string): NavEntry => {
+  const content: NavEntry = { title: "Content", tool: "pages", document, field: OUTLINE[document]?.[0]?.path };
+  return { ...content, title, parts: [content, { title: "SEO", tool: "pages", document, field: "seo" }] };
+};
+
+export const AREAS: NavArea[] = [
+  { title: "Home", icon: HomeIcon, entries: [{ title: "Home", tool: "home" }] },
   {
-    items: [{ title: "Dashboard", icon: DashboardIcon, tool: "dashboard", description: "Overview of the admin." }],
+    title: "CMS",
+    icon: DatabaseIcon,
+    entries: [
+      { title: "Projects", tool: "projects" },
+      { title: "Testimonials", tool: "testimonials" },
+      { title: "FAQ", tool: "faq" },
+      { title: "Team", tool: "team" },
+    ],
   },
+  // Its second navigation is the page's own list of sections (PreviewNavigator)
+  { title: "Page editor", icon: MenuIcon, entries: [{ title: "Page editor", tool: "preview" }] },
+  { title: "Pages", icon: DocumentsIcon, entries: PAGES.map((p) => page(p.type, p.title)) },
   {
-    title: "Content",
-    items: [
-      { title: "Live preview", icon: EyeOpenIcon, tool: "preview", description: "Browse the site and click any text or image to edit it." },
-      { title: "Pages", icon: DocumentsIcon, tool: "pages", description: "Every page, section by section." },
-      { title: "Projects", icon: CaseIcon, tool: "projects", description: "Residential and HORECA projects." },
-      { title: "Testimonials", icon: CommentIcon, tool: "testimonials", description: "Client quotes used across the site." },
-      { title: "FAQ", icon: HelpCircleIcon, tool: "faq", description: "Questions and answers the sections pick from." },
-      { title: "Team", icon: UsersIcon, tool: "team", description: "The people on the Studio page." },
-      { title: "Images", icon: ImagesIcon, tool: "images", description: "Every image with its drawing and short description." },
+    title: "Assets",
+    icon: ImageIcon,
+    entries: [
+      { title: "All images", tool: "images" },
+      { title: "Without a drawing", tool: "images-to-draw" },
     ],
   },
   {
-    title: "Studio",
-    items: [
-      { title: "Leads", icon: EnvelopeIcon, tool: "leads", description: "Consultation requests from the booking form." },
-      { title: "Analytics", icon: ChartUpwardIcon, tool: "analytics", description: "Visitors, top pages and where people come from." },
-      { title: "Style guide", icon: ColorWheelIcon, tool: "style-guide", description: "Colours, type and spacing. The brand's source of truth." },
-      { title: "Drawing generator", icon: SparklesIcon, tool: "drawing", description: "Turn a photo into a Celine-style drawing." },
+    title: "Tools",
+    icon: WrenchIcon,
+    entries: [
+      { title: "Image generator", tool: "drawing" },
+      { title: "Leads", tool: "leads" },
+      { title: "Analytics", tool: "analytics" },
+      { title: "Style guide", tool: "style-guide" },
     ],
-  },
-  {
-    items: [{ title: "Site settings", icon: CogIcon, tool: "settings", description: "Contact, closing invitation, footer, website texts and search defaults." }],
   },
 ];
+
+/** Opened from the top bar. */
+export const SETTINGS: NavEntry = { title: "Site settings", tool: "settings", document: "siteSettings" };

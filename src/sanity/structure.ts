@@ -2,7 +2,7 @@ import type { StructureResolver } from "sanity/structure";
 import { pageTypes } from "./schemaTypes/pages/pages";
 
 /**
- * One Content tool per sidebar entry (see navigation.ts), so each screen is
+ * One content tool per entry of the second navigation (see navigation.ts), so each screen is
  * just a list and the open document, not a chain of panes.
  */
 
@@ -27,6 +27,10 @@ export function typeStructure(type: string, title: string, templates?: string[])
     return templates ? list.initialValueTemplates(templates.map((id) => S.initialValueTemplateItem(id))) : list;
   };
 }
+
+/** The images still waiting for a drawing. */
+export const imagesToDrawStructure: StructureResolver = (S) =>
+  S.documentTypeList("photo").title("Without a drawing").filter('_type == "photo" && !defined(sketch.asset)');
 
 /** Site settings: the one settings document. */
 export const settingsStructure: StructureResolver = (S) =>

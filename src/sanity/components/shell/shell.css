@@ -1,0 +1,346 @@
+/* The admin's frame. Colours come from the Sanity theme, so light and dark both work. */
+/* Plain class names with a prefix: the site's CSS setup (next.config.ts) does not scope *.module.css. */
+
+.admin-bar,
+.admin-frame {
+  --admin-panel: #fff;
+}
+
+[data-scheme="dark"] > .admin-bar,
+[data-scheme="dark"] > .admin-frame {
+  --admin-panel: #ffffff14;
+}
+
+.admin-bar {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 420px) 1fr;
+  align-items: center;
+  gap: 16px;
+  height: 52px;
+  padding: 0 16px;
+  flex: none;
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-width: 0;
+  color: var(--card-fg-color);
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.admin-logo {
+  display: block;
+  height: 20px;
+  width: auto;
+  flex: none;
+}
+
+.admin-customer {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--card-border-color);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-search-slot {
+  min-width: 0;
+}
+
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--card-border-color);
+  border-radius: 8px;
+  background: var(--admin-panel);
+  color: var(--card-muted-fg-color);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.admin-search:hover {
+  color: var(--card-fg-color);
+}
+
+.admin-search svg,
+.admin-action svg {
+  font-size: 21px;
+  flex: none;
+}
+
+.admin-search-text {
+  flex: 1;
+  text-align: left;
+}
+
+.admin-keys {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--card-bg-color);
+  font: inherit;
+  font-size: 11px;
+}
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+}
+
+.admin-action,
+.admin-account {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--card-muted-fg-color);
+  cursor: pointer;
+}
+
+.admin-action:hover,
+.admin-action[aria-current] {
+  background: var(--admin-panel);
+  color: var(--card-fg-color);
+}
+
+/* Around the screens */
+
+.admin-frame {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+}
+
+.admin-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 84px;
+  padding: 8px;
+  box-sizing: border-box;
+  flex: none;
+  overflow-y: auto;
+}
+
+.admin-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  border-radius: 8px;
+  color: var(--card-muted-fg-color);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.admin-area-icon {
+  display: block;
+  height: 25px;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.admin-area:hover {
+  color: var(--card-fg-color);
+}
+
+.admin-area[aria-current] {
+  background: var(--admin-panel);
+  color: var(--card-fg-color);
+  box-shadow: 0 0 0 1px var(--card-border-color);
+}
+
+.admin-second {
+  width: 200px;
+  padding: 16px 12px 16px 4px;
+  box-sizing: border-box;
+  flex: none;
+  overflow-y: auto;
+}
+
+.admin-second-title {
+  margin: 0;
+  padding: 0 10px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.admin-entry-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-entry,
+.admin-part {
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--card-fg-color);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+}
+
+.admin-entry:hover,
+.admin-part:hover,
+.admin-entry[aria-current] {
+  background: var(--admin-panel);
+}
+
+.admin-entry[aria-current] {
+  font-weight: 500;
+}
+
+.admin-part {
+  margin-left: 12px;
+  padding: 6px 10px;
+  color: var(--card-muted-fg-color);
+}
+
+.admin-part[aria-current] {
+  color: var(--card-fg-color);
+  font-weight: 500;
+}
+
+.admin-panel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  /* Keeps the screens' own layers under the search results */
+  isolation: isolate;
+  border-top-left-radius: 12px;
+  box-shadow: 0 0 0 1px var(--card-border-color);
+}
+
+/* A lone document (a page, the settings): its list is already in the navigation */
+.admin-panel[data-single] [data-testid="structure-tool-list-pane"]:has(~ [data-pane-index="1"]),
+.admin-panel[data-single] [data-testid="structure-tool-list-pane"]:has(~ [data-pane-index="1"]) + :not([data-pane-index]) {
+  display: none;
+}
+
+.admin-brand:focus-visible,
+.admin-search:focus-visible,
+.admin-action:focus-visible,
+.admin-account:focus-visible,
+.admin-area:focus-visible,
+.admin-entry:focus-visible,
+.admin-part:focus-visible {
+  outline: 2px solid var(--card-focus-ring-color);
+  outline-offset: 1px;
+}
+
+/* Small windows: the main navigation moves to the bottom, the second one becomes a row */
+
+@media (max-width: 899px) {
+  .admin-bar {
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .admin-search {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .admin-search-text,
+  .admin-keys {
+    display: none;
+  }
+
+  .admin-frame {
+    flex-direction: column;
+  }
+
+  .admin-main {
+    order: 3;
+    flex-direction: row;
+    width: auto;
+    padding: 4px 8px;
+    border-top: 1px solid var(--card-border-color);
+  }
+
+  .admin-area {
+    flex: 1 0 56px;
+    padding: 6px 0;
+  }
+
+  .admin-second {
+    display: flex;
+    gap: 4px;
+    width: auto;
+    padding: 0 8px 8px;
+    overflow-x: auto;
+  }
+
+  .admin-second-title {
+    display: none;
+  }
+
+  .admin-entry-group {
+    flex: none;
+    flex-direction: row;
+  }
+
+  .admin-entry,
+  .admin-part {
+    white-space: nowrap;
+  }
+
+  .admin-part {
+    margin-left: 0;
+  }
+
+  .admin-panel {
+    border-radius: 0;
+  }
+}
+
+/* Phones: the Greenhouse mark without the word */
+
+@media (max-width: 599px) {
+  .admin-logo {
+    width: 20px;
+  }
+
+  .admin-customer {
+    margin-left: 10px;
+    padding-left: 10px;
+  }
+}
+
+/* Small laptops and tablets: icons only, so the page editor keeps room for its form */
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .admin-main {
+    width: 56px;
+  }
+
+  .admin-area {
+    font-size: 0;
+    line-height: 0;
+    gap: 0;
+  }
+}

@@ -2,22 +2,22 @@
 
 /**
  * The backend: Sanity Studio mounted at /admin (src/app/admin/[[...tool]]).
- * It opens on the Dashboard tool. Navigation is a left sidebar
- * (src/sanity/navigation.ts): Dashboard, the content areas (one tool each),
- * the planned admin tools, Site settings. One login (Sanity), one look (Sanity UI).
+ * It opens on Home. The top bar and the navigation around every screen are in
+ * src/sanity/components/shell; what they list is in src/sanity/navigation.ts.
+ * One login (Sanity), one look (Sanity UI).
  */
 import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 import { PreviewHeader, PreviewNavigator } from "./src/sanity/components/PreviewNavigator";
-import { StudioLogo } from "./src/sanity/components/StudioLogo";
+import { AdminBar } from "./src/sanity/components/shell/AdminBar";
+import { AdminFrame } from "./src/sanity/components/shell/AdminFrame";
 import { apiVersion, dataset, projectId, siteUrl } from "./src/sanity/env";
 import { schemaTypes, SINGLETON_TYPES } from "./src/sanity/schemaTypes";
 import { resolve } from "./src/sanity/presentation/resolve";
-import { StudioLayout, StudioToolMenu } from "./src/sanity/components/StudioLayout";
-import { pagesStructure, settingsStructure, typeStructure } from "./src/sanity/structure";
-import { dashboardTool } from "./src/sanity/tools/dashboard";
+import { imagesToDrawStructure, pagesStructure, settingsStructure, typeStructure } from "./src/sanity/structure";
+import { homeTool } from "./src/sanity/tools/home";
 import { leadsTool } from "./src/sanity/tools/leads";
 import { analyticsTool } from "./src/sanity/tools/analytics";
 import { drawingTool } from "./src/sanity/tools/drawing";
@@ -49,7 +49,7 @@ export default defineConfig({
       prev.filter((item) => !SINGLETON_TYPES.includes(item.templateId) && !item.templateId.startsWith("caseStudy-")),
   },
   plugins: [
-    // One tool per sidebar entry (src/sanity/navigation.ts): each screen is a list and the open document.
+    // One tool per entry of the second navigation (src/sanity/navigation.ts): each screen is a list and the open document.
     structureTool({ name: "pages", title: "Pages", structure: pagesStructure }),
     structureTool({
       name: "projects",
@@ -60,14 +60,15 @@ export default defineConfig({
     structureTool({ name: "faq", title: "FAQ", structure: typeStructure("faq", "FAQ") }),
     structureTool({ name: "team", title: "Team", structure: typeStructure("teamMember", "Team") }),
     structureTool({ name: "images", title: "Images", structure: typeStructure("photo", "Images") }),
+    structureTool({ name: "images-to-draw", title: "Images without a drawing", structure: imagesToDrawStructure }),
     structureTool({ name: "settings", title: "Site settings", structure: settingsStructure }),
-    // Live preview: the page's sections on the left, the page, and the open section on the right.
+    // Page editor: the page's sections on the left, the page, and the open section on the right.
     presentationTool({
       name: "preview",
-      title: "Live preview",
+      title: "Page editor",
       resolve,
       components: {
-        unstable_navigator: { component: PreviewNavigator, minWidth: 200, maxWidth: 320 },
+        unstable_navigator: { component: PreviewNavigator, minWidth: 160, maxWidth: 240 },
         unstable_header: { component: PreviewHeader },
       },
       previewUrl: { initial: siteUrl || "/", previewMode: { enable: "/api/draft-mode/enable", disable: "/api/draft-mode/disable" } },
@@ -75,9 +76,9 @@ export default defineConfig({
     // GROQ playground: only for developers, hidden in production.
     ...(process.env.NODE_ENV === "development" ? [visionTool({ defaultApiVersion: apiVersion })] : []),
   ],
-  // Dashboard first, so /admin opens on it. Admin tools call the site's /api/admin routes.
-  tools: (prev) => [dashboardTool(), ...prev, leadsTool(), analyticsTool(), drawingTool(), styleGuideTool()],
+  // Home first, so /admin opens on it. Admin tools call the site's /api/admin routes.
+  tools: (prev) => [homeTool(), ...prev, leadsTool(), analyticsTool(), drawingTool(), styleGuideTool()],
   // Keep the login token in the browser (no third-party cookie), so admin tools can show the site's API who is signed in.
   auth: { loginMethod: "token" },
-  studio: { components: { logo: StudioLogo, layout: StudioLayout, toolMenu: StudioToolMenu } },
+  studio: { components: { navbar: AdminBar, activeToolLayout: AdminFrame } },
 });

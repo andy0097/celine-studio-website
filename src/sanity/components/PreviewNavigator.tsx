@@ -67,7 +67,7 @@ export function PreviewNavigator() {
   };
 
   return (
-    <Card height="fill" overflow="auto" padding={3}>
+    <Card tone="transparent" height="fill" overflow="auto" padding={3}>
       <Stack gap={4}>
         <Select aria-label="Page" value={page.id ?? ""} onChange={(e) => open(e.currentTarget.value)}>
           {!page.id && <option value="">Choose a page</option>}
@@ -103,7 +103,7 @@ export function PreviewNavigator() {
             justify="flex-start"
             mode="bleed"
             fontSize={1}
-            text="Menu, footer and website texts"
+            text="Menu and footer texts"
             selected={params.type === "siteSettings"}
             onClick={() => navigate(undefined, { type: "siteSettings", id: "siteSettings" })}
           />
