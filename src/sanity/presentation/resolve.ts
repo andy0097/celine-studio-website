@@ -3,7 +3,7 @@ import { defineDocuments, defineLocations, type PresentationPluginOptions } from
 import { routing } from "@/i18n/routing";
 
 /**
- * Page editor (Presentation tool): which site URLs show which document.
+ * Editor (Presentation tool): which site URLs show which document.
  * - mainDocuments: opening a URL in the preview opens its document beside it.
  * - locations: a document shows "Used on" links to the pages it appears on.
  * URLs follow next-intl: Romanian at the root with Romanian slugs, English

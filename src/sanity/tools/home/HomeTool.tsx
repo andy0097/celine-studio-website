@@ -125,7 +125,7 @@ export function HomeTool() {
             {content ? summary(content, newLeads) : failed ? "The content could not be loaded. Reload to try again." : `This is the ${title} website.`}
           </span>
         </h1>
-        <a className="admin-button" data-main {...linkTo({ title: "Page editor", tool: "preview" })}>
+        <a className="admin-button" data-main {...linkTo({ title: "Editor", tool: "preview" })}>
           Edit the website
           <ArrowRightIcon />
         </a>

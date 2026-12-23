@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronUpIcon } from "@sanity/icons/ChevronUp";
-import { CogIcon } from "@sanity/icons/Cog";
 import { LeaveIcon } from "@sanity/icons/Leave";
 import { SearchIcon } from "@sanity/icons/Search";
 import { Menu, MenuButton, MenuItem } from "@sanity/ui/menu";
@@ -10,21 +9,19 @@ import { SearchPopover, SearchProvider, useClient, useColorSchemeSetValue, useCu
 import { NavbarContext } from "sanity/_singletons";
 import { useRouterState } from "sanity/router";
 import { apiVersion } from "../../env";
-import { AREAS, SETTINGS, type NavArea } from "../../navigation";
+import { AREAS, GROUPS, type NavArea, type NavEntry } from "../../navigation";
 import { FONT_URL, themeVariables } from "../../theme";
 import { Business } from "./Business";
-import { GreenhouseMark } from "./GreenhouseLogo";
+import { GreenhouseLogo } from "./GreenhouseLogo";
 import "./shell.css";
 import { useNav } from "./useNav";
 
-const HOME = { title: "Home", tool: "home" };
-
 /**
- * Left of every screen: Greenhouse and the customer it looks after, search,
- * the main navigation with the open area's entries under it, settings and account.
+ * Left of every screen: the customer, under a small Greenhouse logo that only
+ * says whose platform this is; search; the navigation in groups, with the open
+ * area's entries under it; and the account.
  */
 export function AdminSidebar() {
-  const { isOpen, linkTo } = useNav();
   const tool = useRouterState((state) => state.tool as string | undefined);
   const counts = useCounts(tool);
   const setScheme = useColorSchemeSetValue();
@@ -39,43 +36,58 @@ export function AdminSidebar() {
       <link rel="stylesheet" href={FONT_URL} />
       <style>{themeVariables}</style>
       <div className="admin-head">
-        <a className="admin-brand" {...linkTo(HOME)} aria-label="Greenhouse: home">
-          <GreenhouseMark className="admin-mark" />
-          <span className="admin-greenhouse">Greenhouse</span>
-        </a>
+        <GreenhouseLogo className="admin-greenhouse" />
         <Business />
         <Search />
       </div>
 
       <nav aria-label="Main" className="admin-main">
-        {AREAS.map((area) => {
-          const current = area.entries.some((e) => e.tool === tool);
-          const nested = current && area.entries.length > 1;
-          return (
-            <div key={area.title} className="admin-group">
-              <a
-                className="admin-area"
-                title={area.title}
-                aria-current={current ? (nested ? "true" : "page") : undefined}
-                {...linkTo(area.entries[0])}
-              >
-                <area.icon />
-                <span className="admin-label">{area.title}</span>
-              </a>
-              {nested && <Entries area={area} counts={counts} />}
-            </div>
-          );
-        })}
+        {GROUPS.map((group) => (
+          <div key={group.title ?? "home"} className="admin-group" role="group" aria-label={group.title}>
+            {group.title && (
+              <span className="admin-group-name" aria-hidden="true">
+                {group.title}
+              </span>
+            )}
+            {group.areas.map((area) => (
+              <Area key={area.title} area={area} tool={tool} counts={counts} />
+            ))}
+          </div>
+        ))}
       </nav>
 
       <div className="admin-foot">
-        <a className="admin-area" title={SETTINGS.title} aria-current={isOpen(SETTINGS) ? "page" : undefined} {...linkTo(SETTINGS)}>
-          <CogIcon />
-          <span className="admin-label">{SETTINGS.title}</span>
-        </a>
         <Account />
       </div>
     </aside>
+  );
+}
+
+function Area({ area, tool, counts }: { area: NavArea; tool?: string; counts: Record<string, number> }) {
+  const { isOpen } = useNav();
+  const current = area.entries.some((e) => e.tool === tool);
+  const nested = current && !area.spread && area.entries.length > 1;
+  return (
+    <>
+      <AreaLink
+        entry={{ ...area.entries[0], title: area.title, icon: area.icon }}
+        current={current ? (nested ? "true" : "page") : undefined}
+        // Phones have no room for its entries: there the area stands for them
+        only={area.spread ? "phone" : undefined}
+      />
+      {area.spread && area.entries.map((e) => <AreaLink key={e.title} entry={e} current={isOpen(e) ? "page" : undefined} only="wide" />)}
+      {nested && <Entries area={area} counts={counts} />}
+    </>
+  );
+}
+
+function AreaLink({ entry, current, only }: { entry: NavEntry; current?: "true" | "page"; only?: "phone" | "wide" }) {
+  const { linkTo } = useNav();
+  return (
+    <a className="admin-area" title={entry.title} data-tool={entry.tool} data-only={only} aria-current={current} {...linkTo(entry)}>
+      {entry.icon && <entry.icon />}
+      <span className="admin-label">{entry.title}</span>
+    </a>
   );
 }
 

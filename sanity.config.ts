@@ -10,6 +10,7 @@ import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
+import { FormWithLanguage } from "./src/sanity/components/LanguageSwitch";
 import { PreviewHeader, PreviewNavigator } from "./src/sanity/components/PreviewNavigator";
 import { AdminSidebar } from "./src/sanity/components/shell/AdminSidebar";
 import { AdminFrame } from "./src/sanity/components/shell/AdminFrame";
@@ -43,6 +44,7 @@ export default defineConfig({
       { id: "caseStudy-horeca", title: "HORECA project", schemaType: "caseStudy", value: { category: "horeca" } },
     ],
   },
+  form: { components: { input: FormWithLanguage } },
   document: {
     actions: (prev, { schemaType }) =>
       SINGLETON_TYPES.includes(schemaType) ? prev.filter((a) => a.action && SINGLETON_ACTIONS.has(a.action)) : prev,
@@ -63,10 +65,10 @@ export default defineConfig({
     structureTool({ name: "images", title: "Images", structure: typeStructure("photo", "Images") }),
     structureTool({ name: "images-to-draw", title: "Images without a drawing", structure: imagesToDrawStructure }),
     structureTool({ name: "settings", title: "Site settings", structure: settingsStructure }),
-    // Page editor: the page's sections on the left, the page, and the open section on the right.
+    // Editor: the page's sections on the left, the page, and the open section on the right.
     presentationTool({
       name: "preview",
-      title: "Page editor",
+      title: "Editor",
       resolve,
       components: {
         unstable_navigator: { component: PreviewNavigator, minWidth: 160, maxWidth: 240 },

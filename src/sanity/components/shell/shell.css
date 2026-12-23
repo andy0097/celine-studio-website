@@ -55,7 +55,7 @@
   box-sizing: border-box;
   border-right: 1px solid var(--admin-line);
   flex: none;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .admin-side svg,
@@ -73,7 +73,7 @@
   white-space: nowrap;
 }
 
-/* Greenhouse, always first */
+/* Whose platform this is: small, always there, and only a picture */
 
 .admin-head {
   display: flex;
@@ -81,26 +81,11 @@
   gap: 14px;
 }
 
-.admin-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 4px;
-  border-radius: 10px;
-  color: var(--admin-ink);
-  text-decoration: none;
-}
-
-.admin-mark {
-  display: block;
-  width: 34px;
-  height: 34px;
-}
-
 .admin-greenhouse {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  display: block;
+  width: 101px;
+  height: 15px;
+  margin: 2px 6px 0;
 }
 
 /* The customer, and the way to their business details */
@@ -108,13 +93,16 @@
 .admin-business {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
+  gap: 10px;
+  height: 52px;
   padding: 0 8px 0 6px;
   box-sizing: border-box;
-  border-radius: 10px;
+  border-radius: 14px;
   color: var(--admin-ink);
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
   text-decoration: none;
 }
 
@@ -129,12 +117,12 @@
 .admin-photo {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
   background: var(--admin-green);
   color: var(--admin-ink);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0;
   object-fit: cover;
@@ -172,10 +160,44 @@
 
 /* Navigation */
 
+/* Scrolls on its own, so the logos and the account stay. Reaches past its box so shadows are not cut */
 .admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.admin-main > * {
+  flex: none;
+}
+
+.admin-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* The name of a group in the navigation or in the editor's list */
+.admin-group-name {
+  padding: 0 8px 4px;
+  color: var(--admin-muted);
+  font-family: var(--admin-font);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.admin-navigator .admin-group-name {
+  padding-inline: 12px;
+}
+
+.admin-area[data-only="phone"] {
+  display: none;
 }
 
 .admin-area,
@@ -432,12 +454,35 @@
   display: none;
 }
 
+/* The language a form is in, above its fields and in view while they scroll */
+.admin-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-form-bar {
+  position: sticky;
+  order: -1;
+  z-index: 10;
+  top: 12px;
+  width: fit-content;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  /* Lifts it off what scrolls under it */
+  box-shadow: 0 0 0 4px var(--admin-card);
+}
+
+/* A page has it in the bar above, beside Content and SEO */
+.admin-page .admin-form-bar {
+  display: none;
+}
+
 /* No small label above a heading: Sanity puts the type ("Project") over the title */
 .admin-panel.admin-panel [data-ui="Inline"]:has(+ [data-testid="document-panel-document-title"]) {
   display: none;
 }
 
-/* The page editor's list of sections */
+/* The editor's list of sections */
 .admin-navigator {
   height: 100%;
 }
@@ -448,7 +493,6 @@
   display: none;
 }
 
-.admin-brand:focus-visible,
 .admin-business:focus-visible,
 .admin-search:focus-visible,
 .admin-account:focus-visible,
@@ -481,7 +525,7 @@
   flex: none;
 }
 
-/* Small laptops and tablets: icons only, so the page editor keeps room for its form */
+/* Small laptops and tablets: icons only, so the editor keeps room for its form */
 
 @media (max-width: 1199px) {
   .admin-side {
@@ -496,15 +540,39 @@
 
   .admin-side .admin-label,
   .admin-side .admin-second,
-  .admin-side .admin-greenhouse,
+  .admin-side .admin-group-name,
   .admin-business > svg,
   .admin-keys,
   .admin-account > svg {
     display: none;
   }
 
-  .admin-brand {
-    padding: 0 2px;
+  /* Only the mark */
+  .admin-greenhouse {
+    width: 22px;
+    height: 22px;
+    margin: 2px auto 0;
+  }
+
+  .admin-business {
+    height: 40px;
+  }
+
+  .admin-photo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  /* A line instead of the group's name */
+  .admin-main {
+    gap: 8px;
+  }
+
+  .admin-group + .admin-group {
+    padding-top: 8px;
+    border-top: 1px solid var(--admin-line);
   }
 
   .admin-business,
@@ -515,12 +583,12 @@
     padding: 0;
   }
 
-  .admin-row {
+  .admin-row:not([data-spread]) {
     display: block;
   }
 }
 
-/* Phones: Greenhouse, search and account on top, the main navigation at the bottom */
+/* Phones: the customer, search, settings and account on top, the main navigation at the bottom */
 
 @media (max-width: 767px) {
   :has(> .admin-side) {
@@ -539,8 +607,14 @@
     padding: 10px 100px 2px 12px;
   }
 
+  .admin-greenhouse {
+    margin: 0;
+  }
+
   .admin-side .admin-business {
+    height: 36px;
     gap: 8px;
+    font-size: 15px;
     min-width: 0;
     margin-right: auto;
   }
@@ -563,6 +637,19 @@
     margin: 0;
   }
 
+  /* The settings stand with the account */
+  .admin-main .admin-area[data-tool="settings"]:not([data-only]) {
+    position: absolute;
+    top: 10px;
+    right: 52px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-main .admin-area[data-tool="settings"] .admin-label {
+    display: none;
+  }
+
   .admin-foot > * {
     width: 36px;
     height: 36px;
@@ -570,8 +657,11 @@
 
   .admin-main {
     order: 2;
+    flex: none;
     flex-direction: row;
     gap: 0;
+    margin: 0;
+    overflow: visible;
     padding: 6px 8px;
     border-top: 1px solid var(--admin-line);
     background: var(--admin-canvas);
@@ -579,11 +669,21 @@
   }
 
   .admin-group {
-    flex: 1;
-    min-width: 0;
+    display: contents;
   }
 
-  .admin-main .admin-area {
+  .admin-row[data-spread] {
+    display: block;
+  }
+
+  .admin-area[data-only="wide"] {
+    display: none;
+  }
+
+  .admin-main .admin-area:not([data-only="wide"]) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
     flex-direction: column;
     gap: 2px;
     height: 48px;
@@ -618,7 +718,7 @@
   }
 }
 
-/* Page editor: Sanity's form needs 320px, and its share of the width can be less. The preview gives way. */
+/* Editor: Sanity's form needs 320px, and its share of the width can be less. The preview gives way. */
 .admin-panel #presentation-narrow-panel-content {
   min-width: 320px;
 }

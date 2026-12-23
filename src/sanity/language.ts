@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { SchemaLocale } from "./schemaTypes/localized";
 
 /**
- * The language the admin is showing: one switch (top bar) for every field in
+ * The language the admin is showing: one switch (on each form) for every field in
  * every form and for the page in the live preview. Romanian is the main
  * language, so it is the one to start in. Remembered per browser.
  */

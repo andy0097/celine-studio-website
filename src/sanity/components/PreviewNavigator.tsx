@@ -2,7 +2,7 @@
 
 import { EyeClosedIcon } from "@sanity/icons/EyeClosed";
 import { Badge, Box, Button, Card, Flex, Select, Stack, Text } from "@sanity/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useClient, useEditState } from "sanity";
 import { usePresentationNavigate, usePresentationParams, type PreviewHeaderProps } from "sanity/presentation";
 import { apiVersion } from "../env";
@@ -32,6 +32,9 @@ function useProjects() {
   return projects;
 }
 
+/** Stands for the texts every page shares, which are in the site settings. */
+const SHARED = "siteSettings";
+
 const publishedId = (id: string) => id.replace(/^drafts\./, "");
 
 /** The page in the preview: its document, and its address in both languages. */
@@ -49,8 +52,8 @@ function useCurrentPage(projects: Project[]) {
 }
 
 /**
- * Left of the live preview: which page is shown, and its sections in order.
- * Choosing one opens only that section on the right.
+ * Left of the live preview: which page is shown, its sections in order, and
+ * the components it has beside them. Choosing one opens only that on the right.
  */
 export function PreviewNavigator() {
   const params = usePresentationParams();
@@ -89,26 +92,15 @@ export function PreviewNavigator() {
               </optgroup>
             )}
           </Select>
-          {page.type && page.id && (
-            <Sections
-              key={page.id}
-              type={page.type}
-              id={page.id}
-              open={params.id && publishedId(params.id) === page.id ? params.path : undefined}
-              onOpen={(path) => navigate(undefined, { type: page.type!, id: page.id!, path })}
-            />
-          )}
-          <Box paddingX={2}>
-            <Button
-              width="fill"
-              justify="flex-start"
-              mode="bleed"
-              fontSize={1}
-              text="Menu and footer texts"
-              selected={params.type === "siteSettings"}
-              onClick={() => navigate(undefined, { type: "siteSettings", id: "siteSettings" })}
-            />
-          </Box>
+          <Outline
+            key={page.id}
+            type={page.type}
+            id={page.id}
+            open={params.type === "siteSettings" ? SHARED : params.id && publishedId(params.id) === page.id ? params.path : undefined}
+            onOpen={(path) =>
+              navigate(undefined, path === SHARED ? { type: "siteSettings", id: "siteSettings", path: "footer" } : { type: page.type!, id: page.id!, path })
+            }
+          />
         </Stack>
       </Box>
     </Card>
@@ -117,46 +109,81 @@ export function PreviewNavigator() {
 
 const at = (value: unknown, path: string) => path.split(".").reduce<unknown>((v, key) => (v as Record<string, unknown> | undefined)?.[key], value);
 
-function Sections({ type, id, open, onOpen }: { type: string; id: string; open?: string; onOpen: (path: string) => void }) {
-  const { draft, published } = useEditState(id, type);
-  const doc = draft ?? published;
-  const sections = OUTLINE[type] ?? [];
+type OutlineProps = { type: string | null; id: string | null; open?: string; onOpen: (path: string) => void };
+
+function Outline({ type, id, open, onOpen }: OutlineProps) {
+  // Without a page only the shared texts are left
+  const { draft, published } = useEditState(id ?? SHARED, type ?? SHARED);
+  const doc = type ? (draft ?? published) : null;
+  const outline = (type && OUTLINE[type]) || [];
   const missing = useMemo(() => missingTranslations(doc).length, [doc]);
 
+  const item = (path: string, title: string) => {
+    const value = at(doc, path) as { visible?: boolean } | undefined;
+    return (
+      <Item
+        key={path}
+        title={title}
+        hidden={value?.visible === false}
+        untranslated={missingTranslations(value).length}
+        selected={!!open && (open === path || open.startsWith(`${path}.`))}
+        onClick={() => onOpen(path)}
+      />
+    );
+  };
+
   return (
-    <Stack gap={1}>
-      {sections.map((s) => {
-        const value = at(doc, s.path) as { visible?: boolean } | undefined;
-        const untranslated = missingTranslations(value).length;
-        const selected = !!open && (open === s.path || open.startsWith(`${s.path}.`));
-        return (
-          <Button key={s.path} mode="bleed" justify="flex-start" selected={selected} onClick={() => onOpen(s.path)} padding={3}>
-            <Flex align="center" gap={2} style={{ width: "100%" }}>
-              <Box flex={1}>
-                <Text size={1} muted={value?.visible === false} weight={selected ? "medium" : "regular"}>
-                  {s.title}
-                </Text>
-              </Box>
-              {value?.visible === false && (
-                <Text size={1} muted title="Hidden on the site">
-                  <EyeClosedIcon />
-                </Text>
-              )}
-              {untranslated > 0 && (
-                <Badge tone="caution" fontSize={0} title={`${untranslated} still to translate`}>
-                  EN {untranslated}
-                </Badge>
-              )}
-            </Flex>
-          </Button>
-        );
-      })}
-      <Box paddingX={3} paddingTop={3}>
-        <Text size={1} muted>
-          {!doc ? "This page has no content yet." : missing ? `${missing} ${missing === 1 ? "text" : "texts"} still to translate into English.` : "Everything is translated."}
-        </Text>
-      </Box>
+    <>
+      {type && <Group title="Sections">{outline.filter((s) => s.path !== "seo").map((s) => item(s.path, s.title))}</Group>}
+      <Group title="Components">
+        {outline.filter((s) => s.path === "seo").map((s) => item(s.path, s.title))}
+        {item(SHARED, "Menu and footer")}
+      </Group>
+      {type && (
+        <Box paddingX={3}>
+          <Text size={1} muted>
+            {!doc ? "This page has no content yet." : missing ? `${missing} ${missing === 1 ? "text" : "texts"} still to translate into English.` : "Everything is translated."}
+          </Text>
+        </Box>
+      )}
+    </>
+  );
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Stack gap={1} role="group" aria-label={title}>
+      <span className="admin-group-name" aria-hidden="true">
+        {title}
+      </span>
+      {children}
     </Stack>
+  );
+}
+
+type ItemProps = { title: string; hidden: boolean; untranslated: number; selected: boolean; onClick: () => void };
+
+function Item({ title, hidden, untranslated, selected, onClick }: ItemProps) {
+  return (
+    <Button mode="bleed" justify="flex-start" selected={selected} onClick={onClick} padding={3}>
+      <Flex align="center" gap={2} style={{ width: "100%" }}>
+        <Box flex={1}>
+          <Text size={1} muted={hidden} weight={selected ? "medium" : "regular"}>
+            {title}
+          </Text>
+        </Box>
+        {hidden && (
+          <Text size={1} muted title="Hidden on the site">
+            <EyeClosedIcon />
+          </Text>
+        )}
+        {untranslated > 0 && (
+          <Badge tone="caution" fontSize={0} title={`${untranslated} still to translate`}>
+            EN {untranslated}
+          </Badge>
+        )}
+      </Flex>
+    </Button>
   );
 }
 

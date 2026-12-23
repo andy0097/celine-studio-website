@@ -4,8 +4,7 @@ import { LaunchIcon } from "@sanity/icons/Launch";
 import { Card } from "@sanity/ui";
 import type { ActiveToolLayoutProps } from "sanity";
 import { siteUrl } from "../../env";
-import { AREAS, SETTINGS } from "../../navigation";
-import { EditLanguageSwitch } from "../LanguageSwitch";
+import { AREAS } from "../../navigation";
 import { Entries } from "./AdminSidebar";
 import { PageBar } from "./PageBar";
 import "./shell.css";
@@ -20,8 +19,6 @@ export function AdminFrame(props: ActiveToolLayoutProps) {
   const page = entry?.parts && entry;
   // A lone document fills the screen: its place in the list is already in the navigation
   const single = tool === "pages" || tool === "settings";
-  // A page has the language switch above its form; elsewhere it only matters where content is edited
-  const translated = !page && (area?.translated || tool === "settings");
   const Icon = area?.icon;
 
   return (
@@ -29,11 +26,10 @@ export function AdminFrame(props: ActiveToolLayoutProps) {
       <header className="admin-top">
         <div className="admin-crumbs">
           {Icon && <Icon />}
-          <span>{area?.title ?? SETTINGS.title}</span>
+          <span>{area?.title ?? props.activeTool.title}</span>
           {area && area.entries.length > 1 && entry && <span className="admin-crumb">{entry.title}</span>}
         </div>
         <div className="admin-actions">
-          {translated && <EditLanguageSwitch />}
           <a className="admin-button" href={siteUrl || "/"} target="_blank" rel="noreferrer">
             <LaunchIcon />
             <span>View website</span>
@@ -41,7 +37,7 @@ export function AdminFrame(props: ActiveToolLayoutProps) {
         </div>
       </header>
       {area && area.entries.length > 1 && (
-        <div className="admin-row">
+        <div className="admin-row" data-spread={area.spread}>
           <Entries area={area} />
         </div>
       )}
