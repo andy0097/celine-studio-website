@@ -2,18 +2,18 @@
 /* Plain class names with a prefix: the site's CSS setup (next.config.ts) does not scope *.module.css. */
 
 :root {
-  --admin-canvas: #e6e6db;
+  --admin-canvas: #f7f7f3;
   --admin-card: #fff;
-  --admin-chip: #d9d9cb;
-  --admin-line: #d3d3c4;
+  --admin-chip: #e9e9df;
+  --admin-line: #ddddcd;
   --admin-ink: #272719;
   --admin-text: #34342a;
   --admin-muted: #5a5a4e;
   --admin-green: #aeffa7;
   --admin-green-hover: #8ff086;
   --admin-green-wash: linear-gradient(#f6fff5, #e4ffe1);
-  --admin-card-shadow: 0 0 0 1px #dbdbce, 0 1px 2px #2727190a;
-  --admin-raised: 0 0 0 1px #dbdbce, 0 1px 3px #27271914;
+  --admin-card-shadow: 0 0 0 1px #e2e2d6, 0 1px 2px #2727190a;
+  --admin-raised: 0 0 0 1px #e2e2d6, 0 1px 3px #27271914;
   /* From theme.ts, which also loads it */
   --admin-font: var(--font-family-base);
 }
@@ -357,7 +357,7 @@
 }
 
 .admin-button:hover {
-  background: #f7f7f3;
+  background: #eeeee6;
 }
 
 .admin-button[data-main] {
