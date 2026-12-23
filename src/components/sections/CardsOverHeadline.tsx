@@ -5,7 +5,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import FramedImage from "@/components/elements/FramedImage";
+import SectionIntro from "@/components/elements/SectionIntro";
 import { OVER_HEADLINE_DELAY, revealOverHeadline } from "@/components/motion/overHeadline";
+import type { SectionButton } from "@/sanity/lib/content-types";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -23,6 +25,8 @@ const STAGGER = "382px";
 export default function CardsOverHeadline({
   id,
   title,
+  text,
+  button,
   stagger = true,
   gap,
   className = "",
@@ -33,6 +37,8 @@ export default function CardsOverHeadline({
 }: {
   id: string;
   title: string;
+  text?: string | null;
+  button?: SectionButton | null;
   /** Off when there is only one card. */
   stagger?: boolean;
   /** Space between the columns, for cards that need it (--t-gap). */
@@ -75,6 +81,7 @@ export default function CardsOverHeadline({
           <h2 id={`${id}-title`} data-over-headline className="type-display mx-auto max-w-[1192px] text-center">
             {title}
           </h2>
+          <SectionIntro centred text={text} button={button} className="pt-space-xl" />
         </div>
       </div>
 

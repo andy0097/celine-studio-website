@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import Image from "next/image";
-import type { StudioContent } from "@/sanity/lib/content-types";
+import type { SectionButton, StudioContent } from "@/sanity/lib/content-types";
 import { objectPosition } from "@/sanity/lib/image";
 import CardsOverHeadline, { CARD_ITEM, HeadlineCardImage } from "./CardsOverHeadline";
 
-export type TeamMember = NonNullable<NonNullable<StudioContent["team"]>["members"]>[number];
+export type TeamMember = NonNullable<NonNullable<StudioContent["team"]>["items"]>[number];
 
 /* Space between the two columns, which sit centred as a pair. The crop marks
    between them stop halfway, so they never run over the other portrait. */
@@ -21,11 +21,15 @@ const GAP = "43px";
 export default function TeamOverHeadline({
   id,
   title,
+  text,
+  button,
   members,
   children,
 }: {
   id: string;
   title: string;
+  text?: string | null;
+  button?: SectionButton | null;
   members: TeamMember[];
   /** Rendered first inside the section, e.g. a SectionBorder. */
   children?: ReactNode;
@@ -34,6 +38,8 @@ export default function TeamOverHeadline({
     <CardsOverHeadline
       id={id}
       title={title}
+      text={text}
+      button={button}
       stagger={members.length > 1}
       gap={GAP}
       listClassName="grid grid-cols-1 lg:grid-cols-[repeat(2,minmax(0,440px))] lg:justify-center lg:gap-x-[var(--t-gap)]"
@@ -55,6 +61,7 @@ export default function TeamOverHeadline({
                 fill
                 sizes="(min-width: 1024px) 440px, 90vw"
                 className="object-cover"
+                data-sanity={person.portrait.edit}
                 style={{ objectPosition: objectPosition(person.portrait) }}
               />
             ) : (

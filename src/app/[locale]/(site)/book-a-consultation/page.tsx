@@ -1,14 +1,17 @@
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
+import Section from "@/components/layout/Section";
+import JsonLd from "@/components/elements/JsonLd";
 import BookingSplit from "@/components/sections/BookingSplit";
 import TestimonialSlider from "@/components/sections/TestimonialSlider";
 import FaqSplit from "@/components/sections/FaqSplit";
 import { quoteProps } from "@/components/sections/quote";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
+import { schemaMarkup } from "@/sanity/lib/schemaMarkup";
 import { BOOK_QUERY } from "@/sanity/lib/queries";
 import type { BookContent } from "@/sanity/lib/content-types";
-import { getSettings, pageSeo } from "@/sanity/lib/site";
+import { getSettings, pageSeo, shown } from "@/sanity/lib/site";
 
 export const generateMetadata = pageSeo("/book-a-consultation", BOOK_QUERY);
 
@@ -23,17 +26,35 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
   ]);
   const hero = page?.hero;
   const contact = settings?.contact;
-  const quotes = (page?.testimonials ?? []).filter(Boolean).map(quoteProps);
+  const quotes = shown(page?.testimonials).map(quoteProps);
+  const questions = page?.faq?.visible === false ? [] : shown(page?.faq);
   return (
     <PageShell>
-      {/* 01 Split: photo + form */}
-      <BookingSplit title={hero?.title} text={hero?.intro} image={hero?.image} phone={contact?.phone} email={contact?.email} />
+      <JsonLd data={schemaMarkup({ href: "/book-a-consultation", locale, title: hero?.headline, seo: page?.seo ?? null, settings, questions })} />
 
-      {/* 02 Testimonials, stone */}
-      {quotes.length > 0 && <TestimonialSlider quotes={quotes} />}
+      {/* 01 Split: photo + form */}
+      <Section data={hero}>
+        <BookingSplit
+          title={hero?.headline}
+          text={hero?.subheadline}
+          image={hero?.image}
+          side={hero?.imageSide ?? undefined}
+          phone={contact?.phone}
+          email={contact?.email}
+        />
+      </Section>
+
+      {/* 02 Testimonials, stone unless another background is chosen */}
+      {quotes.length > 0 && (
+        <Section data={page?.testimonials}>
+          <TestimonialSlider quotes={quotes} plain={!!page?.testimonials?.background} />
+        </Section>
+      )}
 
       {/* 03 FAQ */}
-      <FaqSplit title={page?.faq?.title ?? ""} items={(page?.faq?.items ?? []).filter(Boolean)} />
+      <Section data={page?.faq}>
+        <FaqSplit title={page?.faq?.headline ?? ""} text={page?.faq?.subheadline} button={page?.faq?.button} items={questions} />
+      </Section>
     </PageShell>
   );
 }

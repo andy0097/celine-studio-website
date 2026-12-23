@@ -3,11 +3,11 @@
 import PageGuides from "@/components/elements/PageGuides";
 import { useRef } from "react";
 import Image from "next/image";
-import { TextLink } from "@/components/elements/links";
+import ActionLink from "@/components/elements/ActionLink";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import type { Href } from "@/i18n/links";
+import type { SectionButton } from "@/sanity/lib/content-types";
 import { revealLines } from "@/components/motion/revealLines";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -29,16 +29,15 @@ const STRIPE_START = "72%";
 export default function Process({
   title,
   paragraphs,
-  cta,
+  button,
   image,
 }: {
   title: string;
   paragraphs: string[];
-  cta: { label: string; href: Href };
+  button: SectionButton | null | undefined;
   /** The single showcase image of the process. */
-  image: { src: string; alt: string; position?: string } | null;
+  image: { src: string; alt: string; position?: string; edit?: string } | null;
 }) {
-  const PROCESS = { paragraphs, cta };
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -123,13 +122,13 @@ export default function Process({
           className="col-span-12 mt-[calc(var(--spacing-space-5xl)+var(--spacing-space-xs))] lg:col-span-5 lg:col-start-8 lg:max-w-[472px]"
         >
           <div className="flex flex-col gap-space-lg">
-            {PROCESS.paragraphs.map((text) => (
+            {paragraphs.map((text) => (
               <p key={text} data-pr-text className="type-body">
                 {text}
               </p>
             ))}
           </div>
-          <TextLink data-pr-text href={PROCESS.cta.href} className="mt-[calc(var(--spacing-space-3xl)+var(--spacing-space-xs))]">{PROCESS.cta.label}</TextLink>
+          <ActionLink data-pr-text button={button} className="mt-[calc(var(--spacing-space-3xl)+var(--spacing-space-xs))]" />
         </div>
       </div>
 
@@ -145,7 +144,7 @@ export default function Process({
             }}
           >
             {image && (
-              <Image src={image.src} alt={image.alt} fill sizes="100vw" className="object-cover" style={{ objectPosition: image.position }} />
+              <Image src={image.src} alt={image.alt} data-sanity={image.edit} fill sizes="100vw" className="object-cover" style={{ objectPosition: image.position }} />
             )}
           </div>
           <span aria-hidden data-pr-band-line className="guide-h absolute inset-x-0 top-[var(--band-inset)] origin-left" />

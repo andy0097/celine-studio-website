@@ -18,7 +18,7 @@ export type Quote = { quote: string; name: string; initials: string; project: st
  * headline reveal from Home). Keyboard: arrows are buttons; the quote is a
  * polite live region.
  */
-export default function TestimonialSlider({ quotes }: { quotes: Quote[] }) {
+export default function TestimonialSlider({ quotes, plain = false }: { quotes: Quote[]; /** Without its own stone: the section has another background. */ plain?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(0);
@@ -82,7 +82,7 @@ export default function TestimonialSlider({ quotes }: { quotes: Quote[] }) {
 
   const q = quotes[shown];
   return (
-    <section aria-label={t("testimonials")} className="bg-surface-alt py-space-5xl lg:py-space-6xl">
+    <section aria-label={t("testimonials")} className={`${plain ? "relative" : "bg-surface-alt"} py-space-5xl lg:py-space-6xl`}>
       <div className="container-page">
         <div ref={root} className="flex flex-col gap-space-2xl">
           <div className="flex items-center justify-end gap-space-lg">

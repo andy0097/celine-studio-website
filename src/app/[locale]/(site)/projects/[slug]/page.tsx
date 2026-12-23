@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
+import JsonLd from "@/components/elements/JsonLd";
 import AlternateSlugs from "@/components/layout/AlternateSlugs";
 import ProjectHero from "@/components/sections/ProjectHero";
 import ProjectStage from "@/components/sections/ProjectStage";
@@ -13,13 +14,15 @@ import { quoteProps } from "@/components/sections/quote";
 import { caseStudyHref } from "@/i18n/links";
 import { redirect } from "@/i18n/navigation";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
+import { schemaMarkup } from "@/sanity/lib/schemaMarkup";
 import { CASE_STUDY_ANY_SLUG_QUERY, CASE_STUDY_QUERY, CASE_STUDY_SLUGS_QUERY } from "@/sanity/lib/queries";
-import type { CaseStudyContent, Img } from "@/sanity/lib/content-types";
+import type { CaseStudyContent } from "@/sanity/lib/content-types";
 import { cardHref, ctaProps, getSettings, seoMetadata } from "@/sanity/lib/site";
+import { stegaClean } from "next-sanity";
 
 type Params = PageProps<"/[locale]/projects/[slug]">;
 
-/** Every case study with a page, by its slug in this language. */
+/** Every project with a page, by its slug in this language. */
 export async function generateStaticParams({ params }: { params: { locale: string } }) {
   const slugs = await getContent<{ ro: string; en: string }[]>(CASE_STUDY_SLUGS_QUERY, params.locale as Locale);
   return (slugs ?? []).map((s) => ({ slug: params.locale === "en" ? s.en : s.ro }));
@@ -51,8 +54,11 @@ const STAGES = [
 
 /** "Apartment, Oradea" → "Apartment": the hero already names the city beside the title. */
 function heroTitle(title: string, location: string | null) {
-  const suffix = `, ${location}`;
-  return location && title.endsWith(suffix) ? title.slice(0, -suffix.length) : title;
+  const suffix = `, ${stegaClean(location)}`;
+  const clean = stegaClean(title);
+  if (!location || !clean.endsWith(suffix)) return title;
+  // In the live preview the text ends with an invisible marker, which keeps it clickable
+  return clean.slice(0, -suffix.length) + title.slice(clean.length);
 }
 
 /**
@@ -85,13 +91,23 @@ export default async function CaseStudyPage({ params }: Params) {
       ...stage,
       text: content?.text,
       deliverables: content?.deliverables ?? [],
-      images: (content?.images ?? []).filter((img): img is Img => !!img?.src),
+      images: (content?.images ?? []).filter((img) => !!img.src),
     };
   }).filter((stage) => stage.text || stage.images.length || stage.deliverables.length);
 
   return (
     <PageShell>
       <AlternateSlugs slugs={page.slugs} />
+      <JsonLd
+        data={schemaMarkup({
+          href: (l) => caseStudyHref(l === "en" ? page.slugs.en : page.slugs.ro),
+          locale: locale as Locale,
+          title: page.title,
+          seo: page.seo,
+          settings,
+          project: page,
+        })}
+      />
 
       {/* 01 Photo with the name, city and services */}
       <ProjectHero title={heroTitle(page.title, page.location)} location={page.location} services={page.services ?? []} image={page.hero} />
@@ -119,7 +135,7 @@ export default async function CaseStudyPage({ params }: Params) {
       {page.next && <NextProject label={page.next.title} href={cardHref(page.next)} />}
 
       {/* 05 CTA (as on Residential) */}
-      <CtaConversation {...ctaProps(settings)} />
+      <CtaConversation {...ctaProps(null, settings)} />
     </PageShell>
   );
 }

@@ -106,9 +106,15 @@ export function StyleGuideTool() {
             {/* Header */}
             <Flex align="flex-end" justify="space-between" gap={4} wrap="wrap">
               <Stack gap={3}>
+                <Heading as="h1" size={4}>
+                  Style guide
+                </Heading>
+                <Text size={1} muted style={{ maxWidth: 560 }}>
+                  Generated from the website&apos;s design system ({`design-system/tokens.json`}). To change anything here, change the repo; this page follows. {TOKEN_RULE}
+                </Text>
                 <Flex align="center" gap={2}>
                   <Text size={1} muted>
-                    Brand reference · tokens v{TOKENS_VERSION}
+                    Tokens v{TOKENS_VERSION}
                   </Text>
                   <Badge fontSize={0} tone="primary" padding={2}>
                     <Flex align="center" gap={1}>
@@ -116,12 +122,6 @@ export function StyleGuideTool() {
                     </Flex>
                   </Badge>
                 </Flex>
-                <Heading as="h1" size={4}>
-                  Style guide
-                </Heading>
-                <Text size={1} muted style={{ maxWidth: 560 }}>
-                  Generated from the website&apos;s design system ({`design-system/tokens.json`}). To change anything here, change the repo; this page follows. {TOKEN_RULE}
-                </Text>
               </Stack>
               <Flex gap={2} wrap="wrap">
                 <Button icon={DownloadIcon} mode="ghost" text="tokens.json" onClick={downloadTokens} />

@@ -74,7 +74,8 @@
     "submit": "Send request",
     "sending": "Sending…",
     "thanks": "Thank you.",
-    "thanksText": "We’ll call you within one working day to talk about your {kind, select, onSite {site visit} other {project}}.",
+    "thanksText": "We’ll call you within one working day to talk about your project.",
+    "thanksTextOnSite": "We’ll call you within one working day to talk about your site visit.",
     "error": "Something went wrong. Please try again, or write to us at {email}."
   },
   "Footer": {

@@ -1,9 +1,11 @@
 import { defineArrayMember, defineField, defineType, type FieldDefinition } from "sanity";
+import { LocaleInput } from "../components/LocaleInput";
 
 /**
- * Field-level localization: every translatable field holds both languages,
- * side by side (`{ ro, en }`), so the owner writes Romanian and English in
- * the same place and reordering a list changes both at once.
+ * Field-level localization: every translatable field holds both languages
+ * (`{ ro, en }`), so reordering a list or picking an image changes both at
+ * once. The form shows one language at a time: the RO / EN switch in the top
+ * bar (../language.ts) decides which, for every field and for the preview.
  *
  * Romanian is the site's default language and is required wherever the
  * field is required; a missing English translation is a warning, so a
@@ -22,7 +24,8 @@ export const localeString = defineType({
   name: "localeString",
   title: "Text (RO + EN)",
   type: "object",
-  options: { columns: 2 },
+  options: { collapsible: false },
+  components: { input: LocaleInput },
   fields: LOCALES.map((l) => defineField({ name: l.id, title: l.title, type: "string" })),
   preview: { select: { title: "ro", subtitle: "en" } },
 });
@@ -31,16 +34,19 @@ export const localeText = defineType({
   name: "localeText",
   title: "Paragraph (RO + EN)",
   type: "object",
-  options: { columns: 2 },
+  options: { collapsible: false },
+  components: { input: LocaleInput },
   fields: LOCALES.map((l) => defineField({ name: l.id, title: l.title, type: "text", rows: 4 })),
   preview: { select: { title: "ro", subtitle: "en" } },
 });
 
-/** Rich text (Portable Text) per language. Stacked, since rich text needs the width. */
+/** Rich text (Portable Text) per language. */
 export const localeBlocks = defineType({
   name: "localeBlocks",
   title: "Rich text (RO + EN)",
   type: "object",
+  options: { collapsible: false },
+  components: { input: LocaleInput },
   fields: LOCALES.map((l) =>
     defineField({
       name: l.id,
@@ -66,6 +72,7 @@ export const localeBlocks = defineType({
               defineArrayMember({
                 name: "link",
                 type: "object",
+                options: { collapsible: false },
                 title: "Link",
                 fields: [
                   defineField({
@@ -88,7 +95,8 @@ export const localeSlug = defineType({
   name: "localeSlug",
   title: "URL (RO + EN)",
   type: "object",
-  options: { columns: 2 },
+  options: { collapsible: false },
+  components: { input: LocaleInput },
   fields: LOCALES.map((l) =>
     defineField({
       name: l.id,

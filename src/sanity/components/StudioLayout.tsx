@@ -1,9 +1,10 @@
 "use client";
 
 import { Badge, Box, Button, Card, Flex, Stack, Text } from "@sanity/ui";
-import type { LayoutProps, ToolMenuProps } from "sanity";
+import { useWorkspace, type LayoutProps, type ToolMenuProps } from "sanity";
 import { useRouter, useRouterState } from "sanity/router";
 import { NAVIGATION } from "../navigation";
+import { EditLanguageSwitch } from "./LanguageSwitch";
 
 const SIDEBAR_WIDTH = 232;
 
@@ -33,6 +34,8 @@ export function StudioLayout(props: LayoutProps) {
 
 function Sidebar() {
   const router = useRouter();
+  const { basePath } = useWorkspace();
+  const toolPath = (tool: string) => `${basePath === "/" ? "" : basePath}/${tool}`;
   const activeTool = useRouterState((state) => (typeof state.tool === "string" ? state.tool : undefined));
 
   return (
@@ -51,7 +54,7 @@ function Sidebar() {
               <Button
                 key={item.title}
                 as="a"
-                href={`/admin/${item.tool}`}
+                href={toolPath(item.tool!)}
                 mode="bleed"
                 justify="flex-start"
                 icon={item.icon}
@@ -60,7 +63,7 @@ function Sidebar() {
                 onClick={(event: React.MouseEvent) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
                   event.preventDefault();
-                  router.navigateUrl({ path: `/admin/${item.tool}` });
+                  router.navigateUrl({ path: toolPath(item.tool!) });
                 }}
               />
             ) : (
@@ -85,7 +88,7 @@ function Sidebar() {
   );
 }
 
-/** The top bar's tool tabs are replaced by the sidebar; the mobile drawer keeps them. */
+/** The sidebar replaces the top bar's tool tabs; the language switch takes their place. The mobile drawer keeps them. */
 export function StudioToolMenu(props: ToolMenuProps & { renderDefault: (p: ToolMenuProps) => React.JSX.Element }) {
-  return props.context === "sidebar" ? props.renderDefault(props) : null;
+  return props.context === "sidebar" ? props.renderDefault(props) : <EditLanguageSwitch />;
 }

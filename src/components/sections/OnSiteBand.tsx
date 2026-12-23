@@ -1,19 +1,18 @@
 import PageGuides from "@/components/elements/PageGuides";
 import Photo from "@/components/elements/Photo";
-import { TextLink } from "@/components/elements/links";
-import { ROUTES } from "@/i18n/links";
-import type { Img } from "@/sanity/lib/content-types";
+import ActionLink from "@/components/elements/ActionLink";
+import type { Img, SectionButton } from "@/sanity/lib/content-types";
 
-/** On-site consultancy over a full-width photo: a large title, a short text and the link to its page (Residential). */
+/** On-site consultancy over a full-width photo: a large title, a short text and the button (Residential). */
 export default function OnSiteBand({
   title,
   text,
-  ctaLabel,
+  button,
   image,
 }: {
   title: string;
   text?: string | null;
-  ctaLabel?: string | null;
+  button?: SectionButton | null;
   image?: Img | null;
 }) {
   return (
@@ -33,7 +32,10 @@ export default function OnSiteBand({
         </h2>
         <div data-stagger className="col-span-12 flex max-w-[320px] flex-col gap-space-lg text-on-dark lg:col-span-3 lg:col-start-10">
           <p className="type-link-list">{text}</p>
-          <TextLink href={ROUTES.onSite}>{ctaLabel}</TextLink>
+          {/* On the photo, a filled button is light */}
+          <div className="tone-dark">
+            <ActionLink button={button} />
+          </div>
         </div>
       </div>
     </section>

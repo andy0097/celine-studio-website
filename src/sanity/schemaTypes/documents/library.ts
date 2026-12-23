@@ -2,10 +2,11 @@ import { CommentIcon } from "@sanity/icons/Comment";
 import { HelpCircleIcon } from "@sanity/icons/HelpCircle";
 import { UserIcon } from "@sanity/icons/User";
 import { defineField, defineType } from "sanity";
+import { image } from "../fields";
 import { localized } from "../localized";
 
 /**
- * Shared content referenced from pages and case studies: testimonials,
+ * Shared content the sections and projects link to: testimonials,
  * FAQ and the team. Edited once, used wherever they are referenced.
  */
 
@@ -26,11 +27,11 @@ export const testimonial = defineType({
     localized("project", "Who and what", {
       description: "e.g. “Homeowner | Residential — Living room, Oradea” or “Owner, Street Coffee — Oradea”.",
     }),
-    defineField({ name: "caseStudy", title: "Case study", type: "reference", to: [{ type: "caseStudy" }] }),
-    defineField({ name: "image", type: "figure", description: "Shown beside the quote on the home and HORECA pages." }),
+    defineField({ name: "caseStudy", title: "Project", type: "reference", to: [{ type: "caseStudy" }] }),
+    image("image", "Image", { description: "Shown beside the quote on the home and HORECA pages." }),
   ],
   preview: {
-    select: { title: "clientName", subtitle: "quote.ro", media: "image.photo.image" },
+    select: { title: "clientName", subtitle: "quote.ro", media: "image.image" },
   },
 });
 
@@ -42,7 +43,7 @@ export const FAQ_TOPICS = [
 
 export const faq = defineType({
   name: "faq",
-  title: "FAQ",
+  title: "Question",
   type: "document",
   icon: HelpCircleIcon,
   fields: [
@@ -53,7 +54,7 @@ export const faq = defineType({
       type: "array",
       of: [{ type: "string" }],
       options: { list: FAQ_TOPICS, layout: "grid" },
-      description: "For finding it; each page picks its own questions and their order.",
+      description: "For finding it; each section picks its own questions and their order.",
     }),
   ],
   preview: { select: { title: "question.ro", subtitle: "answer.ro" } },
@@ -68,7 +69,7 @@ export const teamMember = defineType({
     defineField({ name: "name", type: "string", validation: (rule) => rule.required() }),
     localized("role", "Role", { required: true }),
     localized("bio", "Bio", { kind: "text" }),
-    defineField({ name: "portrait", type: "figure", description: "Optional; the initial is shown until there is one." }),
+    image("portrait", "Portrait", { description: "Optional; the initial is shown until there is one." }),
   ],
-  preview: { select: { title: "name", subtitle: "role.ro", media: "portrait.photo.image" } },
+  preview: { select: { title: "name", subtitle: "role.ro", media: "portrait.image" } },
 });

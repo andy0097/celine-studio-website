@@ -1,5 +1,6 @@
 import { CaseIcon } from "@sanity/icons/Case";
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { ALL_FIELDS_GROUP, defineField, defineType } from "sanity";
+import { image, images, OUTLINE } from "../fields";
 import { localized } from "../localized";
 
 export const CATEGORIES = [
@@ -23,29 +24,37 @@ export const projectStage = defineType({
       type: "localeStringList",
       description: "Optional. What the client received, e.g. “Plan de mobilare”. Shown as 01, 02, 03… under the text.",
     }),
-    defineField({
-      name: "images",
-      title: "Images",
-      type: "array",
-      of: [defineArrayMember({ type: "figure" })],
-      description: "Any number, in two columns: the first goes left, the second right, and so on. Give each a short caption, without a number: “FIG. 01 —” is added by the page.",
+    images("images", "Images", {
+      description: "Any number, in two columns: the first goes left, the second right, and so on. Each brings its own short description and drawing.",
     }),
   ],
 });
 
-/* ---------- Case study ---------- */
+/* ---------- Project ---------- */
+
+OUTLINE.caseStudy = [
+  { title: "Overview", path: "title" },
+  { title: "Opening photo", path: "hero" },
+  { title: "Concept", path: "stages.concept" },
+  { title: "Planning", path: "stages.planning" },
+  { title: "Renderings", path: "stages.renderings" },
+  { title: "Execution", path: "stages.execution" },
+  { title: "Testimonial & next project", path: "testimonial" },
+  { title: "Search & sharing", path: "seo" },
+];
 
 export const caseStudy = defineType({
   name: "caseStudy",
-  title: "Case study",
+  title: "Project",
   type: "document",
   icon: CaseIcon,
   groups: [
+    { ...ALL_FIELDS_GROUP, hidden: true },
     { name: "overview", title: "Overview", default: true },
-    { name: "hero", title: "Hero" },
+    { name: "hero", title: "Opening photo" },
     { name: "stages", title: "Stages" },
     { name: "gallery", title: "List photos" },
-    { name: "story", title: "Testimonial & next" },
+    { name: "story", title: "Testimonial & next project" },
     { name: "seo", title: "Search & sharing" },
   ],
   fields: [
@@ -79,14 +88,11 @@ export const caseStudy = defineType({
     localized("kind", "Kind of venue", { group: "overview", description: "HORECA only: the tag on the HORECA page, e.g. “Cafenea”." }),
     localized("location", "City", { group: "overview", description: "Only the city, e.g. “Oradea”. Also shown over the hero photo." }),
     defineField({ name: "year", type: "number", group: "overview", validation: (rule) => rule.integer().min(2000).max(2100) }),
-    defineField({ name: "area", type: "string", group: "overview", description: "e.g. “120 m²”." }),
-    defineField({
-      name: "cover",
-      title: "Cover image",
-      type: "figure",
+    image("cover", "Cover image", { group: "overview", required: true, description: "Used in lists, on the home page and, without a tall photo, on the HORECA page." }),
+    image("tallPhoto", "Tall photo", {
       group: "overview",
-      description: "Used in lists, the home categories and, without a tall photo, the HORECA page.",
-      validation: (rule) => rule.required(),
+      hidden: ({ document }) => document?.category !== "horeca",
+      description: "HORECA only: the full-height photo on the HORECA page. Empty = the cover.",
     }),
     defineField({
       name: "hasPage",
@@ -94,12 +100,12 @@ export const caseStudy = defineType({
       type: "boolean",
       group: "overview",
       initialValue: true,
-      description: "Off while the case study is still being written: lists show it without a link (“Case study soon”).",
+      description: "Off while the project is still being written: lists show it without a link (“Case study soon”).",
     }),
 
-    /* Hero: photo with the title, city and services over it */
+    /* Opening: photo with the title, city and services over it */
     localized("lead", "Lead", { kind: "text", group: "seo", description: "One line about the project, for search results." }),
-    defineField({ name: "hero", title: "Hero image", type: "figure", group: "hero", validation: (rule) => rule.required() }),
+    image("hero", "Opening photo", { group: "hero", required: true }),
     defineField({
       name: "services",
       title: "Services",
@@ -112,6 +118,7 @@ export const caseStudy = defineType({
     defineField({
       name: "stages",
       type: "object",
+      options: { collapsible: false },
       group: "stages",
       fields: [
         defineField({ name: "concept", title: "Concept", type: "projectStage" }),
@@ -122,26 +129,7 @@ export const caseStudy = defineType({
     }),
 
     /* Photos beside the cover in the Residential project list */
-    defineField({
-      name: "gallery",
-      title: "List photos",
-      type: "array",
-      description: "The first three open next to the project on the Residential page.",
-      group: "gallery",
-      of: [
-        defineArrayMember({
-          name: "galleryItem",
-          type: "object",
-          fields: [
-            defineField({ name: "image", type: "figure", validation: (rule) => rule.required() }),
-          ],
-          preview: {
-            select: { title: "image.photo.name", subtitle: "image.caption.ro", media: "image.photo.image" },
-            prepare: ({ title, subtitle, media }) => ({ title: title ?? "Image", subtitle, media }),
-          },
-        }),
-      ],
-    }),
+    images("gallery", "List photos", { group: "gallery", description: "The first ones open next to the project on the Residential page." }),
 
     /* After the stages */
     defineField({
@@ -168,7 +156,7 @@ export const caseStudy = defineType({
     { title: "Newest", name: "yearDesc", by: [{ field: "year", direction: "desc" }] },
   ],
   preview: {
-    select: { title: "title.ro", category: "category", number: "number", media: "cover.photo.image" },
+    select: { title: "title.ro", category: "category", number: "number", media: "cover.image" },
     prepare: ({ title, category, number, media }) => ({
       title,
       subtitle: [category === "horeca" ? "HORECA" : "Residential", number].filter(Boolean).join(" · "),

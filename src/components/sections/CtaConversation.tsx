@@ -1,21 +1,24 @@
 import SectionBorder from "@/components/layout/SectionBorder";
-import { ButtonLink } from "@/components/elements/links";
+import ActionLink from "@/components/elements/ActionLink";
 import Lines from "@/components/elements/Lines";
-import { ROUTES } from "@/i18n/links";
+import type { SectionButton } from "@/sanity/lib/content-types";
 
 /**
- * Closing CTA used on every inner page: the invitation inside a dashed
+ * Closing CTA of almost every page: the invitation inside a dashed
  * rectangle, itself framed by the page guides and section lines. Below lg the
  * rectangle spans the page margins and grows with its text; from lg it keeps
  * the design's proportions (800 × 380 in a 1440 × 760 frame). On scroll it
  * grows towards you (PageMotion, [data-cta]).
  */
 export default function CtaConversation({
-  title = "It all starts with a conversation.",
-  cta = "Book a free consultation",
+  title,
+  text,
+  button,
 }: {
-  title?: string;
-  cta?: string;
+  /** New lines are kept. */
+  title: string;
+  text?: string | null;
+  button: SectionButton | null;
 }) {
   return (
     <section
@@ -40,10 +43,13 @@ export default function CtaConversation({
         <h2 id="cta-title" data-lines className="type-heading relative">
           <Lines text={title} />
         </h2>
+        {text && (
+          <p data-fade className="type-link-list relative max-w-[420px] text-pretty">
+            {text}
+          </p>
+        )}
         <div data-cta-button className="relative max-w-full">
-          <ButtonLink href={ROUTES.book} className="max-w-full">
-            {cta}
-          </ButtonLink>
+          <ActionLink button={button} fallback="primary" className="max-w-full" />
         </div>
       </div>
     </section>

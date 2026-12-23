@@ -33,7 +33,17 @@ const INSET = "max(var(--page-margin), calc((100vw - var(--content-max)) / 2))";
  * it and wipes its photo in over the previous one. Below the lg breakpoint
  * every project is simply shown open, under its own photo.
  */
-export default function ProjectShowcase({ title, projects }: { /** Section name for screen readers. */ title: string; projects: ShowcaseProject[] }) {
+export default function ProjectShowcase({
+  title,
+  projects,
+  fig,
+}: {
+  /** Section name for screen readers. */
+  title: string;
+  projects: ShowcaseProject[];
+  /** FIG. number of the photo. */
+  fig: number;
+}) {
   const t = useTranslations("Common");
   // `previous` stays under the new photo while that one wipes in
   const [{ active, previous }, setState] = useState({ active: 0, previous: 0 });
@@ -78,7 +88,7 @@ export default function ProjectShowcase({ title, projects }: { /** Section name 
               );
             })}
           </div>
-          <Caption number={1} text={projects[active]?.image?.caption} className="pl-[var(--inset)]" />
+          <Caption number={fig} text={projects[active]?.image?.caption} className="pl-[var(--inset)]" />
         </figure>
       </div>
 

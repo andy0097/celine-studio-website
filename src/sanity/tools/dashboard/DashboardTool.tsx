@@ -3,8 +3,9 @@
 import { LaunchIcon } from "@sanity/icons/Launch";
 import { Badge, Box, Card, Container, Flex, Grid, Heading, Stack, Text } from "@sanity/ui";
 import type { ComponentType } from "react";
-import { useCurrentUser } from "sanity";
+import { useCurrentUser, useWorkspace } from "sanity";
 import { useRouter } from "sanity/router";
+import { siteUrl } from "../../env";
 import { NAVIGATION } from "../../navigation";
 
 type Area = { title: string; description: string; icon: ComponentType; tool?: string; href?: string };
@@ -15,6 +16,8 @@ const AREAS: Area[] = NAVIGATION.flatMap((group) => group.items).filter((item) =
 export function DashboardTool() {
   const user = useCurrentUser();
   const router = useRouter();
+  const { basePath } = useWorkspace();
+  const toolPath = (tool: string) => `${basePath === "/" ? "" : basePath}/${tool}`;
   const firstName = user?.name?.split(" ")[0];
 
   return (
@@ -23,14 +26,11 @@ export function DashboardTool() {
         <Stack gap={5}>
           <Flex align="flex-end" justify="space-between" gap={4} wrap="wrap">
             <Stack gap={3}>
-              <Text size={1} muted>
-                Celine Studio admin
-              </Text>
               <Heading as="h1" size={4}>
                 {firstName ? `Hello, ${firstName}` : "Hello"}
               </Heading>
             </Stack>
-            <Card as="a" href="/" target="_blank" rel="noreferrer" padding={3} radius={2} tone="default" border>
+            <Card as="a" href={siteUrl || "/"} target="_blank" rel="noreferrer" padding={3} radius={2} tone="default" border>
               <Flex align="center" gap={2}>
                 <Text size={1}>View website</Text>
                 <Text size={1}>
@@ -47,10 +47,10 @@ export function DashboardTool() {
               const linkProps = area.tool
                 ? {
                     as: "a" as const,
-                    href: `/admin/${area.tool}`,
+                    href: toolPath(area.tool!),
                     onClick: (event: React.MouseEvent) => {
                       event.preventDefault();
-                      router.navigateUrl({ path: `/admin/${area.tool}` });
+                      router.navigateUrl({ path: toolPath(area.tool!) });
                     },
                   }
                 : area.href

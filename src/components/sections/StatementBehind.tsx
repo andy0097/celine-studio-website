@@ -36,8 +36,8 @@ export default function StatementBehind({
   points: string[];
   /** Rendered first inside the section, e.g. a SectionBorder. */
   border?: ReactNode;
-  /** What scrolls up over the statement. */
-  children: ReactNode;
+  /** What scrolls up over the statement; without it the statement scrolls normally. */
+  children?: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
 
@@ -80,7 +80,7 @@ export default function StatementBehind({
       style={{ "--s-delay": `calc(${OVER_HEADLINE_DELAY} + ${EXTRA_HOLD})` } as CSSProperties}
     >
       {border}
-      <section aria-labelledby={`${id}-title`} className="pt-space-5xl desktop:sticky desktop:top-0 desktop:h-svh desktop:pt-[11svh]">
+      <section aria-labelledby={`${id}-title`} className={`pt-space-5xl ${children ? "desktop:sticky desktop:top-0 desktop:h-svh desktop:pt-[11svh]" : "pb-space-5xl"}`}>
         <div className="container-page grid-12 gap-y-space-lg">
           {/* Also sized by the screen's height, so the text below it fits */}
           <h2
@@ -103,7 +103,7 @@ export default function StatementBehind({
           </div>
         </div>
       </section>
-      <div className="relative z-10 mt-space-4xl desktop:mt-[var(--s-delay)]">{children}</div>
+      {children && <div className="relative z-10 mt-space-4xl desktop:mt-[var(--s-delay)]">{children}</div>}
     </div>
   );
 }

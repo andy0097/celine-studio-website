@@ -5,7 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 import { drawInCard } from "./overHeadline";
-import { revealLines } from "./revealLines";
+import { isEditable, revealLines } from "./revealLines";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -82,6 +82,7 @@ export default function PageMotion() {
 
     q("[data-intro-lines]").forEach((el, i) => {
       gsap.set(el, { autoAlpha: 1 });
+      if (isEditable(el)) return;
       SplitText.create(el, {
         type: "lines",
         mask: "lines",

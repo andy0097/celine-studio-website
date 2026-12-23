@@ -8,13 +8,14 @@ export function objectPosition(img: Pick<Img, "hotspot"> | null | undefined) {
 }
 
 /** A library image as the site's image components take it; null when it has no file. */
-export function toImage(img: Img | null | undefined, options: { decorative?: boolean } = {}): SketchImageData | null {
+export function toImage(img: Img | null | undefined): SketchImageData | null {
   if (!img?.src) return null;
   return {
     src: img.src,
-    alt: options.decorative ? "" : (img.alt ?? ""),
+    alt: img.alt ?? "",
     position: objectPosition(img),
     sketch: img.sketch ?? undefined,
+    edit: img.edit,
   };
 }
 

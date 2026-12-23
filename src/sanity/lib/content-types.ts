@@ -1,14 +1,36 @@
+import type { StaticPathname } from "@/i18n/routing";
+
 /** Result shapes of the queries in queries.ts (what the components receive). */
 
-export type Img = {
+/** In the live preview, the `data-sanity` value that opens this field when it is clicked (see edit.ts). */
+type Editable = { edit?: string };
+
+/** An image of the library. */
+export type Img = Editable & {
   src: string | null;
   alt: string | null;
   sketch: string | null;
   hotspot: { x: number; y: number } | null;
+  /** Its short description, after the FIG. number. */
   caption: string | null;
   /** Width / height of the file. */
   ratio?: number | null;
 };
+export type ImgItem = Img & { _key: string };
+
+export type SectionButton = { label: string | null; page: StaticPathname | null; style: "primary" | "secondary" | null };
+export type Background = "cream" | "stone" | "dark";
+export type Side = "left" | "right";
+
+/** What every section of a page has. */
+export type SectionFields = Editable & {
+  visible: boolean;
+  background: Background | null;
+  headline: string | null;
+  subheadline: string | null;
+  button: SectionButton | null;
+};
+type Section<T = unknown> = (SectionFields & T) | null;
 
 export type CaseStudyCard = {
   _id: string;
@@ -20,11 +42,14 @@ export type CaseStudyCard = {
   location: string | null;
   year: number | null;
   hasPage: boolean;
-  image: Img | null;
+  cover: Img | null;
 };
 
-/** A case study card plus its first gallery images (Residential project rows). */
-export type CaseStudyRow = CaseStudyCard & { gallery: (Img | null)[] | null };
+/** A project card plus its first list photos (Residential project rows). */
+export type CaseStudyRow = CaseStudyCard & { gallery: Img[] | null };
+
+/** A project card as the HORECA page shows it. */
+export type CaseStudyVenue = CaseStudyCard & { kind: string | null; tallPhoto: Img | null };
 
 export type Testimonial = {
   _id: string;
@@ -35,17 +60,24 @@ export type Testimonial = {
   image: Img | null;
 };
 
-export type FaqItem = { q: string; a: string };
-export type Titled = { title: string; text: string | null };
-export type Seo = { title: string | null; description: string | null; image: string | null } | null;
-/** A case study a slide or venue links to (`p`: it has its own page). */
-export type CaseLink = { s: string; p: boolean } | null;
+export type FaqItem = { _id: string; question: string; answer: string };
+export type Titled = { _key: string; title: string; text: string | null };
+export type Seo = {
+  title: string | null;
+  description: string | null;
+  image: string | null;
+  noIndex: boolean | null;
+  schemaMarkup: string | null;
+} | null;
+
+type Page = { _id: string; _type: string; seo: Seo };
+type FaqSection = Section<{ limit: number | null; items: FaqItem[] | null }>;
+type QuotesSection = Section<{ limit: number | null; items: Testimonial[] | null }>;
+type HeroSection<T = unknown> = Section<{ image: Img | null } & T>;
 
 export type Settings = {
   contact: { email: string; phone: string | null; address: string | null } | null;
-  services: Titled[] | null;
-  onSite: { duration: string | null; fee: string | null } | null;
-  cta: { title: string; buttonLabel: string } | null;
+  cta: Section;
   footer: {
     projects: CaseStudyCard[] | null;
     tagline: string | null;
@@ -56,86 +88,86 @@ export type Settings = {
   seo: Seo;
 };
 
-export type HomeContent = {
-  hero: {
-    tagline: string | null;
-    ctaLabel: string | null;
-    slides: { _key: string; title: string; location: string | null; image: Img | null; panel: Img | null; slug: CaseLink }[] | null;
-  } | null;
-  categories: { residential: CaseStudyCard[] | null; horeca: CaseStudyCard[] | null } | null;
-  customElements: { title: string | null; items: { _key: string; title: string; image: Img | null }[] | null } | null;
-  process: { title: string | null; paragraphs: string[] | null; ctaLabel: string | null; image: Img | null } | null;
-  testimonials: { title: string | null; items: Testimonial[] | null } | null;
-  seo: Seo;
+export type HomeContent = Page & {
+  hero: Section<{
+    slides:
+      | {
+          _key: string;
+          title: string;
+          location: string | null;
+          image: Img | null;
+          panel: Img | null;
+          project: { slug: string; hasPage: boolean } | null;
+        }[]
+      | null;
+  }>;
+  customElements: Section<{ items: { _key: string; title: string; image: Img | null }[] | null }>;
+  projects: Section<{ residential: CaseStudyCard[] | null; horeca: CaseStudyCard[] | null }>;
+  process: Section<{ paragraphs: string[] | null; image: Img | null }>;
+  testimonials: QuotesSection;
+  cta: Section;
 };
 
-export type ResidentialContent = {
-  hero: { title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
-  projects: { title: string | null; items: CaseStudyRow[] | null } | null;
-  onSite: { title: string; text: string | null; ctaLabel: string | null; image: Img | null } | null;
-  testimonial: Testimonial | null;
-  seo: Seo;
+export type ResidentialContent = Page & {
+  hero: HeroSection;
+  projects: Section<{ limit: number | null; items: CaseStudyRow[] | null }>;
+  testimonial: Section<{ item: Testimonial | null }>;
+  onSite: Section<{ image: Img | null }>;
+  cta: Section;
 };
 
-/** A project on the HORECA page: its case study, with what kind of venue it is and an optional tall photo. */
-export type HorecaProject = { _key: string; image: Img | null; project: CaseStudyCard & { kind: string | null } };
-
-export type HorecaContent = {
-  hero: { title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
-  projects: HorecaProject[] | null;
-  numbers: { title: string | null } | null;
-  timeline: { title: string | null; steps: ({ _key: string } & Titled)[] | null } | null;
-  testimonial: Testimonial | null;
-  cta: { title: string | null; buttonLabel: string | null } | null;
-  seo: Seo;
+export type HorecaContent = Page & {
+  hero: HeroSection;
+  projects: Section<{ items: CaseStudyVenue[] | null }>;
+  numbers: Section;
+  timeline: Section<{ steps: Titled[] | null }>;
+  testimonial: Section<{ imageSide: Side | null; item: Testimonial | null }>;
+  cta: Section;
 };
 
-export type ProcessContent = {
-  hero: { title: string; intro: string | null; note: string | null; ctaLabel: string | null } | null;
-  steps: { _key: string; title: string; text: string | null; receive: string[] | null; image: Img | null }[] | null;
-  services: { title: string | null } | null;
-  faq: { title: string | null; items: FaqItem[] | null } | null;
-  seo: Seo;
+export type ProcessContent = Page & {
+  hero: Section;
+  steps: Section<{ items: { _key: string; title: string; text: string | null; receive: string[] | null; image: Img | null }[] | null }>;
+  services: Section<{ items: string[] | null; photos: ImgItem[] | null }>;
+  faq: FaqSection;
+  cta: Section;
 };
 
-export type StudioContent = {
-  hero: { title: string; intro: string | null; image: Img | null; since: string | null } | null;
-  philosophy: { title: string | null; intro: string | null; principles: Titled[] | null } | null;
-  work: { title: string | null; images: { _key: string; tall: boolean | null; image: Img | null }[] | null; ctaLabel: string | null } | null;
-  team: {
-    title: string | null;
-    members: { _id: string; name: string; role: string | null; bio: string | null; portrait: Img | null }[] | null;
-  } | null;
-  seo: Seo;
+export type StudioContent = Page & {
+  hero: HeroSection<{ since: string | null }>;
+  philosophy: Section<{ principles: string[] | null }>;
+  work: Section<{ images: { _key: string; tall: boolean | null; image: Img | null }[] | null }>;
+  team: Section<{ items: { _id: string; name: string; role: string | null; bio: string | null; portrait: Img | null }[] | null }>;
+  cta: Section;
 };
 
-export type OnSiteContent = {
-  hero: { title: string; intro: string | null; ctaLabel: string | null; image: Img | null } | null;
-  visit: { title: string; steps: Titled[] | null } | null;
-  faq: { title: string | null; items: FaqItem[] | null } | null;
-  seo: Seo;
+export type OnSiteContent = Page & {
+  hero: HeroSection;
+  visit: Section<{ duration: string | null; fee: string | null; steps: Titled[] | null }>;
+  faq: FaqSection;
+  cta: Section;
 };
 
-export type BookContent = {
-  hero: { title: string; intro: string | null; image: Img | null } | null;
-  testimonials: Testimonial[] | null;
-  faq: { title: string | null; items: FaqItem[] | null } | null;
-  seo: Seo;
+export type BookContent = Page & {
+  hero: HeroSection<{ imageSide: Side | null }>;
+  testimonials: QuotesSection;
+  faq: FaqSection;
 };
 
 /** Portable Text, rendered with @portabletext/react (next-sanity re-exports it). */
 export type Blocks = { _key: string; _type: string; [k: string]: unknown }[];
 
-export type PrivacyContent = {
-  title: string;
-  updated: string | null;
-  sections: { _key: string; title: string; anchor: string | null; body: Blocks | null }[] | null;
-  note: string | null;
-  seo: Seo;
+export type PrivacyContent = Page & {
+  text: {
+    headline: string;
+    updated: string | null;
+    chapters: { _key: string; title: string; anchor: string | null; body: Blocks | null }[] | null;
+    note: string | null;
+  } | null;
 };
 
-/** One stage of a case study (Concept, Planning, Renderings, Execution). */
-export type CaseStudyStage = { text: string | null; deliverables: string[] | null; images: (Img | null)[] | null };
+/** One stage of a project (Concept, Planning, Renderings, Execution). */
+export type CaseStudyStage = { text: string | null; deliverables: string[] | null; images: ImgItem[] | null };
 
 export type CaseStudyContent = CaseStudyCard & {
   slugs: { ro: string; en: string };

@@ -4,6 +4,7 @@ import gsap from "gsap";
 import PageGuides from "@/components/elements/PageGuides";
 import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 import { drawInCard } from "@/components/motion/overHeadline";
+import type { SectionButton } from "@/sanity/lib/content-types";
 import CardsOverHeadline, { CARD_ITEM, HeadlineCardImage } from "./CardsOverHeadline";
 
 /** A client quote on the home page (homePage.testimonials in Sanity). */
@@ -36,11 +37,23 @@ function motion(q: gsap.utils.SelectorFunc, section: HTMLElement) {
  * over the headline (CardsOverHeadline). Left cards on columns 1–5, right
  * cards on 8–12, each 30px in from the content edge (as in Custom elements).
  */
-export default function Testimonials({ title, items }: { title: string; items: HomeTestimonial[] }) {
+export default function Testimonials({
+  title,
+  text,
+  button,
+  items,
+}: {
+  title: string;
+  text?: string | null;
+  button?: SectionButton | null;
+  items: HomeTestimonial[];
+}) {
   return (
     <CardsOverHeadline
       id="testimonials"
       title={title}
+      text={text}
+      button={button}
       className="bg-surface"
       listClassName="grid-12"
       before={<PageGuides border={{ "data-t-guide": "h" }} />}

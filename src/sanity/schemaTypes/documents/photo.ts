@@ -1,12 +1,13 @@
 import { ImageIcon } from "@sanity/icons/Image";
 import { defineField, defineType } from "sanity";
+import { DrawingInput } from "../../components/DrawingInput";
 import { localized } from "../localized";
 
 /**
- * The image library. Each image is stored once with its paired sketch (the
- * line drawing at the same framing, wiped in on hover) and alt text in both
- * languages; pages and case studies reference it, so the alt text and the
- * sketch follow the image everywhere it is used.
+ * The image library. Each image is stored once, with its short description
+ * (after "FIG. 01" under the photo), its drawing (the same view as a line
+ * drawing, shown on hover) and its alt text; sections and projects link to
+ * it, so all of these follow the image everywhere it is used.
  */
 export const photo = defineType({
   name: "photo",
@@ -15,13 +16,6 @@ export const photo = defineType({
   icon: ImageIcon,
   fields: [
     defineField({
-      name: "name",
-      title: "Name",
-      type: "string",
-      description: "For finding it in the library, e.g. “Apartment Oradea — kitchen”.",
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
       name: "image",
       title: "Photo",
       type: "image",
@@ -29,16 +23,26 @@ export const photo = defineType({
       description: "Set the focus point (hotspot) so crops keep the subject.",
       validation: (rule) => rule.required(),
     }),
+    localized("description", "Short description", {
+      description: "Shown under the photo, after its number: “FIG. 01 — Kitchen, oak arch”. A few words, without the number.",
+    }),
     defineField({
       name: "sketch",
-      title: "Sketch",
+      title: "Drawing",
       type: "image",
-      description:
-        "The line drawing of the same view. Must match the photo's framing so the hover wipe lines up. Leave empty until it exists.",
+      components: { input: DrawingInput },
+      description: "The same view as a line drawing, shown when the pointer is over the photo. It must have the photo’s framing. Empty = no hover.",
     }),
     localized("alt", "Alt text", {
       required: true,
-      description: "What the photo shows, for screen readers and search. Leave decorative images' alt empty on the page, not here.",
+      description: "What the photo shows, for screen readers and Google.",
+    }),
+    defineField({
+      name: "name",
+      title: "Name in the library",
+      type: "string",
+      description: "For finding it, e.g. “Apartment Oradea — kitchen”. Not shown on the site.",
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "project",
@@ -49,10 +53,10 @@ export const photo = defineType({
     }),
   ],
   preview: {
-    select: { title: "name", alt: "alt.ro", media: "image", sketch: "sketch.asset._ref" },
-    prepare: ({ title, alt, media, sketch }) => ({
+    select: { title: "name", description: "description.ro", media: "image", sketch: "sketch.asset._ref" },
+    prepare: ({ title, description, media, sketch }) => ({
       title,
-      subtitle: [sketch ? "With sketch" : "No sketch yet", alt].filter(Boolean).join(" · "),
+      subtitle: [sketch ? "With drawing" : "No drawing yet", description].filter(Boolean).join(" · "),
       media,
     }),
   },

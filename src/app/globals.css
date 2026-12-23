@@ -78,6 +78,30 @@
 }
 
 /* Dotted lines (4 / 4, 1px). Drawn as backgrounds so they can scale on. */
+/*
+ * Section backgrounds (components/layout/Section): inside a tone the colour
+ * tokens change places, so text, lines and buttons follow the background.
+ * The --base-* copies keep the originals reachable.
+ */
+:root {
+  --base-surface: var(--color-surface);
+  --base-surface-alt: var(--color-surface-alt);
+  --base-ink: var(--color-ink);
+}
+@utility tone-stone {
+  --color-surface: var(--base-surface-alt);
+  --color-surface-alt: var(--base-surface);
+}
+@utility tone-dark {
+  --color-surface: var(--base-ink);
+  --color-surface-alt: color-mix(in srgb, var(--base-surface) 14%, var(--base-ink));
+  --color-ink: var(--base-surface);
+  --color-ink-muted: color-mix(in srgb, var(--base-surface) 70%, transparent);
+  --color-ink-subtle: color-mix(in srgb, var(--base-surface) 50%, transparent);
+  --color-on-dark: var(--base-ink);
+  --color-line: var(--color-line-on-dark);
+}
+
 /* Override the colour with [--guide-color:var(--color-line-on-dark)] etc. */
 @utility guide-v {
   width: var(--stroke-hairline);

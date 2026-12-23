@@ -12,7 +12,7 @@
  * Placeholders (XX values, team, venues, FAQ drafts) are marked as in the design.
  * Romanian is a draft to review with Celine (decision 0.3).
  */
-import { fig, img, item, key, L, lines, ref, refItem, richText, slugs, type Doc, type SeedAsset } from "./helpers";
+import { button, img, item, L, lines, ref, refItem, richText, slugs, type Doc, type Loc, type SeedAsset } from "./helpers";
 
 /* ---------- Image files (public/) ---------- */
 
@@ -52,11 +52,43 @@ export const SEED_ASSETS: SeedAsset[] = Object.values(A);
 
 /* ---------- Image library (photo documents) ---------- */
 
+/** The short description of each image: shown after its FIG. number wherever the image appears. */
+const DESCRIPTIONS: Record<string, Loc> = {
+  "photo-living-room": L("Living, Apartament Oradea", "Living room, Apartment Oradea"),
+  "photo-living-room-sketch": L("Living, schiță de concept", "Living room, concept sketch"),
+  "photo-living-room-panel": L("Living, schiță", "Living room, sketch"),
+  "photo-kitchen": L("Bucătărie, arcadă din stejar", "Kitchen, oak arch"),
+  "photo-kitchen-panel": L("Mobilier de bucătărie, detaliu", "Kitchen joinery, detail"),
+  "photo-dining": L("Dining, bibliotecă arcuită din stejar", "Dining area, arched oak shelving"),
+  "photo-dining-panel": L("Rafturi arcuite, detaliu", "Arched shelving, detail"),
+  "photo-bathroom": L("Baie, oglindă iluminată și marmură", "Bathroom, backlit mirror and marble"),
+  "photo-lighting": L("Corp de iluminat din oțel brunat", "Blackened steel light fixture"),
+  "photo-kitchen-joinery": L("Mobilier de bucătărie, stejar", "Kitchen joinery, oak"),
+  "photo-staircase": L("Scară curbă, tencuială și stejar", "Curved staircase, plaster and oak"),
+  "photo-street-coffee-bar": L("Barul, stejar și oțel brunat", "The bar, oak and blackened steel"),
+  "photo-pizza-lab-seating": L("Mese lângă fereastră, Pizza Lab", "Tables by the window, Pizza Lab"),
+  "photo-pizza-lab-counter": L("Bar curbat din inox", "Curved steel counter"),
+  "photo-pizza-lab-owners": L("Proprietarii, Pizza Lab", "The owners, Pizza Lab"),
+  "photo-bathroom-sketch": L("Baie, schiță de concept", "Bathroom, concept sketch"),
+  "photo-kitchen-arch": L("Bucătărie, randare", "Kitchen, render"),
+  "photo-living-dining": L("Living deschis spre dining, randare", "Living room open to the dining area, render"),
+  "photo-dining-living": L("Dining și living, randare", "Dining and living room, render"),
+  "photo-living-window": L("Living, draperii și măsuță din lemn", "Living room, curtains and wooden table"),
+  "photo-street-coffee-shelves-bar": L("Rafturile luminate de lângă bar", "Lit shelves beside the bar"),
+  "photo-street-coffee-bench": L("Banca ondulată cu jardinieră", "Curved bench with planter"),
+  "photo-street-coffee-shelving": L("Raft cu nișe din stejar", "Shelving with oak niches"),
+  "photo-street-coffee-machine": L("Espressorul, sub corpul de iluminat", "Espresso machine under the light fixture"),
+  "photo-street-coffee-menu": L("Meniul și rafturile din stejar", "The menu and the oak shelves"),
+  "photo-sample-floor-plan": L("Plan de mobilare, exemplu", "Furniture plan, sample"),
+  "photo-sample-lighting-plan": L("Plan de iluminat, exemplu", "Lighting plan, sample"),
+  "photo-sample-elevation": L("Desfășurată de bucătărie, exemplu", "Kitchen elevation, sample"),
+};
+
 function photo(
   id: string,
   name: string,
   asset: SeedAsset,
-  alt: { ro: string; en: string },
+  alt: Loc,
   options: { sketch?: SeedAsset; hotspot?: { x: number; y: number }; project?: string } = {},
 ): Doc {
   return {
@@ -65,6 +97,7 @@ function photo(
     name,
     image: img(asset, options.hotspot),
     ...(options.sketch ? { sketch: img(options.sketch) } : {}),
+    description: DESCRIPTIONS[id],
     alt,
     ...(options.project ? { project: ref(options.project) } : {}),
   };
@@ -224,7 +257,7 @@ const testimonials: Doc[] = [
     "Ana Mureșan",
     "AM",
     L("Proprietară | Rezidențial — Living, Oradea", "Homeowner | Residential — Living room, Oradea"),
-    { image: fig("photo-living-room") },
+    { image: ref("photo-living-room") },
   ),
   testimonial(
     "testimonial-mihai-pop-light",
@@ -235,7 +268,7 @@ const testimonials: Doc[] = [
     "Mihai Pop",
     "MP",
     L("Proprietar de cafenea | HORECA — Street Coffee, Oradea", "Café owner | HORECA — Street Coffee, Oradea"),
-    { image: fig("photo-lighting"), caseStudy: ref("caseStudy-street-coffee") },
+    { image: ref("photo-lighting"), caseStudy: ref("caseStudy-street-coffee") },
   ),
   testimonial(
     "testimonial-mihai-pop-seats",
@@ -258,7 +291,7 @@ const testimonials: Doc[] = [
     "Nume Prenume",
     "NP",
     L("Proprietari, Pizza Lab", "Owners, Pizza Lab"),
-    { image: fig("photo-pizza-lab-owners"), caseStudy: ref("caseStudy-pizza-lab") },
+    { image: ref("photo-pizza-lab-owners"), caseStudy: ref("caseStudy-pizza-lab") },
   ),
   testimonial(
     "testimonial-pavel-kitchen",
@@ -269,7 +302,7 @@ const testimonials: Doc[] = [
     "Ioana & Radu Pavel",
     "IP",
     L("Proprietari | Rezidențial — Renovare bucătărie", "Homeowners | Residential — Kitchen remodel"),
-    { image: fig("photo-kitchen-joinery") },
+    { image: ref("photo-kitchen-joinery") },
   ),
   testimonial(
     "testimonial-daniel-crisan",
@@ -280,7 +313,7 @@ const testimonials: Doc[] = [
     "Daniel Crișan",
     "DC",
     L("Proprietar | Rezidențial — Casă privată", "Homeowner | Residential — Private house"),
-    { image: fig("photo-staircase") },
+    { image: ref("photo-staircase") },
   ),
   testimonial(
     "testimonial-pavel-house",
@@ -420,11 +453,6 @@ const team: Doc[] = [
 
 /* ---------- Case studies ---------- */
 
-/** One stage's images: library image and caption (the page adds "FIG. 01 —"). */
-function figs(...images: [id: string, ro: string, en: string][]) {
-  return images.map(([id, ro, en]) => ({ _key: key(), ...fig(id, L(ro, en)) }));
-}
-
 /** What the studio provided, as listed over a case study's photo. */
 const SERVICES = [
   L("Consultanță", "Consultation"),
@@ -452,11 +480,10 @@ const caseStudies: Doc[] = [
     ),
     location: L("Oradea", "Oradea"),
     year: 2025,
-    area: "XX m²",
-    cover: fig("photo-kitchen"),
+    cover: ref("photo-kitchen"),
     hasPage: true,
     lead: L("Un apartament de oraș refăcut în jurul luminii și al depozitării.", "A city apartment rebuilt around light and storage."),
-    hero: fig("photo-living-room"),
+    hero: ref("photo-living-room"),
     services: lines(SERVICES),
     // Draft copy and stand-in images: to replace with the project's own
     stages: {
@@ -471,53 +498,31 @@ const caseStudies: Doc[] = [
           L("Plan de zonare", "Zoning plan"),
           L("Paletă de materiale și culori", "Material and colour palette"),
         ]),
-        images: figs(
-          ["photo-kitchen", "Bucătărie, arcadă din stejar", "Kitchen, oak arch"],
-          ["photo-living-room-sketch", "Living, schiță de concept", "Living room, concept sketch"],
-          ["photo-bathroom-sketch", "Baie, schiță de concept", "Bathroom, concept sketch"],
-        ),
+        images: ["photo-kitchen", "photo-living-room-sketch", "photo-bathroom-sketch"].map(refItem),
       },
       planning: {
         text: L(
           "Bucătăria se deschide spre living, cu o insulă care separă și depozitează în același timp. Mobilierul e desenat pe dimensiunile camerei, fără goluri și fără colțuri moarte.",
           "The kitchen opens to the living area, with an island that both separates and stores. The furniture is drawn to the room’s dimensions, with no gaps and no dead corners.",
         ),
-        images: figs(
-          ["photo-sample-floor-plan", "Plan de mobilare, exemplu", "Furniture plan, sample"],
-          ["photo-sample-lighting-plan", "Plan de iluminat, exemplu", "Lighting plan, sample"],
-          ["photo-sample-elevation", "Desfășurată de bucătărie, exemplu", "Kitchen elevation, sample"],
-        ),
+        images: ["photo-sample-floor-plan", "photo-sample-lighting-plan", "photo-sample-elevation"].map(refItem),
       },
       renderings: {
         text: L(
           "Imagini realiste după care să decizi: lumina de zi, materialele și mobilierul, văzute împreună înainte să înceapă lucrările.",
           "Realistic images to decide with: daylight, materials and furniture seen together before any work begins.",
         ),
-        images: figs(
-          ["photo-kitchen-arch", "Bucătărie, randare", "Kitchen, render"],
-          ["photo-dining-living", "Dining și living, randare", "Dining and living room, render"],
-          ["photo-living-dining", "Living deschis spre dining, randare", "Living room open to the dining area, render"],
-        ),
+        images: ["photo-kitchen-arch", "photo-dining-living", "photo-living-dining"].map(refItem),
       },
       execution: {
         text: L(
           "Lumina e montată în straturi, generală, de lucru și ambientală, pe scenarii separate. Am urmărit lucrările pe șantier până la ultimul raft.",
           "Lighting is installed in layers, general, task and ambient, on separate scenes. We followed the work on site until the last shelf was in.",
         ),
-        images: figs(
-          ["photo-dining", "Dining, bibliotecă arcuită din stejar", "Dining area, arched oak shelving"],
-          ["photo-staircase", "Scară curbă, tencuială și stejar", "Curved staircase, plaster and oak"],
-          ["photo-bathroom", "Baie, oglindă iluminată și marmură", "Bathroom, backlit mirror and marble"],
-          ["photo-living-window", "Living, draperii și măsuță din lemn", "Living room, curtains and wooden table"],
-        ),
+        images: ["photo-dining", "photo-staircase", "photo-bathroom", "photo-living-window"].map(refItem),
       },
     },
-    gallery: [
-      item("galleryItem", { image: fig("photo-kitchen", L("Bucătărie — mobilier din nuc, insulă din piatră", "Kitchen — walnut joinery, stone island")) }),
-      item("galleryItem", { image: fig("photo-bathroom", L("Baie — schița peste fotografie", "Bathroom — sketch overlay")) }),
-      item("galleryItem", { image: fig("photo-staircase", L("Hol — scară și stejar", "Hallway — staircase and oak")) }),
-      item("galleryItem", { image: fig("photo-dining", L("Dining — rafturi arcuite", "Dining — arched shelving")) }),
-    ],
+    gallery: ["photo-kitchen", "photo-bathroom", "photo-staircase", "photo-dining"].map(refItem),
     testimonial: ref("testimonial-ana-muresan"),
     next: ref("caseStudy-street-coffee"),
     seo: {
@@ -537,11 +542,10 @@ const caseStudies: Doc[] = [
     ),
     location: L("Cluj", "Cluj"),
     year: 2024,
-    area: "XX m²",
-    cover: fig("photo-dining"),
+    cover: ref("photo-dining"),
     hasPage: false,
     lead: L("O casă de familie în tonuri calde și nuc.", "A family home in warm tones and walnut."),
-    hero: fig("photo-dining"),
+    hero: ref("photo-dining"),
   },
   {
     _id: "caseStudy-home-remodel-oradea",
@@ -556,11 +560,10 @@ const caseStudies: Doc[] = [
     ),
     location: L("Oradea", "Oradea"),
     year: 2024,
-    area: "XX m²",
-    cover: fig("photo-bathroom"),
+    cover: ref("photo-bathroom"),
     hasPage: false,
     lead: L("Renovarea unei case mid-century.", "A mid-century home remodel."),
-    hero: fig("photo-bathroom"),
+    hero: ref("photo-bathroom"),
   },
   {
     _id: "caseStudy-street-coffee",
@@ -575,14 +578,14 @@ const caseStudies: Doc[] = [
       "A café reorganised around how fast the bar serves and how much every seat counts, with a custom light fixture.",
     ),
     location: L("Timișoara", "Timișoara"),
-    area: "XX m²",
-    cover: fig("photo-lighting"),
+    cover: ref("photo-lighting"),
+    tallPhoto: ref("photo-street-coffee-bar"),
     hasPage: true,
     lead: L(
       "O cafenea reorganizată după cât de repede servește barul și cât contează fiecare loc.",
       "A café reorganised around how fast the bar serves and how much every seat counts.",
     ),
-    hero: fig("photo-street-coffee-bar"),
+    hero: ref("photo-street-coffee-bar"),
     services: lines([...SERVICES.filter((s) => s.en !== "3D rendering"), L("Iluminat unicat", "Custom lighting")]),
     // Draft copy. No renderings for this project yet, so that stage is left out.
     stages: {
@@ -596,41 +599,24 @@ const caseStudies: Doc[] = [
           L("Plan de zonare", "Zoning plan"),
           L("Desenul corpului de iluminat", "Drawing of the light fixture"),
         ]),
-        images: figs(
-          ["photo-lighting", "Corp de iluminat din oțel brunat", "Blackened steel light fixture"],
-          ["photo-street-coffee-menu", "Meniul și rafturile din stejar", "The menu and the oak shelves"],
-        ),
+        images: ["photo-lighting", "photo-street-coffee-menu"].map(refItem),
       },
       planning: {
         text: L(
           "Zonele de lucru sunt destul de scurte încât comenzile să circule fără ca cineva să se încrucișeze. Banca și mesele urmează traseul clienților.",
           "Work zones are short enough that orders move without anyone crossing paths. The bench and tables follow the route guests take.",
         ),
-        images: figs(
-          ["photo-sample-lighting-plan", "Plan de iluminat, exemplu", "Lighting plan, sample"],
-          ["photo-sample-elevation", "Desfășurată de bucătărie, exemplu", "Kitchen elevation, sample"],
-        ),
+        images: ["photo-sample-lighting-plan", "photo-sample-elevation"].map(refItem),
       },
       execution: {
         text: L(
           "Oțel brunat, stejar și tencuială caldă: finisaje alese să rămână frumoase după mii de cești, ușor de curățat și greu de marcat.",
           "Blackened steel, oak and warm plaster: finishes chosen to stay beautiful after thousands of cups, easy to clean and hard to mark.",
         ),
-        images: figs(
-          ["photo-street-coffee-bar", "Barul, stejar și oțel brunat", "The bar, oak and blackened steel"],
-          ["photo-street-coffee-shelves-bar", "Rafturile luminate de lângă bar", "Lit shelves beside the bar"],
-          ["photo-street-coffee-bench", "Banca ondulată cu jardinieră", "Curved bench with planter"],
-          ["photo-street-coffee-shelving", "Raft cu nișe din stejar", "Shelving with oak niches"],
-          ["photo-street-coffee-machine", "Espressorul, sub corpul de iluminat", "Espresso machine under the light fixture"],
-        ),
+        images: ["photo-street-coffee-bar", "photo-street-coffee-shelves-bar", "photo-street-coffee-bench", "photo-street-coffee-shelving", "photo-street-coffee-machine"].map(refItem),
       },
     },
-    gallery: [
-      item("galleryItem", { image: fig("photo-lighting") }),
-      item("galleryItem", { image: fig("photo-kitchen") }),
-      item("galleryItem", { image: fig("photo-dining") }),
-      item("galleryItem", { image: fig("photo-living-room-sketch") }),
-    ],
+    gallery: ["photo-lighting", "photo-kitchen", "photo-dining", "photo-living-room-sketch"].map(refItem),
     testimonial: ref("testimonial-mihai-pop-seats"),
     next: ref("caseStudy-apartment-oradea"),
   },
@@ -646,10 +632,11 @@ const caseStudies: Doc[] = [
       "Un restaurant luminos, cu un bar curbat din inox, bănci din lemn și rafturi arcuite, luminate din interior.",
       "A bright restaurant with a curved steel counter, wooden benches and arched shelving lit from within.",
     ),
-    cover: fig("photo-pizza-lab-seating"),
+    cover: ref("photo-pizza-lab-seating"),
+    tallPhoto: ref("photo-pizza-lab-counter"),
     hasPage: false,
     lead: L("Un restaurant luminos, organizat în jurul unui bar curbat din inox.", "A bright restaurant, organised around a curved steel counter."),
-    hero: fig("photo-pizza-lab-seating"),
+    hero: ref("photo-pizza-lab-seating"),
   },
   {
     _id: "caseStudy-restaurant",
@@ -659,10 +646,10 @@ const caseStudies: Doc[] = [
     category: "horeca",
     number: "02",
     summary: L("Exemplu — se înlocuiește cu un proiect real.", "Placeholder — replace with a real project."),
-    cover: fig("photo-dining"),
+    cover: ref("photo-dining"),
     hasPage: false,
     lead: L("Exemplu.", "Placeholder."),
-    hero: fig("photo-dining"),
+    hero: ref("photo-dining"),
   },
   {
     _id: "caseStudy-bistro-bar",
@@ -673,10 +660,10 @@ const caseStudies: Doc[] = [
     kind: L("Bar", "Bar"),
     number: "03",
     summary: L("Exemplu — se înlocuiește cu un proiect real.", "Placeholder — replace with a real project."),
-    cover: fig("photo-kitchen"),
+    cover: ref("photo-kitchen"),
     hasPage: false,
     lead: L("Exemplu.", "Placeholder."),
-    hero: fig("photo-kitchen"),
+    hero: ref("photo-kitchen"),
   },
 ];
 
@@ -689,58 +676,10 @@ const siteSettings: Doc = {
     email: "hello@celinestudio.ro",
     phone: "+40 745 123 456",
     address: L("Str. Republicii 12, Oradea 410167, România", "Str. Republicii 12, Oradea 410167, Romania"),
-    instagram: "https://www.instagram.com/",
-  },
-  services: [
-    titled(
-      L("Briefing și analiza spațiului", "Briefing & space analysis"),
-      L(
-        "Măsurători, fluxuri pentru clienți și personal, capacitate și buget — stabilite înainte de orice schiță.",
-        "Measurements, guest and staff routes, capacity and budget — agreed before any sketch.",
-      ),
-    ),
-    titled(
-      L("Concept și planuri 2D", "Concept & 2D plans"),
-      L(
-        "Zonarea, poziția barului și a locurilor, circulația și zonele de lucru, stabilite pe plan.",
-        "Zoning, the bar and seating positions, circulation and work areas, set on plan.",
-      ),
-    ),
-    titled(
-      L("Randări 3D și materiale", "3D renders & materials"),
-      L(
-        "Imagini realiste după care să decizi, plus finisaje, textile și iluminat alese împreună.",
-        "Realistic images to decide with, plus finishes, textiles and lighting chosen together.",
-      ),
-    ),
-    titled(
-      L("Planuri de execuție", "Construction drawings"),
-      L(
-        "Documentația după care lucrează constructorii, instalatorii și atelierul de tâmplărie.",
-        "The documentation builders, installers and the joinery workshop work from.",
-      ),
-    ),
-    titled(
-      L("Mobilier la comandă", "Custom furniture"),
-      L("Baruri, banchete și corpuri desenate pentru spațiu — nu alese din catalog.", "Bars, banquettes and units drawn to the space — not picked from a catalogue."),
-    ),
-    titled(
-      L("Consultanță pe șantier", "On-site consultancy"),
-      L("Vizite pe șantier și decizii luate la timp, cât lucrările sunt încă deschise.", "Site visits and decisions made on time, while the work is still open."),
-    ),
-  ],
-  servicesIntro: {
-    title: L("Tot ce este inclus", "Everything included"),
-    text: L("Șase etape. Vezi ce primești la fiecare înainte să semnezi.", "Six stages. You see what you get at each one before you sign."),
-  },
-  onSite: {
-    duration: L("XX ore", "XX hours"),
-    fee: L("XXX lei", "XXX lei"),
   },
   cta: {
-    fig: L("FIG. 00 — Camera ta, înainte de prima schiță", "FIG. 00 — Your room, before the first sketch"),
-    title: L("Totul începe cu o conversație.", "It all starts with a conversation."),
-    buttonLabel: L("Programează o consultanță gratuită", "Book a free consultation"),
+    headline: L("Totul începe cu o conversație.", "It all starts with a conversation."),
+    button: button(L("Programează o consultanță gratuită", "Book a free consultation"), "/book-a-consultation", "primary"),
   },
   footer: {
     projects: [
@@ -771,48 +710,49 @@ const siteSettings: Doc = {
 const BOOK_CTA = L("Programează o consultanță", "Book a consultation");
 const SITE_VISIT_CTA = L("Programează o vizită pe șantier", "Schedule a site visit");
 
+
 const homePage: Doc = {
   _id: "homePage",
   _type: "homePage",
   hero: {
-    tagline: L("Design interior rezidențial și HORECA", "Residential & HORECA interior design"),
-    ctaLabel: BOOK_CTA,
+    headline: L("Design interior rezidențial și HORECA", "Residential & HORECA interior design"),
+    button: button(BOOK_CTA, "/book-a-consultation"),
     slides: [
       item("heroSlide", {
         title: L("Living luminos și deschis", "Light, open living room"),
         location: L("Oradea", "Oradea"),
-        image: fig("photo-living-room"),
-        panel: fig("photo-living-room-panel"),
-        caseStudy: ref("caseStudy-apartment-oradea"),
+        image: ref("photo-living-room"),
+        panel: ref("photo-living-room-panel"),
+        project: ref("caseStudy-apartment-oradea"),
       }),
       item("heroSlide", {
         title: L("Apartament japandi", "Japandi apartment"),
         location: L("Oradea", "Oradea"),
-        image: fig("photo-kitchen"),
-        panel: fig("photo-kitchen-panel"),
+        image: ref("photo-kitchen"),
+        panel: ref("photo-kitchen-panel"),
       }),
       item("heroSlide", {
         title: L("Casă minimalistă", "Minimalist house"),
         location: L("Cluj", "Cluj"),
-        image: fig("photo-dining"),
-        panel: fig("photo-dining-panel"),
+        image: ref("photo-dining"),
+        panel: ref("photo-dining-panel"),
       }),
     ],
   },
-  categories: {
+  projects: {
     residential: [refItem("caseStudy-apartment-oradea"), refItem("caseStudy-family-house-cluj"), refItem("caseStudy-home-remodel-oradea")],
     horeca: [refItem("caseStudy-street-coffee"), refItem("caseStudy-restaurant"), refItem("caseStudy-bistro-bar")],
   },
   customElements: {
-    title: L("Elemente unicat proiectate de noi", "Custom elements that we have designed"),
+    headline: L("Elemente unicat proiectate de noi", "Custom elements that we have designed"),
     items: [
-      item("customElement", { title: L("Iluminat", "Lighting"), image: fig("photo-lighting") }),
-      item("customElement", { title: L("Mobilier de bucătărie", "Kitchen joinery"), image: fig("photo-kitchen-joinery") }),
-      item("customElement", { title: L("Scară", "Staircase"), image: fig("photo-staircase") }),
+      item("customElement", { title: L("Iluminat", "Lighting"), image: ref("photo-lighting") }),
+      item("customElement", { title: L("Mobilier de bucătărie", "Kitchen joinery"), image: ref("photo-kitchen-joinery") }),
+      item("customElement", { title: L("Scară", "Staircase"), image: ref("photo-staircase") }),
     ],
   },
   process: {
-    title: L("Procesul nostru", "Our process"),
+    headline: L("Procesul nostru", "Our process"),
     paragraphs: [
       item("localeText", L(
         "La Celine Studio, abordarea noastră face drumul de la concept la final cât mai simplu și mai plăcut cu putință.",
@@ -823,11 +763,11 @@ const homePage: Doc = {
         "With our four-stage process, we prioritise clarity, collaboration and your unique vision. At every step, we keep you informed, inspired and involved.",
       )),
     ],
-    ctaLabel: L("Descoperă procesul nostru", "Discover our process"),
-    image: fig("photo-living-room-sketch"),
+    button: button(L("Descoperă procesul nostru", "Discover our process"), "/process"),
+    image: ref("photo-living-room-sketch"),
   },
   testimonials: {
-    title: L("Cuvinte frumoase de la clienții noștri", "Kind words from our clients"),
+    headline: L("Cuvinte frumoase de la clienții noștri", "Kind words from our clients"),
     items: [
       refItem("testimonial-ana-muresan"),
       refItem("testimonial-mihai-pop-light"),
@@ -848,31 +788,25 @@ const residentialPage: Doc = {
   _id: "residentialPage",
   _type: "residentialPage",
   hero: {
-    title: L("Rezidențial", "Residential"),
-    intro: L("Fiecare proiect pornește de la felul în care trăiești.", "Every project starts with the way you live."),
-    services: lines([
-      L("Compartimentări în jurul luminii și al depozitării", "Layouts around light and storage"),
-      L("Mobilier desenat pe măsură", "Furniture drawn to measure"),
-      L("Lumină în straturi, materiale alese împreună cu tine", "Lighting in layers, materials chosen with you"),
-      L("Vizite pe șantier până la ultimul raft", "Site visits until the last shelf is in"),
-    ]),
-    ctaLabel: BOOK_CTA,
-    image: fig("photo-living-room", L("FIG. 01 — Living, Apartament Oradea", "FIG. 01 — Living room, Apartment Oradea")),
+    headline: L("Rezidențial", "Residential"),
+    subheadline: L("Fiecare proiect pornește de la felul în care trăiești.", "Every project starts with the way you live."),
+    button: button(BOOK_CTA, "/book-a-consultation"),
+    image: ref("photo-living-room"),
   },
   projects: {
-    title: L("Proiecte finalizate", "Completed projects"),
+    headline: L("Proiecte finalizate", "Completed projects"),
     items: [refItem("caseStudy-apartment-oradea"), refItem("caseStudy-family-house-cluj"), refItem("caseStudy-home-remodel-oradea")],
   },
+  testimonial: { item: ref("testimonial-pavel-house") },
   onSite: {
-    title: L("Ai nevoie doar de un sfat pe șantier?", "Just need advice on your build site?"),
-    text: L(
+    headline: L("Ai nevoie doar de un sfat pe șantier?", "Just need advice on your build site?"),
+    subheadline: L(
       "Compartimentări, finisaje și lumină decise pe loc, cât lucrările sunt încă deschise.",
       "Layouts, finishes and lighting decided on the spot, while the work is still open.",
     ),
-    ctaLabel: SITE_VISIT_CTA,
-    image: fig("photo-staircase"),
+    button: button(SITE_VISIT_CTA, "/on-site-consultancy"),
+    image: ref("photo-staircase"),
   },
-  testimonial: ref("testimonial-pavel-house"),
   seo: {
     title: L("Rezidențial — Celine Studio", "Residential — Celine Studio"),
     description: L(
@@ -886,28 +820,21 @@ const horecaPage: Doc = {
   _id: "horecaPage",
   _type: "horecaPage",
   hero: {
-    title: L("HORECA", "HORECA"),
-    intro: L("Un spațiu la fel de unic ca ideea ta.", "A space as unique as your idea."),
-    ctaLabel: BOOK_CTA,
-    image: fig("photo-pizza-lab-seating"),
+    headline: L("HORECA", "HORECA"),
+    subheadline: L("Un spațiu la fel de unic ca ideea ta.", "A space as unique as your idea."),
+    button: button(BOOK_CTA, "/book-a-consultation"),
+    image: ref("photo-pizza-lab-seating"),
   },
-  projects: [
-    item("horecaProject", {
-      caseStudy: ref("caseStudy-street-coffee"),
-      image: fig("photo-street-coffee-bar", L("Bar și corp de iluminat unicat", "Bar and custom light fixture")),
-    }),
-    item("horecaProject", {
-      caseStudy: ref("caseStudy-pizza-lab"),
-      image: fig("photo-pizza-lab-counter", L("Bar curbat din inox", "Curved steel counter")),
-    }),
-    // Placeholder until there is a third real project
-    item("horecaProject", { caseStudy: ref("caseStudy-bistro-bar") }),
-  ],
+  // The last one is a placeholder until there is a third real project
+  projects: {
+    headline: L("Proiecte", "Projects"),
+    items: [refItem("caseStudy-street-coffee"), refItem("caseStudy-pizza-lab"), refItem("caseStudy-bistro-bar")],
+  },
   numbers: {
-    title: L("Peste 20 de localuri\ndeschise, 500+ locuri.", "Over 20 venues\nopened, 500+ seats."),
+    headline: L("Peste 20 de localuri\ndeschise, 500+ locuri.", "Over 20 venues\nopened, 500+ seats."),
   },
   timeline: {
-    title: L("De la concept\nla deschidere în 10 săptămâni.", "From concept\nto opening in 10 weeks."),
+    headline: L("De la concept\nla deschidere în 10 săptămâni.", "From concept\nto opening in 10 weeks."),
     steps: [
       titled(L("Concept", "Concept"), L("Fluxul clienților, zonele de lucru și atmosfera localului.", "Guest flow, work areas and the atmosphere of the venue.")),
       titled(L("Planuri", "Plans"), L("Desene tehnice, randări, materiale și mobilier pe măsură.", "Technical drawings, renders, materials and made-to-measure furniture.")),
@@ -916,11 +843,10 @@ const horecaPage: Doc = {
       titled(L("Deschidere", "Opening"), L("Ultimele detalii, apoi primii clienți.", "The last details, then the first guests.")),
     ],
   },
-  testimonial: ref("testimonial-pizza-lab"),
+  testimonial: { item: ref("testimonial-pizza-lab") },
   cta: {
-    fig: L("FIG. 00 — Localul tău, înainte de prima schiță", "FIG. 00 — Your venue, before the first sketch"),
-    title: L("Planifici un\nlocal nou?", "Planning a\nnew venue?"),
-    buttonLabel: L("Programează o vizită pe șantier", "Book a site visit"),
+    headline: L("Planifici un\nlocal nou?", "Planning a\nnew venue?"),
+    button: button(L("Programează o vizită pe șantier", "Book a site visit"), "/book-a-consultation", "primary"),
   },
   seo: {
     title: L("HORECA — Celine Studio", "HORECA — Celine Studio"),
@@ -935,18 +861,15 @@ const processPage: Doc = {
   _id: "processPage",
   _type: "processPage",
   hero: {
-    title: L("De la idee la spațiu", "From idea to a space"),
-    intro: L(
-      "Patru etape. La fiecare știi exact ce primești și ce decizi.",
-      "Four stages. At each one you know exactly what you receive and what you decide.",
-    ),
-    note: L(
+    headline: L("De la idee la spațiu", "From idea to a space"),
+    subheadline: L(
       "Fără surprize la jumătatea șantierului: fiecare desen, material și cost e stabilit înainte să înceapă etapa următoare.",
       "No surprises halfway through the build: every drawing, material and cost is agreed before the next stage starts.",
     ),
-    ctaLabel: BOOK_CTA,
+    button: button(BOOK_CTA, "/book-a-consultation"),
   },
-  steps: [
+  steps: {
+    items: [
     item("processStep", {
       title: L("Briefing", "Briefing"),
       text: L(
@@ -954,6 +877,7 @@ const processPage: Doc = {
         "We meet on site, measure everything and talk through how you live or how your venue works, the budget and the timeline.",
       ),
       receive: lines([L("Releveul spațiului", "Measured survey of the space"), L("Brief scris, buget și calendar", "Written brief, budget and schedule")]),
+      image: ref("photo-staircase"),
     }),
     item("processStep", {
       title: L("Design 2D", "2D design"),
@@ -962,6 +886,7 @@ const processPage: Doc = {
         "Layout options on plan, until the way the space works is settled — before anything is chosen for how it looks.",
       ),
       receive: lines([L("2–3 variante de amenajare", "2 to 3 layout options"), L("Planul final de mobilare", "Final furniture plan")]),
+      image: ref("photo-living-room-sketch"),
     }),
     item("processStep", {
       title: L("Randări 3D și documentație", "3D renders & documentation"),
@@ -970,6 +895,7 @@ const processPage: Doc = {
         "Realistic images of every room, materials chosen together, then the drawings your builders and joiners work from.",
       ),
       receive: lines([L("Randări 3D pentru fiecare cameră", "3D renders of each room"), L("Lista de materiale și planuri de execuție", "Materials list and construction drawings")]),
+      image: ref("photo-living-room"),
     }),
     item("processStep", {
       title: L("Supervizarea designului", "Design supervision"),
@@ -978,14 +904,24 @@ const processPage: Doc = {
         "We visit the site and answer the builders’ questions, so what gets built matches what was drawn.",
       ),
       receive: lines([L("Vizite programate pe șantier", "Scheduled site visits"), L("O verificare finală la predare", "A final walk-through at handover")]),
+      image: ref("photo-kitchen"),
     }),
-  ],
+    ],
+  },
   services: {
-    title: L("Toate serviciile noastre", "All our services"),
-    text: L("Alege tot procesul sau doar etapele de care ai nevoie.", "Take the full process, or only the stages you need."),
+    headline: L("Toate serviciile noastre", "All our services"),
+    items: lines([
+      L("Briefing și analiza spațiului", "Briefing & space analysis"),
+      L("Concept și planuri 2D", "Concept & 2D plans"),
+      L("Randări 3D și materiale", "3D renders & materials"),
+      L("Planuri de execuție", "Construction drawings"),
+      L("Mobilier la comandă", "Custom furniture"),
+      L("Consultanță pe șantier", "On-site consultancy"),
+    ]),
+    photos: ["photo-pizza-lab-seating", "photo-street-coffee-bench", "photo-living-dining"].map(refItem),
   },
   faq: {
-    title: L("Întrebări pe care le auzim des", "Questions we hear often"),
+    headline: L("Întrebări pe care le auzim des", "Questions we hear often"),
     items: ["faq-cost", "faq-duration", "faq-one-stage", "faq-outside-oradea", "faq-builders"].map(refItem),
   },
   seo: {
@@ -1001,42 +937,42 @@ const studioPage: Doc = {
   _id: "studioPage",
   _type: "studioPage",
   hero: {
-    title: L("Design care face viața de zi cu zi mai ușoară", "Design that makes daily life easier"),
-    intro: L(
+    headline: L("Design care face viața de zi cu zi mai ușoară", "Design that makes daily life easier"),
+    subheadline: L(
       "Pentru familiile care locuiesc în camerele noastre și pentru proprietarii care își conduc afacerea în ele.",
       "For the families who live in our rooms and the owners who run their business in them.",
     ),
-    image: fig("photo-dining", L("FIG. 01 — Exemplu: portret al studioului sau spațiul de lucru", "FIG. 01 — Placeholder: studio portrait or workspace")),
+    image: ref("photo-dining"),
     since: L("Din 20XX", "Since 20XX"),
   },
   philosophy: {
-    title: L("Gândim totul în jurul unui lucru, omul.", "We design around one thing, people."),
-    intro: L(
+    headline: L("Gândim totul în jurul unui lucru, omul.", "We design around one thing, people."),
+    subheadline: L(
       "Pornim de la felul în care trăiești sau lucrezi, nu de la un stil. Stabilim întâi cum funcționează spațiul, urmărim lumina zilei și desenăm pe măsură ce nu se găsește de-a gata. Știi mereu ce primești, cât costă și de ce.",
       "We start from the way you live or work, not from a style. We settle how the space works first, follow the daylight, and draw to measure what we can't find ready-made. You always know what you get, what it costs and why.",
     ),
-    principles: [
-      titled(L("Întâi funcțiunea", "Function first"), L("Stabilim cum funcționează spațiul înainte să alegem cum arată.", "We settle how the space works before choosing how it looks.")),
-      titled(L("Lumina dă forma planului", "Light shapes the plan"), L("Camerele urmează lumina zilei; lumina artificială vine în straturi.", "Rooms follow the daylight; artificial light comes in layers.")),
-      titled(L("Desenat pe măsură", "Drawn to measure"), L("Mobilier și corpuri de iluminat la comandă, nu compromisuri din catalog.", "Custom joinery and fixtures instead of catalogue compromises.")),
-      titled(L("Fiecare decizie explicată", "Every decision explained"), L("Știi mereu ce primești, cât costă și de ce.", "You always know what you get, what it costs and why.")),
-    ],
+    principles: lines([
+      L("Întâi funcțiunea", "Function first"),
+      L("Lumina dă forma planului", "Light shapes the plan"),
+      L("Desenat pe măsură", "Drawn to measure"),
+      L("Fiecare decizie explicată", "Every decision explained"),
+    ]),
   },
   work: {
-    title: L("Proiectele noastre", "Our work"),
+    headline: L("Proiectele noastre", "Our work"),
     images: [
-      item("workImage", { image: fig("photo-kitchen"), tall: true }),
-      item("workImage", { image: fig("photo-bathroom"), tall: false }),
-      item("workImage", { image: fig("photo-lighting"), tall: false }),
-      item("workImage", { image: fig("photo-staircase"), tall: true }),
-      item("workImage", { image: fig("photo-living-room"), tall: true }),
-      item("workImage", { image: fig("photo-living-room-sketch"), tall: false }),
+      item("workImage", { image: ref("photo-kitchen"), tall: true }),
+      item("workImage", { image: ref("photo-bathroom"), tall: false }),
+      item("workImage", { image: ref("photo-lighting"), tall: false }),
+      item("workImage", { image: ref("photo-staircase"), tall: true }),
+      item("workImage", { image: ref("photo-living-room"), tall: true }),
+      item("workImage", { image: ref("photo-living-room-sketch"), tall: false }),
     ],
-    ctaLabel: L("Vezi toate proiectele", "See all projects"),
+    button: button(L("Vezi toate proiectele", "See all projects"), "/residential"),
   },
   team: {
-    title: L("Oamenii din spatele desenelor", "The people behind the drawings"),
-    members: [refItem("teamMember-celine"), refItem("teamMember-2")],
+    headline: L("Oamenii din spatele desenelor", "The people behind the drawings"),
+    items: [refItem("teamMember-celine"), refItem("teamMember-2")],
   },
   seo: {
     title: L("Studio — Celine Studio", "Studio — Celine Studio"),
@@ -1051,16 +987,18 @@ const onSitePage: Doc = {
   _id: "onSitePage",
   _type: "onSitePage",
   hero: {
-    title: L("Sfaturi pe șantier, cât lucrările sunt încă deschise", "Advice on your build site, while the work is open"),
-    intro: L(
+    headline: L("Sfaturi pe șantier, cât lucrările sunt încă deschise", "Advice on your build site, while the work is open"),
+    subheadline: L(
       "Nu ești pregătit pentru un proiect complet? Un designer vine pe șantier, se uită la ce s-a construit și te ajută să decizi pe loc compartimentări, finisaje și lumină.",
       "Not ready for a full design? A designer comes to the site, looks at what’s built and helps you decide layouts, finishes and lighting on the spot.",
     ),
-    ctaLabel: SITE_VISIT_CTA,
-    image: fig("photo-staircase", L("FIG. 01 — Scară decisă pe șantier", "FIG. 01 — Staircase decided on site")),
+    button: button(SITE_VISIT_CTA, "/book-a-consultation"),
+    image: ref("photo-staircase"),
   },
   visit: {
-    title: L("Cum decurge o vizită", "How a visit works"),
+    headline: L("Cum decurge o vizită", "How a visit works"),
+    duration: L("XX ore", "XX hours"),
+    fee: L("XXX lei", "XXX lei"),
     steps: [
       titled(L("Înainte", "Before"), L("Trimite-ne fotografii, planuri și întrebările tale, ca vizita să fie folosită pentru decizii.", "Send us photos, plans and your questions so the visit is spent on decisions.")),
       titled(L("Pe șantier", "On site"), L("Parcurgem spațiul împreună — și cu constructorul tău, dacă vrei — și lămurim fiecare întrebare.", "We walk the space with you — and your builder if you like — and settle each question.")),
@@ -1068,7 +1006,7 @@ const onSitePage: Doc = {
     ],
   },
   faq: {
-    title: L("Despre vizitele pe șantier", "About site visits"),
+    headline: L("Despre vizitele pe șantier", "About site visits"),
     items: ["faq-onsite-scope", "faq-onsite-builder", "faq-onsite-travel", "faq-onsite-credit"].map(refItem),
   },
   seo: {
@@ -1084,16 +1022,18 @@ const bookPage: Doc = {
   _id: "bookPage",
   _type: "bookPage",
   hero: {
-    title: L("Hai să vorbim despre spațiul tău", "Let’s talk about your space"),
-    intro: L(
+    headline: L("Hai să vorbim despre spațiul tău", "Let’s talk about your space"),
+    subheadline: L(
       "Spune-ne despre proiect. Te sunăm în cel mult o zi lucrătoare pentru o consultanță gratuită de 30 de minute.",
       "Tell us about the project. We’ll call you within one working day for a free 30-minute consultation.",
     ),
-    image: fig("photo-living-room"),
+    image: ref("photo-living-room"),
   },
-  testimonials: ["testimonial-pavel-build", "testimonial-ana-muresan", "testimonial-mihai-pop-light", "testimonial-daniel-crisan"].map(refItem),
+  testimonials: {
+    items: ["testimonial-pavel-build", "testimonial-ana-muresan", "testimonial-mihai-pop-light", "testimonial-daniel-crisan"].map(refItem),
+  },
   faq: {
-    title: L("Întrebări pe care le auzim des", "Questions we hear often"),
+    headline: L("Întrebări pe care le auzim des", "Questions we hear often"),
     items: ["faq-cost", "faq-duration", "faq-one-stage", "faq-outside-oradea", "faq-builders"].map(refItem),
   },
   seo: {
@@ -1108,61 +1048,63 @@ const bookPage: Doc = {
 const privacyPage: Doc = {
   _id: "privacyPage",
   _type: "privacyPage",
-  title: L("Politica de confidențialitate", "Privacy policy"),
-  sections: [
-    item("privacySection", {
-      title: L("Cine suntem", "Who we are"),
-      anchor: { _type: "slug", current: "who-we-are" },
-      body: richText(
-        "Celine Studio Art este un studio de design interior cu sediul în Oradea, România. Suntem operatorul datelor personale pe care ni le transmiți prin acest site, prin e-mail sau telefonic.",
-        "Celine Studio Art is an interior design studio based in Oradea, Romania. We are the controller of the personal data you share with us through this website, by email or by phone.",
-      ),
-    }),
-    item("privacySection", {
-      title: L("Ce date colectăm", "Data we collect"),
-      anchor: { _type: "slug", current: "data-we-collect" },
-      body: richText(
-        "Când programezi o consultanță sau te abonezi la newsletter colectăm numele, adresa de e-mail, numărul de telefon, orașul și detaliile despre proiect pe care alegi să ni le dai. Colectăm și statistici de bază, anonime, despre cum este folosit site-ul.",
-        "When you book a consultation or join our newsletter we collect your name, email, phone number, city and the details you choose to share about your project. We also collect basic, anonymous analytics about how the site is used.",
-      ),
-    }),
-    item("privacySection", {
-      title: L("De ce le folosim", "Why we use it"),
-      anchor: { _type: "slug", current: "why-we-use-it" },
-      body: richText(
-        "Doar ca să răspundem cererii tale, să pregătim o ofertă, să ducem proiectul la bun sfârșit dacă ne alegi și — dacă te-ai abonat — să îți trimitem câteva note din studio pe an. Nu vindem niciodată datele tale.",
-        "Only to reply to your request, prepare a proposal, run the project if you hire us, and — if you subscribed — send a few studio notes a year. We never sell your data.",
-      ),
-    }),
-    item("privacySection", {
-      title: L("Cât timp le păstrăm", "How long we keep it"),
-      anchor: { _type: "slug", current: "how-long-we-keep-it" },
-      body: richText(
-        "Solicitările se păstrează XX luni. Documentele de proiect se păstrează atât cât cere legislația din România.",
-        "Enquiries are kept for XX months. Project records are kept as long as Romanian law requires.",
-      ),
-    }),
-    item("privacySection", {
-      title: L("Drepturile tale", "Your rights"),
-      anchor: { _type: "slug", current: "your-rights" },
-      body: richText(
-        "Conform GDPR poți cere să îți vezi, corectezi, exporți sau ștergi datele și îți poți retrage consimțământul oricând. Poți depune și o plângere la ANSPDCP, autoritatea română pentru protecția datelor.",
-        "Under the GDPR you can ask to see, correct, export or delete your data, and you can withdraw consent at any time. You can also complain to ANSPDCP, the Romanian data protection authority.",
-      ),
-    }),
-    item("privacySection", {
-      title: L("Contact", "Contact"),
-      anchor: { _type: "slug", current: "contact" },
-      body: richText(
-        "Scrie-ne la hello@celinestudio.ro pentru orice întrebare despre datele tale.",
-        "Write to hello@celinestudio.ro with any question about your data.",
-      ),
-    }),
-  ],
-  note: L(
-    "Text provizoriu — trebuie verificat de un avocat înainte de lansare.",
-    "Placeholder copy — to be reviewed by a lawyer before launch.",
-  ),
+  text: {
+    headline: L("Politica de confidențialitate", "Privacy policy"),
+    chapters: [
+      item("privacyChapter", {
+        title: L("Cine suntem", "Who we are"),
+        anchor: { _type: "slug", current: "who-we-are" },
+        body: richText(
+          "Celine Studio Art este un studio de design interior cu sediul în Oradea, România. Suntem operatorul datelor personale pe care ni le transmiți prin acest site, prin e-mail sau telefonic.",
+          "Celine Studio Art is an interior design studio based in Oradea, Romania. We are the controller of the personal data you share with us through this website, by email or by phone.",
+        ),
+      }),
+      item("privacyChapter", {
+        title: L("Ce date colectăm", "Data we collect"),
+        anchor: { _type: "slug", current: "data-we-collect" },
+        body: richText(
+          "Când programezi o consultanță sau te abonezi la newsletter colectăm numele, adresa de e-mail, numărul de telefon, orașul și detaliile despre proiect pe care alegi să ni le dai. Colectăm și statistici de bază, anonime, despre cum este folosit site-ul.",
+          "When you book a consultation or join our newsletter we collect your name, email, phone number, city and the details you choose to share about your project. We also collect basic, anonymous analytics about how the site is used.",
+        ),
+      }),
+      item("privacyChapter", {
+        title: L("De ce le folosim", "Why we use it"),
+        anchor: { _type: "slug", current: "why-we-use-it" },
+        body: richText(
+          "Doar ca să răspundem cererii tale, să pregătim o ofertă, să ducem proiectul la bun sfârșit dacă ne alegi și — dacă te-ai abonat — să îți trimitem câteva note din studio pe an. Nu vindem niciodată datele tale.",
+          "Only to reply to your request, prepare a proposal, run the project if you hire us, and — if you subscribed — send a few studio notes a year. We never sell your data.",
+        ),
+      }),
+      item("privacyChapter", {
+        title: L("Cât timp le păstrăm", "How long we keep it"),
+        anchor: { _type: "slug", current: "how-long-we-keep-it" },
+        body: richText(
+          "Solicitările se păstrează XX luni. Documentele de proiect se păstrează atât cât cere legislația din România.",
+          "Enquiries are kept for XX months. Project records are kept as long as Romanian law requires.",
+        ),
+      }),
+      item("privacyChapter", {
+        title: L("Drepturile tale", "Your rights"),
+        anchor: { _type: "slug", current: "your-rights" },
+        body: richText(
+          "Conform GDPR poți cere să îți vezi, corectezi, exporți sau ștergi datele și îți poți retrage consimțământul oricând. Poți depune și o plângere la ANSPDCP, autoritatea română pentru protecția datelor.",
+          "Under the GDPR you can ask to see, correct, export or delete your data, and you can withdraw consent at any time. You can also complain to ANSPDCP, the Romanian data protection authority.",
+        ),
+      }),
+      item("privacyChapter", {
+        title: L("Contact", "Contact"),
+        anchor: { _type: "slug", current: "contact" },
+        body: richText(
+          "Scrie-ne la hello@celinestudio.ro pentru orice întrebare despre datele tale.",
+          "Write to hello@celinestudio.ro with any question about your data.",
+        ),
+      }),
+    ],
+    note: L(
+      "Text provizoriu — trebuie verificat de un avocat înainte de lansare.",
+      "Placeholder copy — to be reviewed by a lawyer before launch.",
+    ),
+  },
   seo: {
     title: L("Politica de confidențialitate — Celine Studio", "Privacy policy — Celine Studio"),
     description: L(
@@ -1173,6 +1115,18 @@ const privacyPage: Doc = {
 };
 
 /** Every seed document, in import order (images first, then what references them). */
+/** Every section that can be hidden starts shown. The opening always shows; Book has no closing invitation. */
+function withSectionsShown(page: Doc): Doc {
+  const fixed = ["hero", "seo"];
+  const sections = page._type === "bookPage" ? page : { cta: {}, ...page };
+  return Object.fromEntries(
+    Object.entries(sections).map(([name, value]) => [
+      name,
+      value && typeof value === "object" && !Array.isArray(value) && !fixed.includes(name) ? { visible: true, ...value } : value,
+    ]),
+  ) as Doc;
+}
+
 export const SEED_DOCUMENTS: Doc[] = [
   ...photos,
   ...testimonials,
@@ -1180,12 +1134,6 @@ export const SEED_DOCUMENTS: Doc[] = [
   ...team,
   ...caseStudies,
   siteSettings,
-  homePage,
-  residentialPage,
-  horecaPage,
-  processPage,
-  studioPage,
-  onSitePage,
-  bookPage,
+  ...[homePage, residentialPage, horecaPage, processPage, studioPage, onSitePage, bookPage].map(withSectionsShown),
   privacyPage,
 ];

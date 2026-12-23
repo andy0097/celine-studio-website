@@ -6,12 +6,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import FramedImage from "@/components/elements/FramedImage";
+import SectionIntro from "@/components/elements/SectionIntro";
 import { Caption } from "@/components/elements/labels";
 import SketchImage, { type SketchImageData } from "@/components/elements/SketchImage";
 
+import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
+import type { SectionButton } from "@/sanity/lib/content-types";
+
 /** A close-up of a piece the studio designed (homePage.customElements in Sanity). 3:4 detail shots. */
 export type CustomElement = { key: string; title: string; image: SketchImageData };
-import { OVER_HEADLINE_DELAY, drawInCard, revealOverHeadline } from "@/components/motion/overHeadline";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -42,43 +45,23 @@ const PLACEMENT = [
  * Under 1024px it is a single column and the headline scrolls normally.
  * With prefers-reduced-motion everything is simply shown.
  */
-export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { title: string; items: CustomElement[] }) {
+export default function CustomElements({
+  title,
+  text,
+  button,
+  items: CUSTOM_ELEMENTS,
+}: {
+  title: string;
+  text?: string | null;
+  button?: SectionButton | null;
+  items: CustomElement[];
+}) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
       const section = root.current!;
       const q = gsap.utils.selector(section);
-
-      // The fixed header is light over the dark projects overlay; back to ink here.
-      const header = document.querySelector<HTMLElement>("[data-header]");
-      const css = getComputedStyle(document.documentElement);
-      const ink = css.getPropertyValue("--color-ink").trim();
-      const onDark = css.getPropertyValue("--color-on-dark").trim();
-      if (header) {
-        // Switch as soon as the cream starts: at the SectionGap above, if any.
-        // Only this switch's own tween is replaced: overwrite "auto" would also
-        // cut the colour out of the hero's timeline, and the header would stay
-        // light on the hero's cream first screen once that reversed.
-        const prev = section.previousElementSibling;
-        let tone: gsap.core.Tween | undefined;
-        const toTone = (color: string) => {
-          tone?.kill();
-          tone = gsap.to(header, { color, duration: 0.4 });
-        };
-        ScrollTrigger.create({
-          trigger: prev?.matches("[data-section-gap]") ? prev : section,
-          start: "top 64px",
-          onEnter: () => toTone(ink),
-          // Back up over the hero: light only while its dark projects overlay
-          // is showing (not after a jump to the top, where it is reversing).
-          onLeaveBack: () => {
-            const overlay = document.querySelector("[data-proj-overlay]");
-            const overlayShown = overlay && Number(getComputedStyle(overlay).opacity) > 0.5;
-            toTone(overlayShown && window.scrollY > 8 ? onDark : ink);
-          },
-        });
-      }
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -124,7 +107,7 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
 
       {/* Headline: sticky at the centre of the screen on desktop, so the
           images scroll up over it */}
-      <div className="pt-space-5xl lg:sticky lg:top-0 lg:flex lg:h-svh lg:min-h-[640px] lg:items-center lg:justify-center lg:pt-0">
+      <div className="pt-space-5xl lg:sticky lg:top-0 lg:flex lg:h-svh lg:min-h-[640px] lg:flex-col lg:items-center lg:justify-center lg:pt-0">
         <h2
           id="custom-elements-title"
           data-ce-headline
@@ -132,6 +115,7 @@ export default function CustomElements({ title, items: CUSTOM_ELEMENTS }: { titl
         >
           {title}
         </h2>
+        <SectionIntro centred text={text} button={button} className="container-page pt-space-xl" />
       </div>
 
       {/* The images. Desktop: they start a screen (the sticky headline) plus

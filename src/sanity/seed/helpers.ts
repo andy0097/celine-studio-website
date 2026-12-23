@@ -1,6 +1,6 @@
 /**
  * Small builders for the seed documents, so content.ts reads like content.
- * Shapes follow the schema in src/sanity/schemaTypes (RO + EN side by side).
+ * Shapes follow the schema in src/sanity/schemaTypes (RO + EN in every field).
  */
 
 export type Doc = { _id: string; _type: string; [field: string]: unknown };
@@ -32,9 +32,9 @@ export function item<T extends Record<string, unknown>>(type: string, fields: T)
   return { _key: key(), _type: type, ...fields };
 }
 
-/** A use of a library image (`photo` document), with an optional caption. */
-export function fig(photoId: string, caption?: Loc) {
-  return { _type: "figure", photo: ref(photoId), ...(caption ? { caption } : {}) };
+/** A section's button. */
+export function button(label: Loc, page: string, style: "primary" | "secondary" = "secondary") {
+  return { _type: "button", label, page, style };
 }
 
 /** A list of short localized lines (localeStringList). */

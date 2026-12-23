@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useClient } from "sanity";
-import { apiVersion } from "../../env";
+import { apiVersion, siteUrl } from "../../env";
 
 /**
  * fetch() for the site's admin API routes (/api/admin/…), signed with the
@@ -15,7 +15,7 @@ export function useAdminApi() {
   return useCallback(
     async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
       const token = client.config().token;
-      const res = await fetch(`/api/admin/${path}`, {
+      const res = await fetch(`${siteUrl}/api/admin/${path}`, {
         ...init,
         headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...init.headers },
       });

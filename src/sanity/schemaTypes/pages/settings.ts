@@ -1,11 +1,47 @@
 import { CogIcon } from "@sanity/icons/Cog";
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { ALL_FIELDS_GROUP, defineArrayMember, defineField, defineType, type FieldDefinition } from "sanity";
+import { WebsiteTextInput } from "../../components/WebsiteTextInput";
+import { checkText, TEXT_GROUPS } from "../../texts";
+import { button, headline, subheadline } from "../fields";
 import { localized } from "../localized";
+
+/** One field per word or sentence the site itself writes (menu, form, labels); empty = the built-in text. */
+const texts = defineField({
+  name: "texts",
+  title: "Website texts",
+  type: "object",
+  options: { collapsible: false },
+  group: "texts",
+  description: "The words around the content. Leave one empty to use the text shown in grey.",
+  fields: TEXT_GROUPS.map((group) =>
+    defineField({
+      name: group.name,
+      title: group.title,
+      type: "object",
+      options: { collapsible: true, collapsed: true },
+      fields: group.texts.map(
+        (text) =>
+          defineField({
+            name: text.name,
+            title: text.title,
+            type: "localeString",
+            description: text.note,
+            components: { input: WebsiteTextInput },
+            options: { collapsible: false, defaults: text.defaults } as never,
+            validation: (rule) =>
+              rule.custom((value: { ro?: string; en?: string } | undefined) =>
+                checkText(value?.ro, text.defaults.ro) ?? checkText(value?.en, text.defaults.en) ?? true,
+              ),
+          }) as FieldDefinition,
+      ),
+    }),
+  ),
+});
 
 /**
  * Site settings (singleton, id "siteSettings"): what is shared by many
- * pages: contact details, the closing CTA, the six service stages, the
- * on-site visit fee and duration, the footer and default search settings.
+ * pages: contact details, the closing invitation, the footer, the site's
+ * own words and the default search settings.
  */
 export const siteSettings = defineType({
   name: "siteSettings",
@@ -13,67 +49,38 @@ export const siteSettings = defineType({
   type: "document",
   icon: CogIcon,
   groups: [
+    { ...ALL_FIELDS_GROUP, hidden: true },
     { name: "contact", title: "Contact", default: true },
-    { name: "services", title: "Services" },
-    { name: "cta", title: "Closing CTA" },
+    { name: "cta", title: "Closing invitation" },
     { name: "footer", title: "Footer" },
+    { name: "texts", title: "Website texts" },
     { name: "seo", title: "Search & sharing" },
   ],
   fields: [
     defineField({
       name: "contact",
       type: "object",
+      options: { collapsible: false },
       group: "contact",
       fields: [
         defineField({ name: "email", type: "string", validation: (rule) => rule.required().email() }),
         defineField({ name: "phone", type: "string", description: "As shown, e.g. “+40 745 123 456”." }),
         localized("address", "Address", { kind: "text" }),
-        defineField({ name: "instagram", title: "Instagram URL", type: "url" }),
-      ],
-    }),
-    defineField({
-      name: "services",
-      title: "Service stages",
-      type: "array",
-      group: "services",
-      of: [defineArrayMember({ type: "titledText" })],
-      description: "The six stages of a project, shown on HORECA, Process and the case studies.",
-      validation: (rule) => rule.min(2),
-    }),
-    defineField({
-      name: "servicesIntro",
-      title: "Services heading on case studies",
-      type: "object",
-      group: "services",
-      description: "“Everything included” above the stages on HORECA case studies.",
-      fields: [localized("title", "Title"), localized("text", "Paragraph", { kind: "text" })],
-    }),
-    defineField({
-      name: "onSite",
-      title: "On-site visit",
-      type: "object",
-      group: "services",
-      description: "Shown on the On-site consultancy page.",
-      fields: [
-        localized("duration", "Duration", { description: "e.g. “2 hours”." }),
-        localized("fee", "Fee", { description: "e.g. “450 lei”." }),
       ],
     }),
     defineField({
       name: "cta",
-      title: "Closing CTA",
+      title: "Closing invitation",
       type: "object",
+      options: { collapsible: false },
       group: "cta",
-      description: "“It all starts with a conversation.”: the drawing at the end of every inner page.",
-      fields: [
-        localized("fig", "FIG. label"),
-        localized("title", "Title", { required: true }),
-        localized("buttonLabel", "Button label", { required: true }),
-      ],
+      description: "“It all starts with a conversation.”: the drawing at the end of every page. A page can write its own in its last section.",
+      fields: [headline({ required: true, multiline: true }), subheadline("Optional: a line under the headline."), button()],
     }),
     defineField({
       name: "footer",
       type: "object",
+      options: { collapsible: false },
       group: "footer",
       fields: [
         defineField({
@@ -94,6 +101,7 @@ export const siteSettings = defineType({
         }),
       ],
     }),
+    texts,
     defineField({ name: "seo", title: "Default search & sharing", type: "seo", group: "seo" }),
   ],
   preview: { prepare: () => ({ title: "Site settings" }) },

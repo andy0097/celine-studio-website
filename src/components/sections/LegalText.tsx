@@ -29,16 +29,16 @@ function formatDate(iso?: string | null) {
 export default function LegalText({
   title,
   updated,
-  sections,
+  chapters,
   note,
 }: {
   title: string;
   updated?: string | null;
-  sections: NonNullable<PrivacyContent["sections"]>;
+  chapters: NonNullable<NonNullable<PrivacyContent["text"]>["chapters"]>;
   note?: string | null;
 }) {
   const t = useTranslations("Privacy");
-  const items = sections.map((s, i) => ({ ...s, id: s.anchor || `section-${i + 1}` }));
+  const items = chapters.map((s, i) => ({ ...s, id: s.anchor || `section-${i + 1}` }));
   return (
     <section className="container-page pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-space-5xl">
       <div className="flex flex-wrap items-end justify-between gap-x-space-xl gap-y-space-md pb-space-3xl">
