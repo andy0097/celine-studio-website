@@ -1,19 +1,18 @@
 "use client";
 
 import { CogIcon } from "@sanity/icons/Cog";
-import { DesktopIcon } from "@sanity/icons/Desktop";
 import { LaunchIcon } from "@sanity/icons/Launch";
 import { LeaveIcon } from "@sanity/icons/Leave";
-import { MoonIcon } from "@sanity/icons/Moon";
 import { SearchIcon } from "@sanity/icons/Search";
-import { SunIcon } from "@sanity/icons/Sun";
 import { Card } from "@sanity/ui";
 import { Menu, MenuButton, MenuDivider, MenuItem } from "@sanity/ui/menu";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { SearchPopover, SearchProvider, useColorSchemeSetValue, useCurrentUser, usePerspective, UserAvatar, useWorkspace } from "sanity";
 import { NavbarContext } from "sanity/_singletons";
+import { useRouterState } from "sanity/router";
 import { siteUrl } from "../../env";
 import { SETTINGS } from "../../navigation";
+import { greyVariables } from "../../theme";
 import { EditLanguageSwitch } from "../LanguageSwitch";
 import { GreenhouseLogo } from "./GreenhouseLogo";
 import "./shell.css";
@@ -25,9 +24,17 @@ const HOME = { title: "Home", tool: "home" };
 export function AdminBar() {
   const { title } = useWorkspace();
   const { isOpen, linkTo } = useNav();
+  const onPage = useRouterState((state) => state.tool === "pages");
+  const setScheme = useColorSchemeSetValue();
+
+  // Always light. The site's own /admin starts that way; this covers the admin at its own address
+  useEffect(() => {
+    if (setScheme) setScheme("light");
+  }, [setScheme]);
 
   return (
     <Card tone="transparent" flex="none">
+      <style>{greyVariables}</style>
       <div className="admin-bar">
         <a className="admin-brand" {...linkTo(HOME)} aria-label={`Greenhouse, ${title}: home`}>
           <GreenhouseLogo className="admin-logo" />
@@ -35,7 +42,8 @@ export function AdminBar() {
         </a>
         <Search />
         <div className="admin-actions">
-          <EditLanguageSwitch />
+          {/* A page has it above its form */}
+          {!onPage && <EditLanguageSwitch />}
           <a
             className="admin-action"
             {...linkTo(SETTINGS)}
@@ -80,7 +88,6 @@ function Search() {
 function Account() {
   const user = useCurrentUser();
   const { auth } = useWorkspace();
-  const setScheme = useColorSchemeSetValue();
   if (!user) return null;
 
   return (
@@ -94,14 +101,6 @@ function Account() {
       menu={
         <Menu>
           <MenuItem as="a" href={siteUrl || "/"} target="_blank" rel="noreferrer" icon={LaunchIcon} text="View website" />
-          {setScheme && (
-            <>
-              <MenuDivider />
-              <MenuItem icon={SunIcon} text="Light" onClick={() => setScheme("light")} />
-              <MenuItem icon={MoonIcon} text="Dark" onClick={() => setScheme("dark")} />
-              <MenuItem icon={DesktopIcon} text="Same as this computer" onClick={() => setScheme("system")} />
-            </>
-          )}
           {auth.logout && (
             <>
               <MenuDivider />

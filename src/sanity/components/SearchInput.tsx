@@ -39,7 +39,7 @@ export function SearchInput(props: ObjectInputProps) {
           <Text size={1} muted>
             celinestudio.ro{language === "en" ? " › en" : ""}
           </Text>
-          <Text size={2} weight="medium" accent>
+          <Text size={2} weight="medium">
             {cut(title, 60)}
           </Text>
           <Text size={1} muted>

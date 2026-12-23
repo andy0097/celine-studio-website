@@ -244,10 +244,12 @@ export function DrawingTool() {
                 <Box flex={1}>
                   <TextInput icon={SearchIcon} placeholder="Search images" value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
                 </Box>
-                <Select value={filter} onChange={(e) => setFilter(e.currentTarget.value as typeof filter)} style={{ width: "auto" }}>
-                  <option value="missing">No sketch ({missing})</option>
-                  <option value="all">All ({photos?.length ?? 0})</option>
-                </Select>
+                <Box flex="none">
+                  <Select value={filter} onChange={(e) => setFilter(e.currentTarget.value as typeof filter)}>
+                    <option value="missing">No sketch ({missing})</option>
+                    <option value="all">All ({photos?.length ?? 0})</option>
+                  </Select>
+                </Box>
               </Flex>
               <Button
                 icon={UploadIcon}
@@ -278,7 +280,7 @@ export function DrawingTool() {
                   </Text>
                 </Card>
               ) : (
-                <Grid gridTemplateColumns={2} gap={2} style={{ maxHeight: "70vh", overflow: "auto" }}>
+                <Grid gridTemplateColumns={2} gap={2} style={{ maxHeight: "70vh", overflow: "auto", gridAutoRows: "max-content" }}>
                   {shown.map((p) => {
                     const selected = source?.kind === "photo" && source.photo._id === p._id;
                     return (

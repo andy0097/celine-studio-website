@@ -17,6 +17,7 @@ import { apiVersion, dataset, projectId, siteUrl } from "./src/sanity/env";
 import { schemaTypes, SINGLETON_TYPES } from "./src/sanity/schemaTypes";
 import { resolve } from "./src/sanity/presentation/resolve";
 import { imagesToDrawStructure, pagesStructure, settingsStructure, typeStructure } from "./src/sanity/structure";
+import { theme } from "./src/sanity/theme";
 import { homeTool } from "./src/sanity/tools/home";
 import { leadsTool } from "./src/sanity/tools/leads";
 import { analyticsTool } from "./src/sanity/tools/analytics";
@@ -80,5 +81,6 @@ export default defineConfig({
   tools: (prev) => [homeTool(), ...prev, leadsTool(), analyticsTool(), drawingTool(), styleGuideTool()],
   // Keep the login token in the browser (no third-party cookie), so admin tools can show the site's API who is signed in.
   auth: { loginMethod: "token" },
+  theme,
   studio: { components: { navbar: AdminBar, activeToolLayout: AdminFrame } },
 });

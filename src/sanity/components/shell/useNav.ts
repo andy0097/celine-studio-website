@@ -22,8 +22,8 @@ export function useNav() {
       const path = documentPath(entry);
       return here === path || [",", "/", ";"].some((end) => here.startsWith(path + end));
     },
-    /** The open document's form was opened on this field. */
-    isOn: (field: string) => new RegExp(`,path=${field}([.,;/]|$)`).test(here),
+    /** The part of the open document its form is on, e.g. "seo". */
+    field: here.match(/,path=(\w+)/)?.[1],
     linkTo(entry: NavEntry) {
       const path = pathTo(entry);
       return {

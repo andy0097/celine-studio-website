@@ -67,48 +67,50 @@ export function PreviewNavigator() {
   };
 
   return (
-    <Card tone="transparent" height="fill" overflow="auto" padding={3}>
-      <Stack gap={4}>
-        <Select aria-label="Page" value={page.id ?? ""} onChange={(e) => open(e.currentTarget.value)}>
-          {!page.id && <option value="">Choose a page</option>}
-          <optgroup label="Pages">
-            {PAGES.map((p) => (
-              <option key={p.type} value={p.type}>
-                {p.title}
-              </option>
-            ))}
-          </optgroup>
-          {projects.length > 0 && (
-            <optgroup label="Projects">
-              {projects.map((p) => (
-                <option key={p._id} value={publishedId(p._id)}>
+    <Card tone="transparent" height="fill">
+      <Box className="admin-navigator" overflow="auto" padding={3}>
+        <Stack gap={4}>
+          <Select aria-label="Page" value={page.id ?? ""} onChange={(e) => open(e.currentTarget.value)}>
+            {!page.id && <option value="">Choose a page</option>}
+            <optgroup label="Pages">
+              {PAGES.map((p) => (
+                <option key={p.type} value={p.type}>
                   {p.title}
                 </option>
               ))}
             </optgroup>
+            {projects.length > 0 && (
+              <optgroup label="Projects">
+                {projects.map((p) => (
+                  <option key={p._id} value={publishedId(p._id)}>
+                    {p.title}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+          </Select>
+          {page.type && page.id && (
+            <Sections
+              key={page.id}
+              type={page.type}
+              id={page.id}
+              open={params.id && publishedId(params.id) === page.id ? params.path : undefined}
+              onOpen={(path) => navigate(undefined, { type: page.type!, id: page.id!, path })}
+            />
           )}
-        </Select>
-        {page.type && page.id && (
-          <Sections
-            key={page.id}
-            type={page.type}
-            id={page.id}
-            open={params.id && publishedId(params.id) === page.id ? params.path : undefined}
-            onOpen={(path) => navigate(undefined, { type: page.type!, id: page.id!, path })}
-          />
-        )}
-        <Box paddingX={2}>
-          <Button
-            width="fill"
-            justify="flex-start"
-            mode="bleed"
-            fontSize={1}
-            text="Menu and footer texts"
-            selected={params.type === "siteSettings"}
-            onClick={() => navigate(undefined, { type: "siteSettings", id: "siteSettings" })}
-          />
-        </Box>
-      </Stack>
+          <Box paddingX={2}>
+            <Button
+              width="fill"
+              justify="flex-start"
+              mode="bleed"
+              fontSize={1}
+              text="Menu and footer texts"
+              selected={params.type === "siteSettings"}
+              onClick={() => navigate(undefined, { type: "siteSettings", id: "siteSettings" })}
+            />
+          </Box>
+        </Stack>
+      </Box>
     </Card>
   );
 }

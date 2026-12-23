@@ -3,6 +3,7 @@
 import { Card } from "@sanity/ui";
 import type { ActiveToolLayoutProps } from "sanity";
 import { AREAS } from "../../navigation";
+import { PageBar } from "./PageBar";
 import "./shell.css";
 import { useNav } from "./useNav";
 
@@ -11,6 +12,7 @@ export function AdminFrame(props: ActiveToolLayoutProps) {
   const { isOpen, linkTo } = useNav();
   const tool = props.activeTool.name;
   const area = AREAS.find((a) => a.entries.some((e) => e.tool === tool));
+  const page = area?.entries.find((e) => e.parts && isOpen(e));
   // A lone document fills the screen: its place in the list is already in the navigation
   const single = tool === "pages" || tool === "settings";
 
@@ -29,7 +31,15 @@ export function AdminFrame(props: ActiveToolLayoutProps) {
         </nav>
         {area && area.entries.length > 1 && <AreaNav key={area.title} area={area} isOpen={isOpen} linkTo={linkTo} />}
         <div className="admin-panel" data-single={single || undefined}>
-          <Card height="fill">{props.renderDefault(props)}</Card>
+          <Card height="fill">
+            {page ? (
+              <PageBar key={page.document} page={page}>
+                {props.renderDefault(props)}
+              </PageBar>
+            ) : (
+              props.renderDefault(props)
+            )}
+          </Card>
         </div>
       </div>
     </Card>
@@ -37,32 +47,14 @@ export function AdminFrame(props: ActiveToolLayoutProps) {
 }
 
 function AreaNav({ area, isOpen, linkTo }: { area: (typeof AREAS)[number] } & Pick<ReturnType<typeof useNav>, "isOpen" | "linkTo">) {
-  const { isOn } = useNav();
   return (
     <nav aria-label={area.title} className="admin-second">
       <h2 className="admin-second-title">{area.title}</h2>
-      {area.entries.map((entry) => {
-        const open = isOpen(entry);
-        const seo = isOn("seo");
-        return (
-          <div key={entry.title} className="admin-entry-group">
-            <a className="admin-entry" aria-current={open ? "page" : undefined} {...linkTo(entry)}>
-              {entry.title}
-            </a>
-            {open &&
-              entry.parts?.map((part) => (
-                <a
-                  key={part.title}
-                  className="admin-part"
-                  aria-current={(part.field === "seo") === seo ? "true" : undefined}
-                  {...linkTo(part)}
-                >
-                  {part.title}
-                </a>
-              ))}
-          </div>
-        );
-      })}
+      {area.entries.map((entry) => (
+        <a key={entry.title} className="admin-entry" aria-current={isOpen(entry) ? "page" : undefined} {...linkTo(entry)}>
+          {entry.title}
+        </a>
+      ))}
     </nav>
   );
 }

@@ -21,7 +21,7 @@ export type NavEntry = {
   tool: string;
   document?: string;
   field?: string;
-  /** Parts of the same document, shown under it while it is open. */
+  /** Parts of the same document: a switch above its form (PageBar). */
   parts?: NavEntry[];
 };
 
