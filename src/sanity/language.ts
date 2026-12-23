@@ -68,3 +68,11 @@ export function missingTranslations(value: unknown, path: MissingTranslation["pa
   }
   return Object.entries(obj).flatMap(([key, child]) => (key.startsWith("_") ? [] : missingTranslations(child, [...path, key])));
 }
+
+/** How many texts inside `value` are written in Romanian, translated or not. */
+export function countTexts(value: unknown): number {
+  if (Array.isArray(value)) return value.reduce<number>((sum, item) => sum + countTexts(item), 0);
+  if (!value || typeof value !== "object") return 0;
+  if ("ro" in value || "en" in value) return text((value as Record<string, unknown>).ro) ? 1 : 0;
+  return Object.values(value).reduce<number>((sum, child) => sum + countTexts(child), 0);
+}

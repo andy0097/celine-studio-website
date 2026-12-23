@@ -8,14 +8,16 @@ const hue = (hexes: string) => {
 };
 
 /**
- * The admin in neutral greys. Sanity's blue (main buttons, the open item, focus)
- * is grey too; its colours for published, draft, warning and error stay, because they mean something.
+ * The admin in Greenhouse colours: warm greys with a little green, near-black
+ * buttons and lime for what is chosen or waiting. Sanity's blue is its main
+ * colour, so its light steps are lime and its dark ones near-black. The colours
+ * for published, draft, warning and error stay, because they mean something.
  */
 const palette: ThemeColorPalette = {
-  black: "#121212",
+  black: "#121512",
   white: "#ffffff",
-  gray: hue("#f5f5f5 #ededed #e2e2e2 #bdbdbd #9a9a9a #737373 #545454 #3d3d3d #262626 #1a1a1a #121212"),
-  blue: hue("#f5f5f5 #ededed #e2e2e2 #bdbdbd #8a8a8a #454545 #333333 #262626 #1f1f1f #1a1a1a #121212"),
+  gray: hue("#f6f7f3 #edeee8 #e3e5dd #c2c4bb #9a9c93 #73766d #595c54 #3e413a #232722 #1a1e19 #121512"),
+  blue: hue("#f9fde7 #f0f9d3 #e2f2ac #cfed58 #b3d53f #161a16 #2b302a #232722 #1f231e #1a1e19 #121512"),
   red: hue("#fff6f5 #ffe7e5 #ffdedc #fdada5 #f77769 #ef4434 #cc2819 #8b2018 #4d1714 #321615 #1e1011"),
   orange: hue("#fff7f0 #ffeadb #ffddc7 #ffb685 #ff8e42 #fa6400 #b14802 #7c3404 #461e07 #32160b #21120d"),
   yellow: hue("#fefae1 #fcf3bb #f9e994 #f7d455 #f9bc15 #d28a04 #965908 #653a0b #3b220c #271a11 #181410"),
@@ -25,9 +27,9 @@ const palette: ThemeColorPalette = {
   cyan: hue("#e7fefe #c5fcfc #96f8f8 #62efef #18e2e2 #04b8be #037782 #024950 #042f34 #072227 #0d181c"),
 };
 
-export const theme = buildTheme({ palette });
+export const theme = buildTheme({ palette, radius: [0, 3, 8, 12, 14, 16, 21] });
 
-/** Newer Sanity parts read their colours from CSS variables instead of the theme: the same greys for those. */
-export const greyVariables = `html:root{${(["gray", "blue"] as const)
+/** Newer Sanity parts read their colours from CSS variables instead of the theme: the same colours for those. */
+export const themeVariables = `html:root{${(["gray", "blue"] as const)
   .flatMap((name) => TINTS.map((tint) => `--${name}-${tint}:${palette[name][tint]}`))
   .join(";")}}`;

@@ -11,8 +11,8 @@ import { OUTLINE } from "./schemaTypes/fields";
 import "./schemaTypes/pages/pages";
 
 /**
- * The admin's navigation. The main one is the small bar on the left; an area
- * with several entries opens a second one beside it. An entry is a Studio
+ * The admin's navigation. The main one is the sidebar; an area with several
+ * entries opens them under it. An entry is a Studio
  * tool (its name in sanity.config.ts) and, inside it, optionally a document
  * and the part of its form to open on.
  */
@@ -23,9 +23,19 @@ export type NavEntry = {
   field?: string;
   /** Parts of the same document: a switch above its form (PageBar). */
   parts?: NavEntry[];
+  /** GROQ filter of the documents to count beside it. */
+  count?: string;
+  /** The count is work to do, so it stands out. */
+  todo?: boolean;
 };
 
-export type NavArea = { title: string; icon: ComponentType; entries: NavEntry[] };
+export type NavArea = {
+  title: string;
+  icon: ComponentType;
+  entries: NavEntry[];
+  /** Its content is written in Romanian and English: shows the language switch. */
+  translated?: boolean;
+};
 
 const page = (document: string, title: string): NavEntry => {
   const content: NavEntry = { title: "Content", tool: "pages", document, field: OUTLINE[document]?.[0]?.path };
@@ -37,22 +47,24 @@ export const AREAS: NavArea[] = [
   {
     title: "CMS",
     icon: DatabaseIcon,
+    translated: true,
     entries: [
-      { title: "Projects", tool: "projects" },
-      { title: "Testimonials", tool: "testimonials" },
-      { title: "FAQ", tool: "faq" },
-      { title: "Team", tool: "team" },
+      { title: "Projects", tool: "projects", count: '_type == "caseStudy"' },
+      { title: "Testimonials", tool: "testimonials", count: '_type == "testimonial"' },
+      { title: "FAQ", tool: "faq", count: '_type == "faq"' },
+      { title: "Team", tool: "team", count: '_type == "teamMember"' },
     ],
   },
   // Its second navigation is the page's own list of sections (PreviewNavigator)
-  { title: "Page editor", icon: MenuIcon, entries: [{ title: "Page editor", tool: "preview" }] },
+  { title: "Page editor", icon: MenuIcon, translated: true, entries: [{ title: "Page editor", tool: "preview" }] },
   { title: "Pages", icon: DocumentsIcon, entries: PAGES.map((p) => page(p.type, p.title)) },
   {
     title: "Assets",
     icon: ImageIcon,
+    translated: true,
     entries: [
-      { title: "All images", tool: "images" },
-      { title: "Without a drawing", tool: "images-to-draw" },
+      { title: "All images", tool: "images", count: '_type == "photo"' },
+      { title: "Without a drawing", tool: "images-to-draw", count: '_type == "photo" && !defined(sketch.asset)', todo: true },
     ],
   },
   {
@@ -67,5 +79,5 @@ export const AREAS: NavArea[] = [
   },
 ];
 
-/** Opened from the top bar. */
+/** At the foot of the sidebar. */
 export const SETTINGS: NavEntry = { title: "Site settings", tool: "settings", document: "siteSettings" };

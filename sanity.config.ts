@@ -2,7 +2,7 @@
 
 /**
  * The backend: Sanity Studio mounted at /admin (src/app/admin/[[...tool]]).
- * It opens on Home. The top bar and the navigation around every screen are in
+ * It opens on Home. The sidebar and the bar above every screen are in
  * src/sanity/components/shell; what they list is in src/sanity/navigation.ts.
  * One login (Sanity), one look (Sanity UI).
  */
@@ -11,7 +11,7 @@ import { defineConfig } from "sanity";
 import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 import { PreviewHeader, PreviewNavigator } from "./src/sanity/components/PreviewNavigator";
-import { AdminBar } from "./src/sanity/components/shell/AdminBar";
+import { AdminSidebar } from "./src/sanity/components/shell/AdminSidebar";
 import { AdminFrame } from "./src/sanity/components/shell/AdminFrame";
 import { apiVersion, dataset, projectId, siteUrl } from "./src/sanity/env";
 import { schemaTypes, SINGLETON_TYPES } from "./src/sanity/schemaTypes";
@@ -82,5 +82,5 @@ export default defineConfig({
   // Keep the login token in the browser (no third-party cookie), so admin tools can show the site's API who is signed in.
   auth: { loginMethod: "token" },
   theme,
-  studio: { components: { navbar: AdminBar, activeToolLayout: AdminFrame } },
+  studio: { components: { navbar: AdminSidebar, activeToolLayout: AdminFrame } },
 });

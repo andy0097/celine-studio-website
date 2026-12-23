@@ -1,230 +1,337 @@
-/* The admin's frame: always light, in greys that get lighter from the edge of the screen to the form. */
+/* The admin's frame, in the Greenhouse look: warm off-white, white cards, near-black and lime. Always light. */
 /* Plain class names with a prefix: the site's CSS setup (next.config.ts) does not scope *.module.css. */
 
 :root {
-  --admin-frame: #e4e4e4;
-  --admin-second: #f5f5f5;
-  --admin-panel: #fff;
-  --admin-selected: #dedede;
-  --admin-line: #d4d4d4;
-  --admin-text: #262626;
-  --admin-text-muted: #595959;
+  --admin-canvas: #f3f4ef;
+  --admin-card: #fff;
+  --admin-chip: #e6e8e0;
+  --admin-line: #e3e5dd;
+  --admin-ink: #161a16;
+  --admin-text: #2b2f2a;
+  --admin-muted: #6a6d64;
+  --admin-lime: #b3d53f;
+  --admin-lime-bright: #cfed58;
+  --admin-lime-wash: linear-gradient(#f9fde7, #ebf8c6);
+  --admin-card-shadow: 0 0 0 1px #e9ebe4, 0 1px 2px #161a160a;
+  --admin-raised: 0 0 0 1px #e9ebe4, 0 1px 3px #161a1614;
+  --admin-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-.admin-bar,
-.admin-frame {
-  background: var(--admin-frame);
+/* Sanity puts the sidebar above the screen; here it stands beside it */
+:has(> .admin-side) {
+  flex-direction: row !important;
+  background: var(--admin-canvas) !important;
 }
 
-.admin-bar {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 420px) 1fr;
-  align-items: center;
-  gap: 16px;
-  height: 52px;
-  padding: 0 16px;
+.admin-side ~ * {
+  min-width: 0;
+}
+
+.admin-side,
+.admin-work {
+  background: var(--admin-canvas);
+  color: var(--admin-text);
+  font-family: var(--admin-font);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+
+.admin-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 232px;
+  padding: 14px 12px 12px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--admin-line);
   flex: none;
+  overflow-y: auto;
+}
+
+.admin-side svg,
+.admin-top svg {
+  font-size: 21px;
+  flex: none;
+}
+
+.admin-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Greenhouse, then the customer */
+
+.admin-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .admin-brand {
   display: flex;
   align-items: center;
-  justify-self: start;
-  min-width: 0;
-  color: var(--admin-text);
+  gap: 10px;
+  padding: 0 4px;
+  border-radius: 10px;
+  color: var(--admin-ink);
   text-decoration: none;
-  border-radius: 6px;
 }
 
-.admin-logo {
+.admin-mark {
   display: block;
-  height: 20px;
-  width: auto;
-  flex: none;
+  width: 34px;
+  height: 34px;
+}
+
+.admin-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-greenhouse {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .admin-customer {
-  margin-left: 14px;
-  padding-left: 14px;
-  border-left: 1px solid var(--admin-line);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.admin-search-slot {
-  min-width: 0;
+  color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 16px;
 }
 
 .admin-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
-  height: 34px;
-  padding: 0 8px 0 10px;
-  border: 1px solid var(--admin-line);
-  border-radius: 8px;
-  background: var(--admin-panel);
-  color: var(--admin-text-muted);
-  font-family: inherit;
-  font-size: 13px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-raised);
+  color: var(--admin-muted);
+  font: inherit;
+  letter-spacing: inherit;
   cursor: pointer;
 }
 
 .admin-search:hover {
-  color: var(--admin-text);
-}
-
-.admin-search svg,
-.admin-action svg {
-  font-size: 21px;
-  flex: none;
-}
-
-.admin-search-text {
-  flex: 1;
-  text-align: left;
+  color: var(--admin-ink);
 }
 
 .admin-keys {
-  padding: 4px 6px;
-  border-radius: 4px;
-  background: var(--admin-second);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--admin-chip);
+  color: var(--admin-text);
   font: inherit;
   font-size: 11px;
+}
+
+/* Navigation */
+
+.admin-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-area,
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--admin-text);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-area:hover,
+.admin-entry:hover,
+.admin-account:hover {
+  background: var(--admin-chip);
+}
+
+.admin-area[aria-current] {
+  color: var(--admin-ink);
+}
+
+.admin-area[aria-current="page"],
+.admin-entry[aria-current] {
+  background: var(--admin-card);
+  box-shadow: var(--admin-raised);
+  color: var(--admin-ink);
+}
+
+.admin-second {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 10px 18px;
+  padding-left: 11px;
+  border-left: 1px solid var(--admin-line);
+}
+
+.admin-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: var(--admin-text);
+  text-decoration: none;
+}
+
+.admin-count {
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-count[data-todo] {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--admin-lime-bright);
+  color: var(--admin-ink);
+}
+
+.admin-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+}
+
+.admin-account {
+  height: 44px;
+  padding: 0 6px;
+}
+
+.admin-account [data-ui="Avatar"] {
+  border-radius: 50%;
+  background: var(--admin-ink);
+  color: #fff;
+  flex: none;
+}
+
+.admin-account [data-ui="Avatar"] * {
+  color: inherit;
+}
+
+/* The bar above the screen */
+
+.admin-work {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.admin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px 0 20px;
+  flex: none;
+}
+
+.admin-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--admin-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-crumb {
+  overflow: hidden;
+  color: var(--admin-muted);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.admin-crumb::before {
+  content: "/";
+  margin-right: 8px;
+  color: #a9aca2;
 }
 
 .admin-actions {
   display: flex;
   align-items: center;
-  justify-self: end;
   gap: 8px;
-}
-
-.admin-action,
-.admin-account {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--admin-text-muted);
-  cursor: pointer;
-}
-
-.admin-action:hover,
-.admin-action[aria-current] {
-  background: var(--admin-panel);
-  color: var(--admin-text);
-}
-
-/* Around the screens */
-
-.admin-frame {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-}
-
-.admin-main {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 84px;
-  padding: 8px;
-  box-sizing: border-box;
   flex: none;
-  overflow-y: auto;
 }
 
-.admin-area {
-  display: flex;
-  flex-direction: column;
+.admin-button {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px 2px;
-  border-radius: 8px;
-  color: var(--admin-text-muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 14px;
-  text-align: center;
-  text-decoration: none;
-}
-
-.admin-area-icon {
-  display: block;
-  height: 25px;
-  font-size: 25px;
-  line-height: 1;
-}
-
-.admin-area:hover {
-  color: var(--admin-text);
-}
-
-.admin-area[aria-current] {
-  background: var(--admin-panel);
-  color: var(--admin-text);
-  box-shadow: 0 0 0 1px var(--admin-line);
-}
-
-.admin-second {
-  width: 200px;
-  padding: 16px 12px;
-  background: var(--admin-second);
-  border-top-left-radius: 12px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 9px;
   box-sizing: border-box;
-  flex: none;
-  overflow-y: auto;
-}
-
-.admin-second-title {
-  margin: 0;
-  padding: 0 10px 12px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
-}
-
-.admin-entry {
-  display: block;
-  padding: 8px 10px;
-  border-radius: 6px;
-  color: var(--admin-text);
-  font-size: 13px;
-  line-height: 18px;
-  text-decoration: none;
-}
-
-.admin-entry:hover,
-.admin-entry[aria-current] {
-  background: var(--admin-selected);
-}
-
-.admin-entry[aria-current] {
+  border-radius: 10px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-raised);
+  color: var(--admin-ink);
   font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-button:hover {
+  background: #fafbf7;
+}
+
+.admin-button[data-main] {
+  padding: 0 9px 0 12px;
+  background: var(--admin-ink);
+  box-shadow: none;
+  color: #fff;
+}
+
+.admin-button[data-main]:hover {
+  background: #2b302a;
+}
+
+/* The screen */
+
+.admin-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .admin-panel {
   flex: 1;
-  min-width: 0;
+  min-height: 0;
+  margin: 0 12px 12px;
   overflow: hidden;
   /* Keeps the screens' own layers under the search results */
   isolation: isolate;
-  box-shadow: 0 0 0 1px var(--admin-line);
-}
-
-/* First on the left, whether that is the screen or the area's navigation */
-.admin-main + .admin-panel {
-  border-top-left-radius: 12px;
+  border-radius: 16px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-card-shadow);
 }
 
 /* A switch between a few choices */
@@ -233,32 +340,34 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 8px;
-  background: var(--admin-selected);
+  border-radius: 10px;
+  background: var(--admin-chip);
 }
 
 .admin-switch > * {
-  padding: 4px 12px;
+  padding: 5px 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: none;
-  color: var(--admin-text-muted);
-  font-family: inherit;
+  color: var(--admin-muted);
+  font-family: var(--admin-font);
   font-size: 13px;
   font-weight: 500;
   line-height: 18px;
+  letter-spacing: -0.01em;
   text-decoration: none;
   cursor: pointer;
 }
 
 .admin-switch > :hover {
-  color: var(--admin-text);
+  color: var(--admin-ink);
 }
 
 .admin-switch > [aria-current],
 .admin-switch > [aria-pressed="true"] {
-  background: var(--admin-panel);
-  color: var(--admin-text);
+  background: var(--admin-card);
+  box-shadow: 0 1px 2px #161a161f;
+  color: var(--admin-ink);
 }
 
 /* A page: its switches, then the form without the tab they replace */
@@ -289,10 +398,14 @@
   display: none;
 }
 
-/* The page editor's list of sections is a second navigation too */
+/* No small label above a heading: Sanity puts the type ("Project") over the title */
+.admin-panel.admin-panel [data-ui="Inline"]:has(+ [data-testid="document-panel-document-title"]) {
+  display: none;
+}
+
+/* The page editor's list of sections */
 .admin-navigator {
   height: 100%;
-  background: var(--admin-second);
 }
 
 /* A lone document (a page, the settings): its list is already in the navigation */
@@ -303,98 +416,158 @@
 
 .admin-brand:focus-visible,
 .admin-search:focus-visible,
-.admin-action:focus-visible,
 .admin-account:focus-visible,
 .admin-area:focus-visible,
 .admin-entry:focus-visible,
+.admin-button:focus-visible,
 .admin-switch > :focus-visible {
-  outline: 2px solid var(--admin-text-muted);
-  outline-offset: 1px;
+  outline: 2px solid var(--admin-ink);
+  outline-offset: 2px;
 }
 
-/* Small windows: the main navigation moves to the bottom, the second one becomes a row */
+/* The open area's entries as a row, where the sidebar has no room for them */
 
-@media (max-width: 899px) {
-  .admin-bar {
-    grid-template-columns: 1fr auto auto;
-    gap: 8px;
-    padding: 0 12px;
+.admin-row {
+  display: none;
+  flex: none;
+  padding: 0 12px 10px;
+  overflow-x: auto;
+}
+
+.admin-row .admin-second {
+  flex-direction: row;
+  gap: 4px;
+  margin: 0;
+  padding: 1px;
+  border: 0;
+}
+
+.admin-row .admin-entry {
+  flex: none;
+}
+
+/* Small laptops and tablets: icons only, so the page editor keeps room for its form */
+
+@media (max-width: 1199px) {
+  .admin-side {
+    width: 56px;
+    padding-inline: 9px;
+  }
+
+  .admin-panel {
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .admin-side .admin-label,
+  .admin-side .admin-second,
+  .admin-names,
+  .admin-keys,
+  .admin-account > svg {
+    display: none;
+  }
+
+  .admin-brand {
+    padding: 0 2px;
+  }
+
+  .admin-search,
+  .admin-area,
+  .admin-account {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .admin-row {
+    display: block;
+  }
+}
+
+/* Phones: Greenhouse, search and account on top, the main navigation at the bottom */
+
+@media (max-width: 767px) {
+  :has(> .admin-side) {
+    flex-direction: column !important;
+  }
+
+  .admin-side {
+    display: contents;
+  }
+
+  .admin-head {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 10px 100px 2px 12px;
+  }
+
+  .admin-names {
+    display: flex;
   }
 
   .admin-search {
-    width: 34px;
-    padding: 0;
-    justify-content: center;
+    width: 36px;
   }
 
-  .admin-search-text,
-  .admin-keys {
-    display: none;
+  .admin-foot {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    flex-direction: row;
+    gap: 4px;
+    margin: 0;
   }
 
-  .admin-frame {
-    flex-direction: column;
+  .admin-foot > * {
+    width: 36px;
+    height: 36px;
   }
 
   .admin-main {
-    order: 3;
+    order: 2;
     flex-direction: row;
-    width: auto;
-    padding: 4px 8px;
+    gap: 0;
+    padding: 6px 8px;
     border-top: 1px solid var(--admin-line);
+    background: var(--admin-canvas);
+    font-family: var(--admin-font);
   }
 
-  .admin-area {
-    flex: 1 0 56px;
-    padding: 6px 0;
+  .admin-group {
+    flex: 1;
+    min-width: 0;
   }
 
-  .admin-second {
-    display: flex;
-    gap: 4px;
-    width: auto;
-    padding: 8px;
-    border-radius: 0;
-    overflow-x: auto;
+  .admin-main .admin-area {
+    flex-direction: column;
+    gap: 2px;
+    height: 48px;
+    font-size: 10px;
+    line-height: 14px;
   }
 
-  .admin-second-title {
-    display: none;
+  .admin-main .admin-area .admin-label {
+    display: block;
+    flex: none;
+    max-width: 100%;
   }
 
-  .admin-entry {
-    white-space: nowrap;
+  .admin-main .admin-area[aria-current] {
+    background: var(--admin-card);
+    box-shadow: var(--admin-raised);
+  }
+
+  .admin-top {
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .admin-panel {
+    margin: 0 8px 8px;
+    border-radius: 16px;
   }
 
   /* Thumb-sized choices */
   .admin-switch > * {
     padding-block: 8px;
-  }
-}
-
-/* Phones: the Greenhouse mark without the word */
-
-@media (max-width: 599px) {
-  .admin-logo {
-    width: 20px;
-  }
-
-  .admin-customer {
-    margin-left: 10px;
-    padding-left: 10px;
-  }
-}
-
-/* Small laptops and tablets: icons only, so the page editor keeps room for its form */
-
-@media (min-width: 900px) and (max-width: 1099px) {
-  .admin-main {
-    width: 56px;
-  }
-
-  .admin-area {
-    font-size: 0;
-    line-height: 0;
-    gap: 0;
   }
 }
