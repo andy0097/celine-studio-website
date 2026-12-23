@@ -1,0 +1,724 @@
+/* The admin's frame, in the Greenhouse look: warm grey, white cards, near-black text and Greenhouse green. Always light. */
+/* Plain class names with a prefix: the site's CSS setup (next.config.ts) does not scope *.module.css. */
+
+:root {
+  --admin-canvas: #f7f7f3;
+  --admin-card: #fff;
+  --admin-chip: #e9e9df;
+  --admin-line: #ddddcd;
+  --admin-ink: #272719;
+  --admin-text: #34342a;
+  --admin-muted: #5a5a4e;
+  --admin-green: #aeffa7;
+  --admin-green-hover: #8ff086;
+  --admin-green-wash: linear-gradient(#f6fff5, #e4ffe1);
+  --admin-card-shadow: 0 0 0 1px #e2e2d6, 0 1px 2px #2727190a;
+  --admin-raised: 0 0 0 1px #e2e2d6, 0 1px 3px #27271914;
+  /* From theme.ts, which also loads it */
+  --admin-font: var(--font-family-base);
+}
+
+/* On white, the greys are a step lighter */
+.admin-panel,
+.admin-search,
+.home-card {
+  --admin-chip: #ebebe2;
+  --admin-line: #ddddcd;
+}
+
+/* Sanity puts the sidebar above the screen; here it stands beside it */
+:has(> .admin-side) {
+  flex-direction: row !important;
+  background: var(--admin-canvas) !important;
+}
+
+.admin-side ~ * {
+  min-width: 0;
+}
+
+.admin-side,
+.admin-work {
+  background: var(--admin-canvas);
+  color: var(--admin-text);
+  font-family: var(--admin-font);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+
+.admin-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 232px;
+  padding: 14px 12px 12px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--admin-line);
+  flex: none;
+  overflow: hidden;
+}
+
+.admin-side svg,
+.admin-top svg {
+  font-size: 21px;
+  flex: none;
+}
+
+.admin-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whose platform this is: small, always there, and only a picture */
+
+.admin-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-greenhouse {
+  display: block;
+  width: 101px;
+  height: 15px;
+  margin: 2px 6px 0;
+}
+
+/* The customer, and the way to their business details */
+
+.admin-business {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 8px 0 6px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  color: var(--admin-ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.admin-business:hover {
+  background: var(--admin-chip);
+}
+
+.admin-business > svg {
+  color: var(--admin-muted);
+}
+
+.admin-photo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--admin-green);
+  color: var(--admin-ink);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  object-fit: cover;
+  flex: none;
+}
+
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-raised);
+  color: var(--admin-muted);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.admin-search:hover {
+  color: var(--admin-ink);
+}
+
+.admin-keys {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--admin-chip);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 11px;
+}
+
+/* Navigation */
+
+/* Scrolls on its own, so the logos and the account stay. Reaches past its box so shadows are not cut */
+.admin-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.admin-main > * {
+  flex: none;
+}
+
+.admin-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* The name of a group in the navigation or in the editor's list */
+.admin-group-name {
+  padding: 0 8px 4px;
+  color: var(--admin-muted);
+  font-family: var(--admin-font);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.admin-navigator .admin-group-name {
+  padding-inline: 12px;
+}
+
+.admin-area[data-only="phone"] {
+  display: none;
+}
+
+.admin-area,
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--admin-text);
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-area:hover,
+.admin-entry:hover,
+.admin-account:hover {
+  background: var(--admin-chip);
+}
+
+.admin-area[aria-current] {
+  color: var(--admin-ink);
+}
+
+.admin-area[aria-current="page"],
+.admin-entry[aria-current] {
+  background: var(--admin-card);
+  box-shadow: var(--admin-raised);
+  color: var(--admin-ink);
+}
+
+.admin-second {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 10px 18px;
+  padding-left: 11px;
+  border-left: 1px solid var(--admin-line);
+}
+
+.admin-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  color: var(--admin-text);
+  text-decoration: none;
+}
+
+.admin-count {
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-count[data-todo] {
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--admin-green);
+  color: var(--admin-ink);
+}
+
+.admin-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+}
+
+.admin-account {
+  height: 44px;
+  padding: 0 6px;
+}
+
+.admin-account [data-ui="Avatar"] {
+  border-radius: 50%;
+  background: var(--admin-ink);
+  color: #fff;
+  flex: none;
+}
+
+.admin-account [data-ui="Avatar"] * {
+  color: inherit;
+}
+
+/* The bar above the screen */
+
+.admin-work {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.admin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px 0 20px;
+  flex: none;
+}
+
+.admin-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--admin-ink);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.admin-crumb {
+  overflow: hidden;
+  color: var(--admin-muted);
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
+.admin-crumb::before {
+  content: "/";
+  margin-right: 8px;
+  color: #85857a;
+}
+
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 9px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-raised);
+  color: var(--admin-ink);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.admin-button:hover {
+  background: #eeeee6;
+}
+
+.admin-button[data-main] {
+  padding: 0 9px 0 12px;
+  background: var(--admin-green);
+  box-shadow: none;
+}
+
+.admin-button[data-main]:hover {
+  background: var(--admin-green-hover);
+}
+
+/* The screen */
+
+.admin-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.admin-panel {
+  flex: 1;
+  min-height: 0;
+  margin: 0 12px 12px;
+  overflow: hidden;
+  /* Keeps the screens' own layers under the search results */
+  isolation: isolate;
+  border-radius: 16px;
+  background: var(--admin-card);
+  box-shadow: var(--admin-card-shadow);
+}
+
+/* A switch between a few choices */
+
+.admin-switch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--admin-chip);
+}
+
+.admin-switch > * {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--admin-muted);
+  font-family: var(--admin-font);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.admin-switch > :hover {
+  color: var(--admin-ink);
+}
+
+.admin-switch > [aria-current],
+.admin-switch > [aria-pressed="true"] {
+  background: var(--admin-card);
+  box-shadow: 0 1px 2px #2727191f;
+  color: var(--admin-ink);
+}
+
+/* A page: its switches, then the form without the tab they replace */
+
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.admin-page-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--admin-line);
+  flex: none;
+}
+
+.admin-page-form {
+  flex: 1;
+  min-height: 0;
+}
+
+.admin-page[data-part="seo"] [data-testid="field-group-root"]:has([data-testid="group-tab-search"]),
+.admin-page [data-testid="group-tab-search"],
+.admin-page [data-testid="group-select-search"] {
+  display: none;
+}
+
+/* The language a form is in, above its fields and in view while they scroll */
+.admin-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-form-bar {
+  position: sticky;
+  order: -1;
+  z-index: 10;
+  top: 12px;
+  width: fit-content;
+  margin-bottom: 24px;
+  border-radius: 10px;
+  /* Lifts it off what scrolls under it */
+  box-shadow: 0 0 0 4px var(--admin-card);
+}
+
+/* A page has it in the bar above, beside Content and SEO */
+.admin-page .admin-form-bar {
+  display: none;
+}
+
+/* No small label above a heading: Sanity puts the type ("Project") over the title */
+.admin-panel.admin-panel [data-ui="Inline"]:has(+ [data-testid="document-panel-document-title"]) {
+  display: none;
+}
+
+/* The editor's list of sections */
+.admin-navigator {
+  height: 100%;
+}
+
+/* A lone document (a page, the settings): its list is already in the navigation */
+.admin-panel[data-single] [data-testid="structure-tool-list-pane"]:has(~ [data-pane-index="1"]),
+.admin-panel[data-single] [data-testid="structure-tool-list-pane"]:has(~ [data-pane-index="1"]) + :not([data-pane-index]) {
+  display: none;
+}
+
+.admin-business:focus-visible,
+.admin-search:focus-visible,
+.admin-account:focus-visible,
+.admin-area:focus-visible,
+.admin-entry:focus-visible,
+.admin-button:focus-visible,
+.admin-switch > :focus-visible {
+  outline: 2px solid var(--admin-ink);
+  outline-offset: 2px;
+}
+
+/* The open area's entries as a row, where the sidebar has no room for them */
+
+.admin-row {
+  display: none;
+  flex: none;
+  padding: 0 12px 10px;
+  overflow-x: auto;
+}
+
+.admin-row .admin-second {
+  flex-direction: row;
+  gap: 4px;
+  margin: 0;
+  padding: 1px;
+  border: 0;
+}
+
+.admin-row .admin-entry {
+  flex: none;
+}
+
+/* Small laptops and tablets: icons only, so the editor keeps room for its form */
+
+@media (max-width: 1199px) {
+  .admin-side {
+    width: 56px;
+    padding-inline: 9px;
+  }
+
+  .admin-panel {
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .admin-side .admin-label,
+  .admin-side .admin-second,
+  .admin-side .admin-group-name,
+  .admin-business > svg,
+  .admin-keys,
+  .admin-account > svg {
+    display: none;
+  }
+
+  /* Only the mark */
+  .admin-greenhouse {
+    width: 22px;
+    height: 22px;
+    margin: 2px auto 0;
+  }
+
+  .admin-business {
+    height: 40px;
+  }
+
+  .admin-photo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  /* A line instead of the group's name */
+  .admin-main {
+    gap: 8px;
+  }
+
+  .admin-group + .admin-group {
+    padding-top: 8px;
+    border-top: 1px solid var(--admin-line);
+  }
+
+  .admin-business,
+  .admin-search,
+  .admin-area,
+  .admin-account {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .admin-row:not([data-spread]) {
+    display: block;
+  }
+}
+
+/* Phones: the customer, search, settings and account on top, the main navigation at the bottom */
+
+@media (max-width: 767px) {
+  :has(> .admin-side) {
+    flex-direction: column !important;
+  }
+
+  .admin-side {
+    display: contents;
+  }
+
+  .admin-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+    padding: 10px 100px 2px 12px;
+  }
+
+  .admin-greenhouse {
+    margin: 0;
+  }
+
+  .admin-side .admin-business {
+    height: 36px;
+    gap: 8px;
+    font-size: 15px;
+    min-width: 0;
+    margin-right: auto;
+  }
+
+  .admin-side .admin-business .admin-label {
+    display: block;
+  }
+
+  .admin-search {
+    width: 36px;
+    flex: none;
+  }
+
+  .admin-foot {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    flex-direction: row;
+    gap: 4px;
+    margin: 0;
+  }
+
+  /* The settings stand with the account */
+  .admin-main .admin-area[data-tool="settings"]:not([data-only]) {
+    position: absolute;
+    top: 10px;
+    right: 52px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-main .admin-area[data-tool="settings"] .admin-label {
+    display: none;
+  }
+
+  .admin-foot > * {
+    width: 36px;
+    height: 36px;
+  }
+
+  .admin-main {
+    order: 2;
+    flex: none;
+    flex-direction: row;
+    gap: 0;
+    margin: 0;
+    overflow: visible;
+    padding: 6px 8px;
+    border-top: 1px solid var(--admin-line);
+    background: var(--admin-canvas);
+    font-family: var(--admin-font);
+  }
+
+  .admin-group {
+    display: contents;
+  }
+
+  .admin-row[data-spread] {
+    display: block;
+  }
+
+  .admin-area[data-only="wide"] {
+    display: none;
+  }
+
+  .admin-main .admin-area:not([data-only="wide"]) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    height: 48px;
+    font-size: 10px;
+    line-height: 14px;
+  }
+
+  .admin-main .admin-area .admin-label {
+    display: block;
+    flex: none;
+    max-width: 100%;
+  }
+
+  .admin-main .admin-area[aria-current] {
+    background: var(--admin-card);
+    box-shadow: var(--admin-raised);
+  }
+
+  .admin-top {
+    height: 52px;
+    padding: 0 12px;
+  }
+
+  .admin-panel {
+    margin: 0 8px 8px;
+    border-radius: 16px;
+  }
+
+  /* Thumb-sized choices */
+  .admin-switch > * {
+    padding-block: 8px;
+  }
+}
+
+/* Editor: Sanity's form needs 320px, and its share of the width can be less. The preview gives way. */
+.admin-panel #presentation-narrow-panel-content {
+  min-width: 320px;
+}

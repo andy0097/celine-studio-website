@@ -76,7 +76,7 @@ type QuotesSection = Section<{ limit: number | null; items: Testimonial[] | null
 type HeroSection<T = unknown> = Section<{ image: Img | null } & T>;
 
 export type Settings = {
-  contact: { email: string; phone: string | null; address: string | null } | null;
+  contact: { name: string | null; photo: string | null; email: string; phone: string | null; address: string | null } | null;
   cta: Section;
   footer: {
     projects: CaseStudyCard[] | null;

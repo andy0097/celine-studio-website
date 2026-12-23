@@ -3,7 +3,7 @@ import { defineDocuments, defineLocations, type PresentationPluginOptions } from
 import { routing } from "@/i18n/routing";
 
 /**
- * Live preview (Presentation tool): which site URLs show which document.
+ * Editor (Presentation tool): which site URLs show which document.
  * - mainDocuments: opening a URL in the preview opens its document beside it.
  * - locations: a document shows "Used on" links to the pages it appears on.
  * URLs follow next-intl: Romanian at the root with Romanian slugs, English
@@ -69,6 +69,6 @@ export const resolve: PresentationPluginOptions["resolve"] = {
       },
     }),
     // Shared content: shown on every page (footer, CTA) or picked by pages.
-    siteSettings: { message: "Used on every page (contact, closing invitation, footer, website texts).", tone: "positive", locations: both("/", "Home") },
+    siteSettings: { message: "Used on every page (business details, closing invitation, footer, website texts).", tone: "positive", locations: both("/", "Home") },
   },
 };

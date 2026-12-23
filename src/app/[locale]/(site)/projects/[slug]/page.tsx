@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return seoMetadata((l) => caseStudyHref(l === "en" ? page.slugs.en : page.slugs.ro), locale, page.seo, {
     title: page.title,
     description: page.lead ?? page.summary,
-    defaults: settings?.seo,
+    settings,
   });
 }
 

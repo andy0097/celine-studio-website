@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { SchemaLocale } from "./schemaTypes/localized";
 
 /**
- * The language the admin is showing: one switch (top bar) for every field in
+ * The language the admin is showing: one switch (on each form) for every field in
  * every form and for the page in the live preview. Romanian is the main
  * language, so it is the one to start in. Remembered per browser.
  */
@@ -67,4 +67,12 @@ export function missingTranslations(value: unknown, path: MissingTranslation["pa
     return romanian && !text(obj.en) ? [{ path, romanian }] : [];
   }
   return Object.entries(obj).flatMap(([key, child]) => (key.startsWith("_") ? [] : missingTranslations(child, [...path, key])));
+}
+
+/** How many texts inside `value` are written in Romanian, translated or not. */
+export function countTexts(value: unknown): number {
+  if (Array.isArray(value)) return value.reduce<number>((sum, item) => sum + countTexts(item), 0);
+  if (!value || typeof value !== "object") return 0;
+  if ("ro" in value || "en" in value) return text((value as Record<string, unknown>).ro) ? 1 : 0;
+  return Object.values(value).reduce<number>((sum, child) => sum + countTexts(child), 0);
 }
