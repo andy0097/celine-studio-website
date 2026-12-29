@@ -70,6 +70,10 @@ function overview(docs: Doc[]): Overview {
   };
 }
 
+/** The booking form over the last 30 days: who gave a name and an email, and who went on to book. */
+export type FormStats = { started: number; finished: number; days: number };
+const STATS_DAYS = 30;
+
 /** What Home shows: all content, read once when it opens, and the requests nobody has answered yet. */
 export function useOverview() {
   const client = useClient({ apiVersion });
@@ -77,6 +81,7 @@ export function useOverview() {
   const [content, setContent] = useState<Overview | null>(null);
   const [failed, setFailed] = useState(false);
   const [newLeads, setNewLeads] = useState(0);
+  const [form, setForm] = useState<FormStats | null>(null);
 
   useEffect(() => {
     client
@@ -84,11 +89,13 @@ export function useOverview() {
       .fetch<Doc[]>(`*[_type in $types && !(_id in path("versions.**"))]`, { types: Object.keys(KINDS) })
       .then((docs) => setContent(overview(docs)), () => setFailed(true));
     // Leads live outside Sanity: without them (not set up, or no access) Home shows the rest
-    api<{ leads: { status: string }[] }>("leads").then(
-      ({ leads }) => setNewLeads(leads.filter((l) => l.status === "new").length),
-      () => undefined,
-    );
+    api<{ leads: { status: string; finished: boolean; created_at: string }[] }>("leads").then(({ leads }) => {
+      setNewLeads(leads.filter((l) => l.finished && l.status === "new").length);
+      const since = Date.now() - STATS_DAYS * 24 * 60 * 60 * 1000;
+      const recent = leads.filter((l) => Date.parse(l.created_at) >= since);
+      setForm({ started: recent.length, finished: recent.filter((l) => l.finished).length, days: STATS_DAYS });
+    }, () => undefined);
   }, [client, api]);
 
-  return { content, failed, newLeads };
+  return { content, failed, newLeads, form };
 }

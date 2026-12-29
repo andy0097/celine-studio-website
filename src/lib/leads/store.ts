@@ -1,6 +1,6 @@
 import { createClient } from "next-sanity";
 import { apiVersion, projectId } from "@/sanity/env";
-import type { Lead, ProjectType } from "./lead";
+import type { Answers, Lead, Meeting, ProjectType, Step } from "./lead";
 
 /**
  * Leads are documents of type "lead" in a Sanity dataset of their own (default
@@ -22,34 +22,111 @@ function requireStore() {
   if (!storeConfigured) throw new Error("The leads store is not configured (SANITY_API_WRITE_TOKEN)");
 }
 
-/** Saves the lead; returns its id. Throws when the store is not configured or refuses. */
-export async function saveLead(lead: Lead): Promise<string> {
+const LEAD_ID = /^lead\.[0-9a-f-]{36}$/i;
+export const isLeadId = (id: unknown): id is string => typeof id === "string" && LEAD_ID.test(id);
+
+/** The answers given, as fields to set, and those taken back, as fields to remove. */
+const given = (answers: Answers) => Object.fromEntries(Object.entries(answers).filter(([, value]) => value !== undefined && value !== null));
+const takenBack = (answers: Answers) =>
+  Object.entries(answers)
+    .filter(([, value]) => value === null)
+    .map(([key]) => key);
+
+/**
+ * Saves who is asking, as soon as the form has a name and an email; returns
+ * the id the form sends its next answers with. The lead is "started" (not
+ * finished) until finishLead.
+ */
+export async function startLead(contact: Pick<Lead, "name" | "email" | "phone" | "sourcePage" | "locale">): Promise<string> {
   requireStore();
   const doc = await client.create({
     _id: `lead.${crypto.randomUUID()}`, // the dot keeps it from anonymous requests
     _type: "lead",
-    ...lead,
+    kind: "consultation", // the site-visit form (claude/site-visit) saves "siteVisit"
+    ...given(contact as Answers),
     status: "new",
+    finished: false,
+    step: "project",
     emailSent: false,
   });
   return doc._id;
 }
 
+/** Whether the lead exists and its person is still answering. */
+async function isOpen(id: string) {
+  return client.fetch<boolean>(`defined(*[_type == "lead" && _id == $id && finished == false][0]._id)`, { id }, noStore);
+}
+
+/** Stores the answers so far and the question the person reached. False when the lead is finished or gone. */
+export async function progressLead(id: string, answers: Answers, step: Step): Promise<boolean> {
+  requireStore();
+  if (!(await isOpen(id))) return false;
+  await client.patch(id).set({ ...given(answers), step }).unset(takenBack(answers)).commit();
+  return true;
+}
+
+/** Stores the last answers and marks the lead finished. False when it is finished already or gone. */
+export async function finishLead(id: string, answers: Answers): Promise<boolean> {
+  requireStore();
+  if (!(await isOpen(id))) return false;
+  await client
+    .patch(id)
+    .set({ ...given(answers), step: "done", finished: true, finishedAt: new Date().toISOString() })
+    .unset(takenBack(answers))
+    .commit();
+  return true;
+}
+
+/** A finished lead in one go, when it could not be saved as the person went; returns its id. */
+export async function saveFinishedLead(lead: Lead): Promise<string> {
+  requireStore();
+  const doc = await client.create({
+    _id: `lead.${crypto.randomUUID()}`,
+    _type: "lead",
+    kind: "consultation",
+    ...given(lead as Answers),
+    status: "new",
+    finished: true,
+    finishedAt: new Date().toISOString(),
+    step: "done",
+    emailSent: false,
+  });
+  return doc._id;
+}
+
+/** The lead as the studio's email shows it. */
+export async function getLead(id: string): Promise<Lead | null> {
+  requireStore();
+  return client.fetch<Lead | null>(
+    `*[_type == "lead" && _id == $id][0]{
+      name, email, "phone": coalesce(phone, null), "projectType": coalesce(projectType, null),
+      "meeting": coalesce(meeting, null), "place": coalesce(place, null), "slot": coalesce(slot, null),
+      "calendly": coalesce(calendly, false), "city": coalesce(city, null), "about": coalesce(about, null),
+      locale, "sourcePage": coalesce(sourcePage, null)
+    }`,
+    { id },
+    noStore,
+  );
+}
+
 /**
- * GDPR storage limit (privacy policy, "How long we keep it"): a lead that
- * didn't become a project ("won") is deleted 12 months after its last change.
- * Runs after each new lead and whenever the admin lists them, so no scheduled
- * job is needed. Returns how many were deleted.
+ * GDPR storage limit (privacy policy, "How long we keep it"): a request that
+ * didn't become a project ("won") is deleted 12 months after its last change;
+ * one left unfinished in the form, 30 days after. Runs after each finished
+ * request and whenever the admin lists them, so no scheduled job is needed.
+ * Returns how many were deleted.
  */
 export const RETENTION_MONTHS = 12;
+export const UNFINISHED_DAYS = 30;
 
 export async function purgeOldLeads(): Promise<number> {
   requireStore();
   const cutoff = new Date();
   cutoff.setUTCMonth(cutoff.getUTCMonth() - RETENTION_MONTHS);
+  const unfinishedCutoff = new Date(Date.now() - UNFINISHED_DAYS * 24 * 60 * 60 * 1000);
   const res = await client.delete({
-    query: `*[_type == "lead" && status != "won" && _updatedAt < $cutoff]`,
-    params: { cutoff: cutoff.toISOString() },
+    query: `*[_type == "lead" && status != "won" && (_updatedAt < $cutoff || (finished == false && _updatedAt < $unfinishedCutoff))]`,
+    params: { cutoff: cutoff.toISOString(), unfinishedCutoff: unfinishedCutoff.toISOString() },
   });
   return res.results.length;
 }
@@ -76,10 +153,19 @@ export type LeadStatus = (typeof LEAD_STATUSES)[number];
 export type LeadRow = {
   id: string;
   created_at: string;
+  updated_at: string;
   name: string;
   email: string;
   phone: string | null;
-  project_type: ProjectType;
+  project_type: ProjectType | null;
+  meeting: Meeting | null;
+  place: string | null;
+  slot: string | null;
+  calendly: boolean;
+  /** False while the person has not booked yet, or left the form. */
+  finished: boolean;
+  /** The question an unfinished request stopped at ("done" once finished). */
+  step: Step;
   city: string | null;
   about: string | null;
   locale: "ro" | "en";
@@ -89,13 +175,21 @@ export type LeadRow = {
   email_sent: boolean;
 };
 
+// Requests from before the step-by-step form have no "finished": they were sent whole.
 const ROW = `{
   "id": _id,
   "created_at": _createdAt,
+  "updated_at": _updatedAt,
   name,
   email,
   "phone": coalesce(phone, null),
-  "project_type": projectType,
+  "project_type": coalesce(projectType, null),
+  "meeting": coalesce(meeting, null),
+  "place": coalesce(place, null),
+  "slot": coalesce(slot, null),
+  "calendly": coalesce(calendly, false),
+  "finished": coalesce(finished, true),
+  "step": coalesce(step, "done"),
   "city": coalesce(city, null),
   "about": coalesce(about, null),
   locale,

@@ -148,8 +148,17 @@ export type OnSiteContent = Page & {
   cta: Section;
 };
 
+/** What the booking form offers, from the booking page's Form section. */
+export type MeetingPlace = { _key: string; name: string; address: string | null; map: string | null };
+export type BookingOptions = {
+  places: MeetingPlace[] | null;
+  onlineCalendar: string | null;
+  inPersonCalendar: string | null;
+  hours: string[] | null;
+};
+
 export type BookContent = Page & {
-  hero: HeroSection<{ imageSide: Side | null }>;
+  hero: HeroSection<{ imageSide: Side | null } & BookingOptions>;
   testimonials: QuotesSection;
   faq: FaqSection;
 };

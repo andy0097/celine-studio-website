@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import ConsultationForm from "@/components/elements/ConsultationForm";
 import Photo from "@/components/elements/Photo";
-import type { Img, Side } from "@/sanity/lib/content-types";
+import type { BookingOptions, Img, Side } from "@/sanity/lib/content-types";
 
 /* The two halves line up with the content box, not the screen edge. */
 const INSET = "max(var(--page-margin), calc((100vw - var(--content-max)) / 2))";
@@ -14,6 +14,7 @@ export default function BookingSplit({
   side = "left",
   phone,
   email,
+  options,
 }: {
   title?: string | null;
   text?: string | null;
@@ -22,6 +23,8 @@ export default function BookingSplit({
   side?: Side;
   phone?: string | null;
   email?: string | null;
+  /** Cafés, Calendly links and hours the form offers. */
+  options?: BookingOptions | null;
 }) {
   const t = useTranslations("Book");
   const left = side === "left";
@@ -69,7 +72,7 @@ export default function BookingSplit({
         <p data-page-intro data-intro-item className="type-link-list max-w-[420px]">
           {text}
         </p>
-        <ConsultationForm email={email ?? ""} />
+        <ConsultationForm email={email ?? ""} options={options} />
       </div>
     </section>
   );

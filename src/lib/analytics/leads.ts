@@ -30,7 +30,8 @@ export async function getLeadStats(days: number): Promise<LeadStats> {
   const periodStart = new Date(now.getTime() - days * 86_400_000);
   const priorStart = new Date(now.getTime() - days * 2 * 86_400_000);
   const since = priorStart < yearStart ? priorStart : yearStart;
-  const rows = (await listLeads(LIMIT)).filter((row) => new Date(row.created_at) >= since);
+  // Requests left unfinished in the form are not enquiries: Home and Leads count those
+  const rows = (await listLeads(LIMIT)).filter((row) => row.finished && new Date(row.created_at) >= since);
 
   const months = new Map<string, number>();
   for (let i = 0; i < 12; i++) {
@@ -47,7 +48,7 @@ export async function getLeadStats(days: number): Promise<LeadStats> {
     if (months.has(month)) months.set(month, months.get(month)! + 1);
     if (created >= periodStart) {
       inPeriod++;
-      byType.set(row.project_type, (byType.get(row.project_type) ?? 0) + 1);
+      if (row.project_type) byType.set(row.project_type, (byType.get(row.project_type) ?? 0) + 1);
       if (row.status === "won") won++;
     } else if (created >= priorStart) {
       previousPeriod++;

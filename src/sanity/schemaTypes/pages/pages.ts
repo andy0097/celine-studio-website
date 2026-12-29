@@ -20,6 +20,17 @@ const list = (name: string, title: string, member: Member, description?: string,
     validation: (rule) => (max ? rule.max(max) : rule),
   }) as FieldDefinition;
 
+/** A Calendly event link: the form shows that calendar instead of its own days and hours. */
+const calendar = (name: string, title: string) =>
+  defineField({
+    name,
+    title,
+    type: "url",
+    description: "Optional, e.g. https://calendly.com/celine-studio/consultation. The form then shows its free times, with the name and email filled in. Empty = the form offers days and hours, and you confirm by email.",
+    validation: (rule) =>
+      rule.uri({ scheme: ["https"] }).custom((value?: string) => !value || /^https:\/\/calendly\.com\/[^?#]+$/.test(value) || "A calendly.com event link, without anything after “?”"),
+  }) as FieldDefinition;
+
 /* ---------- Sections shared by several pages ---------- */
 
 const closing = (backgrounds: "all" | "light" = "all") =>
@@ -245,11 +256,48 @@ export const onSitePage = page("onSitePage", "On-site consultancy", [
 ]);
 
 export const bookPage = page("bookPage", "Book a consultation", [
-  section("hero", "Form", [headline({ required: true }), subheadline("Above the form."), image()], {
-    canHide: false,
-    description: "The form’s own words (labels, thank-you message) are in Site settings → Website texts.",
-    settings: [imageSide()],
-  }),
+  section(
+    "hero",
+    "Form",
+    [
+      headline({ required: true }),
+      subheadline("Above the form."),
+      image(),
+      list(
+        "places",
+        "Places to meet in Oradea",
+        {
+          name: "meetingPlace",
+          type: "object",
+          fields: [
+            defineField({ name: "name", type: "string", validation: (rule) => rule.required() }),
+            defineField({ name: "address", type: "string", description: "Street and number, e.g. “Str. Republicii 12”." }),
+            defineField({ name: "map", title: "Map link", type: "url", description: "Optional: the place on Google Maps." }),
+          ],
+          preview: { select: { title: "name", subtitle: "address" } },
+        },
+        "The cafés offered to someone who chooses to meet in person. Empty = that person skips the question and you agree on a place by email.",
+        6,
+      ),
+    ],
+    {
+      canHide: false,
+      description: "The form’s own words (questions, buttons, thank-you message) are in Site settings → Website texts.",
+      settings: [
+        imageSide(),
+        calendar("onlineCalendar", "Calendly link for online meetings"),
+        calendar("inPersonCalendar", "Calendly link for meetings in person"),
+        defineField({
+          name: "hours",
+          title: "Hours offered",
+          type: "array",
+          of: [defineArrayMember({ type: "string", validation: (rule) => rule.regex(/^([01]\d|2[0-3]):[0-5]\d$/, { name: "hour" }).error("Write the hour as 10:00") })],
+          options: { layout: "tags" },
+          description: "Without a Calendly link, the form offers these hours on the next working days, e.g. 10:00, 12:00, 15:00, 17:00. Empty = 10:00, 12:00, 14:00, 16:00.",
+        }) as FieldDefinition,
+      ],
+    },
+  ),
   section("testimonials", "Testimonials", [linked("items", "Linked testimonials", "testimonial")], { backgrounds: "all", settings: [limit(12)] }),
   faq(),
 ]);

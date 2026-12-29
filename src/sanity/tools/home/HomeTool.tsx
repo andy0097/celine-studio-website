@@ -15,7 +15,7 @@ import type { ComponentType, ReactNode } from "react";
 import { useCurrentUser, useWorkspace } from "sanity";
 import { useNav } from "../../components/shell/useNav";
 import "./home.css";
-import { useOverview, type Item, type Overview } from "./useOverview";
+import { useOverview, type FormStats, type Item, type Overview } from "./useOverview";
 
 const ICONS: Record<string, ComponentType> = {
   pages: DocumentIcon,
@@ -113,7 +113,7 @@ export function HomeTool() {
   const firstName = useCurrentUser()?.name?.split(" ")[0];
   const { title } = useWorkspace();
   const { linkTo } = useNav();
-  const { content, failed, newLeads } = useOverview();
+  const { content, failed, newLeads, form } = useOverview();
 
   return (
     <div className="home">
@@ -133,6 +133,7 @@ export function HomeTool() {
       {content && (
         <>
           <div className="home-figures">
+            {form && <BookingForm {...form} />}
             <Projects {...content} />
             <Translation {...content} />
             <Drawings {...content} />
@@ -173,6 +174,35 @@ function Bars({ parts }: { parts: { tone: "ink" | "green" | "empty"; count: numb
     <div className="home-bars" aria-hidden="true">
       {parts.flatMap(({ tone, count }) => Array.from({ length: count }, (_, i) => <span key={`${tone}${i}`} data-tone={tone} />))}
     </div>
+  );
+}
+
+/** Started and finished booking forms: the bars show each started one, green when it was finished. */
+function BookingForm({ started, finished, days }: FormStats) {
+  const { linkTo } = useNav();
+  const share = started ? Math.round((finished / started) * 100) : 0;
+  // At most 40 bars, so a busy month still fits
+  const scale = Math.min(1, 40 / Math.max(started, 1));
+  return (
+    <Card
+      title="Booking form"
+      aside={
+        <a className="home-action" {...linkTo({ title: "Leads", tool: "leads" })}>
+          <span>Requests</span>
+          <ArrowRightIcon />
+        </a>
+      }
+    >
+      <Figure value={finished}>
+        finished of {started} started{started > 0 && ` (${share}%)`}, last {days} days
+      </Figure>
+      <Bars
+        parts={[
+          { tone: "green", count: Math.round(finished * scale) },
+          { tone: "empty", count: Math.round(started * scale) - Math.round(finished * scale) },
+        ]}
+      />
+    </Card>
   );
 }
 

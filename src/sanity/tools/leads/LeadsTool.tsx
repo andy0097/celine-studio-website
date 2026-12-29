@@ -17,7 +17,36 @@ const STATUSES: { value: LeadStatus; title: string; tone: ComponentProps<typeof 
   { value: "lost", title: "Lost", tone: "critical" },
 ];
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.value, s])) as Record<LeadStatus, (typeof STATUSES)[number]>;
-const TYPE: Record<LeadRow["project_type"], string> = { residential: "Residential", horeca: "HORECA", onSite: "On-site visit" };
+const TYPE: Record<NonNullable<LeadRow["project_type"]>, string> = { residential: "Residential", horeca: "HORECA", onSite: "On-site visit" };
+const MEETING: Record<NonNullable<LeadRow["meeting"]>, string> = { online: "Online", inPerson: "In person" };
+/** The question an unfinished request stopped at. */
+const STEP: Record<LeadRow["step"], string> = {
+  name: "Name",
+  contact: "Email",
+  project: "Project type",
+  meeting: "Online or in person",
+  place: "Choosing the café",
+  time: "Choosing a day and hour",
+  confirm: "Last note, before booking",
+  done: "Finished",
+};
+
+type Filter = "finished" | "unfinished" | "all" | LeadStatus;
+const FORM_FILTERS: { value: Filter; title: string }[] = [
+  { value: "finished", title: "Finished" },
+  { value: "unfinished", title: "Unfinished" },
+  { value: "all", title: "All started" },
+];
+
+const matches = (lead: LeadRow, filter: Filter) =>
+  filter === "all" ? true : filter === "finished" ? lead.finished : filter === "unfinished" ? !lead.finished : lead.finished && lead.status === filter;
+
+/** "Tue 6 Jan, 10:00" from "2027-01-06T10:00". */
+const slot = (value: string) => {
+  const [day, time] = value.split("T");
+  return `${new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${time}`;
+};
+const when = (l: LeadRow) => (l.slot ? slot(l.slot) : l.calendly ? "Booked in Calendly" : null);
 
 const date = (iso: string) =>
   new Date(iso).toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -32,7 +61,7 @@ export function LeadsTool() {
   const toast = useToast();
   const [leads, setLeads] = useState<LeadRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<LeadStatus | "all">("all");
+  const [filter, setFilter] = useState<Filter>("finished");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -82,8 +111,8 @@ export function LeadsTool() {
   );
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { all: leads?.length ?? 0 };
-    for (const l of leads ?? []) c[l.status] = (c[l.status] ?? 0) + 1;
+    const c: Record<string, number> = {};
+    for (const l of leads ?? []) for (const f of [...FORM_FILTERS.map((x) => x.value), ...STATUSES.map((x) => x.value)]) if (matches(l, f)) c[f] = (c[f] ?? 0) + 1;
     return c;
   }, [leads]);
 
@@ -91,8 +120,7 @@ export function LeadsTool() {
     const q = query.trim().toLowerCase();
     return (leads ?? []).filter(
       (l) =>
-        (filter === "all" || l.status === filter) &&
-        (!q || [l.name, l.email, l.phone, l.city, l.about].some((v) => v?.toLowerCase().includes(q))),
+        matches(l, filter) && (!q || [l.name, l.email, l.phone, l.city, l.place, l.about].some((v) => v?.toLowerCase().includes(q))),
     );
   }, [leads, filter, query]);
 
@@ -107,7 +135,8 @@ export function LeadsTool() {
               Leads
             </Heading>
             <Text size={1} muted>
-              Consultation requests from the booking form. Those not won are deleted 12 months after their last change.
+              Requests from the booking form. Unfinished ones are people who gave their name and email but did not book; they are deleted
+              after 30 days. Finished ones that are not won are deleted 12 months after their last change.
             </Text>
           </Stack>
           <Flex gap={2} align="center">
@@ -116,8 +145,9 @@ export function LeadsTool() {
           </Flex>
         </Flex>
         <Flex gap={1} marginTop={4} wrap="wrap">
-          {[{ value: "all" as const, title: "All" }, ...STATUSES].map((s) => (
+          {[...FORM_FILTERS, ...STATUSES].map((s, i) => (
             <Button
+              style={i === FORM_FILTERS.length ? { marginLeft: 12 } : undefined}
               key={s.value}
               mode={filter === s.value ? "default" : "bleed"}
               tone={filter === s.value ? "primary" : "default"}
@@ -143,7 +173,7 @@ export function LeadsTool() {
           ) : shown.length === 0 ? (
             <Box padding={5}>
               <Text muted size={1}>
-                {leads.length ? "No leads match." : "No leads yet. They appear here as soon as someone sends the booking form."}
+                {leads.length ? "No requests match." : "No requests yet. They appear here as soon as someone gives a name and an email in the booking form."}
               </Text>
             </Box>
           ) : (
@@ -163,12 +193,17 @@ export function LeadsTool() {
                     <Stack gap={2} flex={1}>
                       <Text weight="semibold">{l.name}</Text>
                       <Text size={1} muted>
-                        {[TYPE[l.project_type], l.city, l.email].filter(Boolean).join(" · ")}
+                        {(l.finished
+                          ? [l.project_type && TYPE[l.project_type], l.meeting && MEETING[l.meeting], when(l), l.email]
+                          : [`Stopped at: ${STEP[l.step]}`, l.email]
+                        )
+                          .filter(Boolean)
+                          .join(" · ")}
                       </Text>
                     </Stack>
                     <Stack gap={2} style={{ textAlign: "right" }}>
                       <Box>
-                        <Badge tone={STATUS[l.status].tone}>{STATUS[l.status].title}</Badge>
+                        {l.finished ? <Badge tone={STATUS[l.status].tone}>{STATUS[l.status].title}</Badge> : <Badge tone="default">Unfinished</Badge>}
                       </Box>
                       <Text size={0} muted>
                         {date(l.created_at)}
@@ -205,7 +240,11 @@ function LeadDetail({
   const rows: [string, React.ReactNode][] = [
     ["Email", <a key="e" href={`mailto:${lead.email}`}>{lead.email}</a>],
     ["Phone", lead.phone ? <a key="p" href={`tel:${lead.phone.replace(/\s/g, "")}`}>{lead.phone}</a> : null],
-    ["Project", TYPE[lead.project_type]],
+    ["Stopped at", lead.finished ? null : `${STEP[lead.step]} (last seen ${date(lead.updated_at)})`],
+    ["Project", lead.project_type ? TYPE[lead.project_type] : null],
+    ["Meeting", lead.meeting ? MEETING[lead.meeting] : null],
+    ["Where", lead.meeting === "inPerson" ? lead.place : null],
+    ["When", when(lead) && `${when(lead)}${lead.slot ? " (asked for: confirm by email)" : ""}`],
     ["City", lead.city],
     ["Language", lead.locale.toUpperCase()],
     ["Sent", date(lead.created_at)],

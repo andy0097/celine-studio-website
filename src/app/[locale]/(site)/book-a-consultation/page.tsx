@@ -41,6 +41,7 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
           side={hero?.imageSide ?? undefined}
           phone={contact?.phone}
           email={contact?.email}
+          options={hero}
         />
       </Section>
 
