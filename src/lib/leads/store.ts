@@ -42,7 +42,7 @@ export async function startLead(contact: Pick<Lead, "name" | "email" | "phone" |
   const doc = await client.create({
     _id: `lead.${crypto.randomUUID()}`, // the dot keeps it from anonymous requests
     _type: "lead",
-    kind: "consultation", // the site-visit form (claude/site-visit) saves "siteVisit"
+    kind: "consultation", // the site-visit form saves "siteVisit"
     ...given(contact as Answers),
     status: "new",
     finished: false,

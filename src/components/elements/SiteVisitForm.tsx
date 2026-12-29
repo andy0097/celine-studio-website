@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import Button from "@/components/elements/Button";
 import Field, { fieldInput as input } from "@/components/elements/Field";
 import { Link } from "@/i18n/navigation";
-import { submitSiteVisit, type VisitState } from "@/app/[locale]/(site)/site-visit/actions";
+import { submitSiteVisit, type VisitState } from "@/app/[locale]/(site)/on-site-consultancy/actions";
 
 const INITIAL: VisitState = { status: "idle" };
 

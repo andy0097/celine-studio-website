@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import gsap from "gsap";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
 import { useGSAP } from "@gsap/react";
-import { Link } from "@/i18n/navigation";
-import { NAV, ROUTES } from "@/i18n/links";
+import { Link, usePathname } from "@/i18n/navigation";
+import { NAV, NO_BOOK_BUTTON, ROUTES } from "@/i18n/links";
 import { ButtonLink } from "@/components/elements/links";
 import { prefersReducedMotion } from "@/components/motion/compact";
 
@@ -41,6 +41,7 @@ const after = (i: number, open: boolean) => ({ transitionDelay: open ? `${200 + 
 export default function MobileMenu({ buttonProps }: { /** data-* hooks the header's intro uses on the word MENU. */ buttonProps?: Record<`data-${string}`, string | boolean> }) {
   const t = useTranslations("Nav");
   const common = useTranslations("Common");
+  const bookButton = !NO_BOOK_BUTTON.includes(usePathname());
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -144,9 +145,11 @@ export default function MobileMenu({ buttonProps }: { /** data-* hooks the heade
               </li>
             ))}
           </ul>
-          <div className={rise(open)} style={after(line, open)}>
-            <ButtonLink href={ROUTES.book} onClick={close}>{common("bookConsultation")}</ButtonLink>
-          </div>
+          {bookButton && (
+            <div className={rise(open)} style={after(line, open)}>
+              <ButtonLink href={ROUTES.book} onClick={close}>{common("bookConsultation")}</ButtonLink>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -5,8 +5,8 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { NAV as EXPLORE_LINKS, ROUTES, type Href } from "@/i18n/links";
-import { Link } from "@/i18n/navigation";
+import { NAV as EXPLORE_LINKS, NO_BOOK_BUTTON, ROUTES, type Href } from "@/i18n/links";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
 import { ArrowRight } from "@/components/elements/icons";
@@ -51,6 +51,7 @@ export default function Footer({ content }: { content: FooterContent }) {
   const t = useTranslations("Nav");
   const f = useTranslations("Footer");
   const c = useTranslations("Common");
+  const bookButton = !NO_BOOK_BUTTON.includes(usePathname());
   const CONTACT = content.contact;
 
   useGSAP(
@@ -96,7 +97,7 @@ export default function Footer({ content }: { content: FooterContent }) {
               )}
               {CONTACT.address && <span className="type-link-list font-normal text-ink-muted">{CONTACT.address}</span>}
             </address>
-            <ButtonLink href={ROUTES.book}>{c("bookConsultation")}</ButtonLink>
+            {bookButton && <ButtonLink href={ROUTES.book}>{c("bookConsultation")}</ButtonLink>}
           </div>
 
           {/* Explore */}

@@ -175,20 +175,14 @@ export const STUDIO_QUERY = page("studioPage", `
 `);
 
 export const ON_SITE_QUERY = page("onSitePage", `
-  "hero": hero{ ${SECTION}, ${photo()} },
+  "hero": hero{ ${SECTION}, imageSide, ${photo()} },
   "visit": visit{ ${SECTION}, "duration": ${t("duration")}, "fee": ${t("fee")}, "steps": steps[]${TITLED} },
-  ${FAQ_SECTION},
-  ${CTA}
+  ${FAQ_SECTION}
 `);
 
 export const BOOK_QUERY = page("bookPage", `
   "hero": hero{ ${SECTION}, imageSide, ${photo()}, "places": places[]{ _key, name, address, map }, onlineCalendar, inPersonCalendar, hours },
   "testimonials": testimonials{ ${SECTION}, imageSide, ${photo()}, ${linked(TESTIMONIAL)} },
-  ${FAQ_SECTION}
-`);
-
-export const VISIT_QUERY = page("visitPage", `
-  "hero": hero{ ${SECTION}, imageSide, ${photo()} },
   ${FAQ_SECTION}
 `);
 

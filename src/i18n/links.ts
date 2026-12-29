@@ -19,9 +19,15 @@ export const ROUTES = {
   studio: "/studio",
   book: "/book-a-consultation",
   onSite: "/on-site-consultancy",
-  siteVisit: "/site-visit",
   privacy: "/privacy",
 } as const satisfies Record<string, StaticPathname>;
+
+/**
+ * Pages whose own form is the call to action: the footer and the phone menu
+ * leave out their "Book a consultation" button there (the site-visit form on
+ * On-site consultancy is a different request).
+ */
+export const NO_BOOK_BUTTON: readonly string[] = [ROUTES.onSite];
 
 /**
  * `key` is the label's key in messages (Nav.<key>). `children` open as a

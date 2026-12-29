@@ -3,31 +3,36 @@ import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
 import Section from "@/components/layout/Section";
 import JsonLd from "@/components/elements/JsonLd";
-import PageHero from "@/components/sections/PageHero";
+import SiteVisitForm from "@/components/elements/SiteVisitForm";
+import BookingSplit from "@/components/sections/BookingSplit";
 import VisitSteps from "@/components/sections/VisitSteps";
 import FaqSplit from "@/components/sections/FaqSplit";
-import CtaConversation from "@/components/sections/CtaConversation";
-import Photo from "@/components/elements/Photo";
-import { Caption } from "@/components/elements/labels";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { schemaMarkup } from "@/sanity/lib/schemaMarkup";
 import { ON_SITE_QUERY } from "@/sanity/lib/queries";
 import type { OnSiteContent } from "@/sanity/lib/content-types";
-import { ctaProps, getSettings, pageSeo, shown } from "@/sanity/lib/site";
+import { getSettings, pageSeo, shown } from "@/sanity/lib/site";
 
 export const generateMetadata = pageSeo("/on-site-consultancy", ON_SITE_QUERY);
 
-/** Paper "On-Site Consultancy — A Editorial". */
+/**
+ * On-site consultancy: the site-visit request form opens the page (the
+ * booking page's split, photo + form), then how a visit works and the
+ * questions. Every "book a site visit" button on the site leads here. No
+ * closing invitation and no way to the consultation form: this page is the CTA.
+ */
 export default async function OnSitePage({ params }: PageProps<"/[locale]/on-site-consultancy">) {
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
   const mode = await getFetchMode();
-  const [page, settings, t] = await Promise.all([
+  const [page, settings, t, book] = await Promise.all([
     getContent<OnSiteContent>(ON_SITE_QUERY, locale, mode),
     getSettings(locale, mode),
     getTranslations("OnSite"),
+    getTranslations("Book"),
   ]);
   const hero = page?.hero;
+  const contact = settings?.contact;
   const questions = page?.faq?.visible === false ? [] : shown(page?.faq);
   const facts = [
     { label: t("duration"), value: page?.visit?.duration },
@@ -37,16 +42,19 @@ export default async function OnSitePage({ params }: PageProps<"/[locale]/on-sit
     <PageShell>
       <JsonLd data={schemaMarkup({ href: "/on-site-consultancy", locale, title: hero?.headline, seo: page?.seo ?? null, settings, questions })} />
 
-      {/* 01 Title, with the intro, the button and a photo to its right */}
+      {/* 01 Split: photo + the site-visit form */}
       <Section data={hero}>
-        <PageHero long title={hero?.headline} text={hero?.subheadline} button={hero?.button} className="pb-space-5xl">
-          <figure className="flex flex-col gap-[var(--caption-gap)]">
-            <div data-page-intro data-intro-media className="relative aspect-[396/520] max-w-[600px] overflow-clip">
-              <Photo image={hero?.image} priority sizes="(min-width: 1024px) 500px, 100vw" />
-            </div>
-            <Caption data-page-intro data-intro-item number={1} text={hero?.image?.caption} />
-          </figure>
-        </PageHero>
+        <BookingSplit
+          title={hero?.headline}
+          text={hero?.subheadline}
+          image={hero?.image}
+          side={hero?.imageSide ?? undefined}
+          phone={contact?.phone}
+          email={contact?.email}
+          label={book("visitForm")}
+        >
+          <SiteVisitForm email={contact?.email ?? ""} />
+        </BookingSplit>
       </Section>
 
       {/* 02 How a visit works */}
@@ -63,11 +71,6 @@ export default async function OnSitePage({ params }: PageProps<"/[locale]/on-sit
       {/* 03 FAQ */}
       <Section data={page?.faq}>
         <FaqSplit title={page?.faq?.headline ?? ""} text={page?.faq?.subheadline} button={page?.faq?.button} items={questions} />
-      </Section>
-
-      {/* 04 CTA (as on Residential) */}
-      <Section data={page?.cta}>
-        <CtaConversation {...ctaProps(page?.cta, settings)} />
       </Section>
     </PageShell>
   );

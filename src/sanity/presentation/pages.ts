@@ -9,6 +9,5 @@ export const PAGES: { type: string; path: StaticPathname; title: string }[] = [
   { type: "studioPage", path: "/studio", title: "Studio" },
   { type: "onSitePage", path: "/on-site-consultancy", title: "On-site consultancy" },
   { type: "bookPage", path: "/book-a-consultation", title: "Book a consultation" },
-  { type: "visitPage", path: "/site-visit", title: "Request a site visit" },
   { type: "privacyPage", path: "/privacy", title: "Privacy policy" },
 ];

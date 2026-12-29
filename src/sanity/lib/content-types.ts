@@ -142,10 +142,9 @@ export type StudioContent = Page & {
 };
 
 export type OnSiteContent = Page & {
-  hero: HeroSection;
+  hero: HeroSection<{ imageSide: Side | null }>;
   visit: Section<{ duration: string | null; fee: string | null; steps: Titled[] | null }>;
   faq: FaqSection;
-  cta: Section;
 };
 
 /** What the booking form offers, from the booking page's Form section. */
@@ -160,11 +159,6 @@ export type BookingOptions = {
 export type BookContent = Page & {
   hero: HeroSection<{ imageSide: Side | null } & BookingOptions>;
   testimonials: QuotesSection & { imageSide: Side | null; image: Img | null };
-  faq: FaqSection;
-};
-
-export type VisitContent = Page & {
-  hero: HeroSection<{ imageSide: Side | null }>;
   faq: FaqSection;
 };
 
