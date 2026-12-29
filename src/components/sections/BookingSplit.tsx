@@ -1,12 +1,12 @@
-import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import ConsultationForm from "@/components/elements/ConsultationForm";
 import Photo from "@/components/elements/Photo";
-import type { Img, Side } from "@/sanity/lib/content-types";
+import type { BookingOptions, Img, Side } from "@/sanity/lib/content-types";
 
 /* The two halves line up with the content box, not the screen edge. */
 const INSET = "max(var(--page-margin), calc((100vw - var(--content-max)) / 2))";
 
-/** Opens a request page (consultation, site visit): the title and contact details over a photo on one half, the form on the other. */
+/** Opens the booking page: the title and contact details over a photo on one half, the request form on the other. */
 export default function BookingSplit({
   title,
   text,
@@ -14,8 +14,7 @@ export default function BookingSplit({
   side = "left",
   phone,
   email,
-  label,
-  children,
+  options,
 }: {
   title?: string | null;
   text?: string | null;
@@ -24,15 +23,14 @@ export default function BookingSplit({
   side?: Side;
   phone?: string | null;
   email?: string | null;
-  /** The section's name for screen readers. */
-  label: string;
-  /** The form: ConsultationForm or SiteVisitForm. */
-  children: ReactNode;
+  /** Cafés, Calendly links and hours the form offers. */
+  options?: BookingOptions | null;
 }) {
   const t = useTranslations("Book");
   const left = side === "left";
+  const common = useTranslations("Common");
   return (
-    <section aria-label={label} className="grid grid-cols-1 lg:min-h-svh lg:grid-cols-2">
+    <section aria-label={common("bookConsultation")} className="grid grid-cols-1 lg:min-h-svh lg:grid-cols-2">
       <div
         data-tone={left ? "dark-start" : undefined}
         className={`relative flex min-h-[640px] flex-col justify-end overflow-clip pt-[calc(var(--header-h)+var(--spacing-space-4xl))] pb-[72px] text-surface ${left ? "" : "lg:order-2"}`}
@@ -76,7 +74,7 @@ export default function BookingSplit({
             {text}
           </p>
         )}
-        {children}
+        <ConsultationForm email={email ?? ""} options={options} />
       </div>
     </section>
   );

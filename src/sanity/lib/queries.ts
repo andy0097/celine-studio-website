@@ -175,7 +175,7 @@ export const STUDIO_QUERY = page("studioPage", `
 `);
 
 export const ON_SITE_QUERY = page("onSitePage", `
-  "hero": hero{ ${SECTION}, imageSide, ${photo()} },
+  "hero": hero{ ${SECTION}, ${photo()} },
   "visit": visit{ ${SECTION}, "duration": ${t("duration")}, "fee": ${t("fee")}, "steps": steps[]${TITLED} },
   ${FAQ_SECTION}
 `);

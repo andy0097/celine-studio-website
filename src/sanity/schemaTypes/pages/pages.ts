@@ -238,10 +238,9 @@ export const studioPage = page("studioPage", "Studio", [
 
 /** The site-visit page: it opens with the request form, then explains the visit. No closing invitation: the form is the call to action. */
 export const onSitePage = page("onSitePage", "On-site consultancy", [
-  section("hero", "Opening with the site-visit form", [headline({ required: true }), subheadline("Above the form."), image()], {
+  section("hero", "Opening with the site-visit form", [headline({ required: true }), subheadline("To the right of the title."), image()], {
     canHide: false,
     description: "The form’s own words (labels, thank-you message) are in Site settings → Website texts.",
-    settings: [imageSide()],
   }),
   section(
     "visit",

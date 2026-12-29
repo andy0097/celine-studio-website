@@ -113,14 +113,19 @@
     "privacyLink": "Politica de confidențialitate",
     "visitPhone": "Telefon",
     "address": "Adresa șantierului",
+    "startQuestion": "Mai întâi, cui îi răspundem?",
+    "phoneMissing": "Scrie-ne numărul tău de telefon, te rog.",
+    "locationQuestion": "Unde este șantierul, {name}?",
+    "addressMissing": "Scrie-ne adresa șantierului, te rog.",
+    "dateQuestion": "În ce zi ți-ar fi bine să venim?",
+    "dateText": "Opțional. Stabilim împreună ziua exactă.",
     "addressPlaceholder": "Stradă, număr, localitate",
-    "goal": "Ce vrei să lămurim",
+    "goal": "Ce vrei să lămurim (opțional)",
     "goalPlaceholder": "Compartimentări, finisaje, lumină, întrebări pentru constructor…",
     "date": "Data ideală",
     "submitVisit": "Cere o vizită",
     "visitSending": "Se trimite…",
-    "thanksVisit": "Te sunăm în cel mult o zi lucrătoare ca să stabilim ziua vizitei pe șantier.",
-    "visitPrivacyNote": "Folosim datele tale doar ca să răspundem cererii. Dacă nu ajungem să lucrăm împreună, le ștergem după 12 luni."
+    "thanksVisit": "Alex te va suna sau îți va scrie ca să confirme data și să îți dea un preț estimativ."
   },
   "Footer": {
     "explore": "Explorează",

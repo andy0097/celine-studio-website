@@ -48,8 +48,8 @@ const GROUPS: { name: string; title: string; from: Record<string, string[]> }[] 
     title: "Site-visit form",
     from: {
       Form: [
-        "visitPhone", "address", "addressPlaceholder", "goal", "goalPlaceholder", "date", "submitVisit", "visitSending",
-        "thanksVisit", "visitPrivacyNote",
+        "startQuestion", "visitPhone", "phoneMissing", "locationQuestion", "address", "addressPlaceholder", "addressMissing", "goal",
+        "goalPlaceholder", "dateQuestion", "dateText", "date", "submitVisit", "visitSending", "thanksVisit",
       ],
     },
   },
@@ -68,6 +68,7 @@ const NOTES: Record<string, string> = {
   "Form.thanks": "{name} becomes the first name the person wrote. Also after a site-visit request.",
   "Form.visitPhone": "Required: the studio calls before the visit.",
   "Form.thanksVisit": "After a site-visit request, under “Thank you, {name}.”",
+  "Form.locationQuestion": "The second question. {name} becomes the first name.",
   "Form.thanksAsked": "After asking for a day and an hour in the form.",
   "Form.thanksBooked": "After booking in Calendly.",
   "Form.error": "{email} becomes the studio’s address.",

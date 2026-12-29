@@ -9,23 +9,26 @@ export default function FaqSplit({
   text,
   button,
   items,
+  column = false,
 }: {
   title: string;
   text?: string | null;
   button?: SectionButton | null;
   items: FaqItem[];
+  /** Inside a page column (On-site, beside its form): the title over the accordion. */
+  column?: boolean;
 }) {
   return (
     <section aria-labelledby="faq-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
       <SectionBorder />
-      <div className="container-page grid-12 gap-y-space-2xl">
-        <div className="col-span-12 lg:col-span-6">
+      <div className={column ? "flex flex-col gap-space-2xl" : "container-page grid-12 gap-y-space-2xl"}>
+        <div className={column ? undefined : "col-span-12 lg:col-span-6"}>
           <h2 id="faq-title" data-lines className="type-heading">
             {title}
           </h2>
           <SectionIntro text={text} button={button} className="pt-space-xl" />
         </div>
-        <Faq items={items} className="col-span-12 lg:col-span-6" />
+        <Faq items={items} className={column ? "" : "col-span-12 lg:col-span-6"} />
       </div>
     </section>
   );

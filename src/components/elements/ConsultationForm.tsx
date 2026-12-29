@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Button from "@/components/elements/Button";
 import Field, { fieldInput as input } from "@/components/elements/Field";
+import { Progress, Question } from "@/components/elements/FormSteps";
 import { Link } from "@/i18n/navigation";
 import { FORM_PROJECT_TYPES, MEETINGS, type Meeting, type ProjectType, type Step } from "@/lib/leads/lead";
 import type { BookingOptions } from "@/sanity/lib/content-types";
@@ -285,33 +286,6 @@ export default function ConsultationForm({ email: studioEmail, options }: { emai
         </div>
       ) : null}
     </form>
-  );
-}
-
-/** How far along: a line that fills, the count, and the way back. */
-function Progress({ current, total, label, children }: { current: number; total: number; label: string; children?: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-space-sm">
-      <div className="flex items-center justify-between gap-space-md">
-        <span className="type-label text-ink-muted">{label}</span>
-        {children}
-      </div>
-      <div className="relative h-px bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} aria-label={label}>
-        <div className="absolute inset-y-0 left-0 bg-ink transition-[width] duration-700 ease-out" style={{ width: `${(current / total) * 100}%` }} />
-      </div>
-    </div>
-  );
-}
-
-function Question({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
-  return (
-    <fieldset className="flex flex-col gap-space-xl">
-      <legend data-question tabIndex={-1} className="type-lead float-left w-full outline-none">
-        {title}
-      </legend>
-      {text && <p className="type-link-list -mt-space-md text-ink-muted">{text}</p>}
-      {children}
-    </fieldset>
   );
 }
 

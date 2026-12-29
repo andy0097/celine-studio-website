@@ -142,7 +142,7 @@ export type StudioContent = Page & {
 };
 
 export type OnSiteContent = Page & {
-  hero: HeroSection<{ imageSide: Side | null }>;
+  hero: HeroSection;
   visit: Section<{ duration: string | null; fee: string | null; steps: Titled[] | null }>;
   faq: FaqSection;
 };

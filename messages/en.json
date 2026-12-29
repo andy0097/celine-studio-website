@@ -113,14 +113,19 @@
     "privacyLink": "Privacy policy",
     "visitPhone": "Phone",
     "address": "Site address",
+    "startQuestion": "First, who should we get back to?",
+    "phoneMissing": "Write your phone number, please.",
+    "locationQuestion": "Where is the site, {name}?",
+    "addressMissing": "Write the site address, please.",
+    "dateQuestion": "Which day would suit you for a visit?",
+    "dateText": "Optional. We agree on the exact day together.",
     "addressPlaceholder": "Street, number, town",
-    "goal": "What you’d like to settle",
+    "goal": "What you’d like to settle (optional)",
     "goalPlaceholder": "Layouts, finishes, lighting, questions for your builder…",
     "date": "Ideal date",
     "submitVisit": "Request a visit",
     "visitSending": "Sending…",
-    "thanksVisit": "We’ll call you within one working day to agree on the day of the site visit.",
-    "visitPrivacyNote": "We use your details only to answer your request. If we don’t end up working together, we delete them after 12 months."
+    "thanksVisit": "Alex will call or message you to confirm the date and give you an estimated price."
   },
   "Footer": {
     "explore": "Explore",

@@ -2,7 +2,8 @@
  * A request from the site, as its form sends it and the leads store keeps it.
  * Consultations come from the step-by-step booking form: saved as soon as the
  * person gives a name and an email ("started"), then each answer; "finished"
- * once a meeting is booked. Site visits come from the site-visit form, whole.
+ * once a meeting is booked. Site visits go the same way through their own three
+ * steps: who, where the site is, which day.
  */
 
 /**
@@ -21,8 +22,8 @@ export const FORM_PROJECT_TYPES = ["residential", "horeca"] as const satisfies r
 export const MEETINGS = ["online", "inPerson"] as const;
 export type Meeting = (typeof MEETINGS)[number];
 
-/** The form's questions, in order. A lead remembers the one its person reached. */
-export const STEPS = ["name", "contact", "project", "meeting", "place", "time", "confirm", "done"] as const;
+/** The questions of both forms ("location" and "date" are the site visit's). A lead remembers the one its person reached. */
+export const STEPS = ["name", "contact", "project", "meeting", "place", "time", "confirm", "location", "date", "done"] as const;
 export type Step = (typeof STEPS)[number];
 
 export type Lead = {
@@ -51,7 +52,7 @@ export type Lead = {
 };
 
 /** The answers after name and email; each is checked before it is stored. */
-export type Answers = Partial<Pick<Lead, "projectType" | "meeting" | "place" | "slot" | "about" | "calendly">>;
+export type Answers = Partial<Pick<Lead, "projectType" | "meeting" | "place" | "slot" | "about" | "calendly" | "address" | "preferredDate">>;
 
 const LIMITS = { name: 200, email: 320, phone: 50, city: 200, about: 5000, sourcePage: 300, place: 200, address: 300 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -82,33 +83,9 @@ export function parseAnswers(input: Record<string, unknown> | null | undefined):
   if ("slot" in input) answers.slot = typeof input.slot === "string" && SLOT.test(input.slot) ? input.slot : null;
   if ("about" in input) answers.about = clip(input.about, "about");
   if (input.calendly === true) answers.calendly = true;
+  if ("address" in input) answers.address = clip(input.address, "address");
+  if ("preferredDate" in input) answers.preferredDate = typeof input.preferredDate === "string" && DATE.test(input.preferredDate) ? input.preferredDate : null;
   return answers;
 }
 
 export const isStep = (value: unknown): value is Step => (STEPS as readonly unknown[]).includes(value);
-
-/**
- * A site-visit request from its form. Null when a required answer is missing
- * or malformed: a visit needs a place to go and a number to call before it.
- */
-export function parseSiteVisit(form: FormData, locale: Lead["locale"]): Lead | null {
-  const get = (key: string) => form.get(key);
-  const contact = parseContact({ name: get("name"), email: get("email"), phone: get("phone"), sourcePage: get("sourcePage") });
-  const address = clip(get("address"), "address");
-  if (!contact || !contact.phone || !address) return null;
-  const date = get("date");
-  return {
-    kind: "siteVisit",
-    ...contact,
-    projectType: "onSite",
-    meeting: null,
-    place: null,
-    slot: null,
-    calendly: false,
-    city: null,
-    address,
-    preferredDate: typeof date === "string" && DATE.test(date) ? date : null,
-    about: clip(get("about"), "about"),
-    locale,
-  };
-}

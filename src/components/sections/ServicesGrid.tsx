@@ -34,16 +34,25 @@ function toCells(items: Service[], photos: CellPhotos) {
  * three-column grid, edge to edge between the rules; tablets keep an even
  * number of cells so the last row stays full, and phones show only the list.
  */
-export default function ServicesGrid({ items, photos = {} }: { items: Service[]; photos?: CellPhotos }) {
+export default function ServicesGrid({
+  items,
+  photos = {},
+  single = false,
+}: {
+  items: Service[];
+  photos?: CellPhotos;
+  /** One stage under the other at every width, for a narrow column. */
+  single?: boolean;
+}) {
   const cells = toCells(items, photos);
   const photoCells = cells.flatMap((c, i) => (c ? [] : [i]));
   // With an odd cell count, tablets skip one photo (the middle one)
   const lgOnly = photoCells.length > 0 && cells.length % 2 === 1 ? photoCells[Math.floor(photoCells.length / 2)] : -1;
   const withPhotos = photoCells.length > 0;
   return (
-    <ol data-stagger className="grid grid-cols-1 border-t border-dashed border-ink/50 sm:grid-cols-2 lg:grid-cols-3">
+    <ol data-stagger className={`grid grid-cols-1 border-t border-dashed border-ink/50 ${single ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
       {cells.map((s, i) => {
-        const rules = cellClass(lgOnly >= 0 && i > lgOnly ? i - 1 : i, i);
+        const rules = single ? "" : cellClass(lgOnly >= 0 && i > lgOnly ? i - 1 : i, i);
         if (!s) {
           return (
             <li key={`photo-${i}`} aria-hidden className={`group relative hidden border-b border-dashed border-ink/20 ${i === lgOnly ? "" : "sm:block"} lg:block ${rules}`}>

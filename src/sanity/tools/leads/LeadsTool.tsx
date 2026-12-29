@@ -35,6 +35,8 @@ const STEP: Record<LeadRow["step"], string> = {
   place: "Choosing the café",
   time: "Choosing a day and hour",
   confirm: "Last note, before booking",
+  location: "Where the site is",
+  date: "Preferred date",
   done: "Finished",
 };
 
@@ -155,7 +157,7 @@ export function LeadsTool() {
               Leads
             </Heading>
             <Text size={1} muted>
-              Requests from the booking and site-visit forms. Unfinished ones are people who gave their name and email but did not book; they are deleted
+              Requests from the booking and site-visit forms. Unfinished ones are people who gave their name and email but did not finish; they are deleted
               after 30 days. Finished ones that are not won are deleted 12 months after their last change.
             </Text>
           </Stack>
@@ -226,11 +228,11 @@ export function LeadsTool() {
                     <Stack gap={2} flex={1}>
                       <Text weight="semibold">{l.name}</Text>
                       <Text size={1} muted>
-                        {(l.kind === "siteVisit"
-                          ? [l.address, l.preferred_date && `Ideally ${day(l.preferred_date)}`, l.email]
-                          : l.finished
-                          ? [l.project_type && TYPE[l.project_type], l.meeting && MEETING[l.meeting], when(l), l.email]
-                          : [`Stopped at: ${STEP[l.step]}`, l.email]
+                        {(!l.finished
+                          ? [`Stopped at: ${STEP[l.step]}`, l.phone, l.email]
+                          : l.kind === "siteVisit"
+                            ? [l.address, l.preferred_date && `Ideally ${day(l.preferred_date)}`, l.email]
+                            : [l.project_type && TYPE[l.project_type], l.meeting && MEETING[l.meeting], when(l), l.email]
                         )
                           .filter(Boolean)
                           .join(" · ")}

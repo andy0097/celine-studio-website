@@ -37,16 +37,19 @@ const takenBack = (answers: Answers) =>
  * the id the form sends its next answers with. The lead is "started" (not
  * finished) until finishLead.
  */
-export async function startLead(contact: Pick<Lead, "name" | "email" | "phone" | "sourcePage" | "locale">): Promise<string> {
+export async function startLead(
+  contact: Pick<Lead, "name" | "email" | "phone" | "sourcePage" | "locale">,
+  kind: LeadKind = "consultation",
+): Promise<string> {
   requireStore();
   const doc = await client.create({
     _id: `lead.${crypto.randomUUID()}`, // the dot keeps it from anonymous requests
     _type: "lead",
-    kind: "consultation", // the site-visit form saves "siteVisit"
+    kind,
     ...given(contact as Answers),
     status: "new",
     finished: false,
-    step: "project",
+    step: kind === "siteVisit" ? "location" : "project",
     emailSent: false,
   });
   return doc._id;

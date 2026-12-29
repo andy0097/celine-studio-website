@@ -1,9 +1,8 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import PageShell from "@/components/layout/PageShell";
 import Section from "@/components/layout/Section";
 import JsonLd from "@/components/elements/JsonLd";
-import ConsultationForm from "@/components/elements/ConsultationForm";
 import BookingSplit from "@/components/sections/BookingSplit";
 import QuoteCentred from "@/components/sections/QuoteCentred";
 import QuotePhoto from "@/components/sections/QuotePhoto";
@@ -23,10 +22,9 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
   const locale = (await params).locale as Locale;
   setRequestLocale(locale);
   const mode = await getFetchMode();
-  const [page, settings, common] = await Promise.all([
+  const [page, settings] = await Promise.all([
     getContent<BookContent>(BOOK_QUERY, locale, mode),
     getSettings(locale, mode),
-    getTranslations("Common"),
   ]);
   const hero = page?.hero;
   const contact = settings?.contact;
@@ -48,11 +46,8 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
           side={hero?.imageSide ?? undefined}
           phone={contact?.phone}
           email={contact?.email}
-          label={common("bookConsultation")}
-        >
-          {/* Cafés, Calendly links and hours come with the opening section */}
-          <ConsultationForm email={contact?.email ?? ""} options={hero} />
-        </BookingSplit>
+          options={hero}
+        />
       </Section>
 
       {/* 02 Testimonial, beside the client's photo when there is one */}

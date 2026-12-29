@@ -3,7 +3,7 @@ import SectionBorder from "@/components/layout/SectionBorder";
 import ServicesGrid from "@/components/sections/ServicesGrid";
 import type { SectionButton } from "@/sanity/lib/content-types";
 
-/** How an on-site visit works: a title with the visit's key facts (duration, fee) beside it, over the numbered steps. */
+/** How an on-site visit works, in a page column: a title and the visit's key facts (duration, fee) over the numbered steps. */
 export default function VisitSteps({
   title,
   text,
@@ -20,7 +20,7 @@ export default function VisitSteps({
   return (
     <section aria-labelledby="visit-title" className="relative pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl))] pb-space-5xl">
       <SectionBorder />
-      <div className="container-page flex flex-col gap-[56px]">
+      <div className="flex flex-col gap-[56px]">
         <div className="flex flex-wrap items-end justify-between gap-space-xl">
           <div className="flex flex-col gap-space-lg">
             <h2 id="visit-title" data-lines className="type-heading">{title}</h2>
@@ -35,7 +35,7 @@ export default function VisitSteps({
             ))}
           </dl>
         </div>
-        <ServicesGrid items={steps} />
+        <ServicesGrid items={steps} single />
         <ActionLink data-fade button={button} />
       </div>
     </section>
