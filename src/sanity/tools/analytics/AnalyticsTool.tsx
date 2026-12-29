@@ -261,7 +261,7 @@ export function AnalyticsTool() {
                   note={
                     traffic && leads
                       ? `${number(leads.inPeriod)} enquiries from ${number(traffic.bookVisitors)} book-page visitors`
-                      : "Needs Google Analytics and Supabase"
+                      : "Needs Google Analytics and the leads store"
                   }
                 />
               </Grid>

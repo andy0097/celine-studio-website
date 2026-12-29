@@ -19,7 +19,7 @@ export type AnalyticsResponse = {
 
 /**
  * The admin's Analytics tool (plan 3.6, decision 0.8). Website traffic from
- * GA4 and owned metrics from the Supabase leads; each half works on its own,
+ * GA4 and owned metrics from the leads; each half works on its own,
  * so a missing GA4 setup still shows the enquiries. Editors and
  * administrators only. `?days=7|28|90`.
  */
@@ -56,8 +56,8 @@ export async function GET(request: Request) {
     leads: leads.status === "fulfilled" ? leads.value : null,
     leadsError: explain(
       leads,
-      "Supabase is not connected (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).",
-      "Could not load the enquiries from Supabase.",
+      "The leads store is not connected (SANITY_API_WRITE_TOKEN).",
+      "Could not load the enquiries.",
       "leads",
     ),
     clarityUrl: clarityId ? `https://clarity.microsoft.com/projects/view/${clarityId}/dashboard` : null,

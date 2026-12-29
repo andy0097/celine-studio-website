@@ -1,60 +1,42 @@
+import { createClient } from "next-sanity";
+import { apiVersion, projectId } from "@/sanity/env";
 import type { Lead, ProjectType } from "./lead";
 
 /**
- * The leads table in Supabase (migration in supabase/migrations). Written
- * from the server only, with the service-role key, through Supabase's REST
- * API (no client library needed for one insert and one update).
+ * Leads are documents of type "lead" in a private Sanity dataset of their own
+ * (default "leads"), not in the public "production" dataset the site reads:
+ * they hold names, emails and phone numbers. Only the site's server reads and
+ * writes them, with SANITY_API_WRITE_TOKEN (an Editor token).
  */
-// Tolerates a pasted REST URL (…/rest/v1/) or a trailing slash
-const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(); // the secret key (sb_secret_…) or the legacy service_role key
+const dataset = process.env.SANITY_LEADS_DATASET?.trim() || "leads";
+const token = process.env.SANITY_API_WRITE_TOKEN?.trim();
 
-export const storeConfigured = Boolean(url && key);
+export const storeConfigured = Boolean(token);
 
-function request(path: string, init: RequestInit) {
-  return fetch(`${url}/rest/v1/${path}`, {
-    ...init,
-    cache: "no-store",
-    headers: {
-      apikey: key!,
-      // Legacy service_role keys are JWTs and go in Authorization too; new secret keys (sb_secret_…) only in apikey
-      ...(key!.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}),
-      "Content-Type": "application/json",
-      ...init.headers,
-    },
-  });
+const client = createClient({ projectId, dataset, apiVersion, token, useCdn: false, perspective: "published" });
+const noStore = { cache: "no-store" } as const;
+
+function requireStore() {
+  if (!storeConfigured) throw new Error("The leads store is not configured (SANITY_API_WRITE_TOKEN)");
 }
 
-/** Saves the lead; returns its id. Throws when Supabase is not configured or refuses. */
+/** Saves the lead; returns its id. Throws when the store is not configured or refuses. */
 export async function saveLead(lead: Lead): Promise<string> {
-  if (!storeConfigured) throw new Error("Supabase is not configured (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)");
-  const res = await request("leads?select=id", {
-    method: "POST",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify({
-      name: lead.name,
-      email: lead.email,
-      phone: lead.phone,
-      project_type: lead.projectType,
-      city: lead.city,
-      about: lead.about,
-      locale: lead.locale,
-      source_page: lead.sourcePage,
-    }),
+  requireStore();
+  const doc = await client.create({
+    _id: crypto.randomUUID(),
+    _type: "lead",
+    ...lead,
+    status: "new",
+    emailSent: false,
   });
-  if (!res.ok) throw new Error(`Supabase insert failed: ${res.status} ${await res.text()}`);
-  const [row] = (await res.json()) as { id: string }[];
-  return row.id;
+  return doc._id;
 }
 
 /** Records that the studio was emailed about the lead. */
 export async function markEmailed(id: string) {
-  const res = await request(`leads?id=eq.${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ email_sent: true }),
-  });
-  if (!res.ok) throw new Error(`Supabase update failed: ${res.status} ${await res.text()}`);
+  requireStore();
+  await client.patch(id).set({ emailSent: true }).commit();
 }
 
 /* ---------- Admin (Leads tool) ---------- */
@@ -62,7 +44,7 @@ export async function markEmailed(id: string) {
 export const LEAD_STATUSES = ["new", "contacted", "meeting", "proposal", "won", "lost"] as const;
 export type LeadStatus = (typeof LEAD_STATUSES)[number];
 
-/** A row of the leads table, as the admin shows it. */
+/** A lead, as the admin shows it. */
 export type LeadRow = {
   id: string;
   created_at: string;
@@ -79,23 +61,36 @@ export type LeadRow = {
   email_sent: boolean;
 };
 
+const ROW = `{
+  "id": _id,
+  "created_at": _createdAt,
+  name,
+  email,
+  "phone": coalesce(phone, null),
+  "project_type": projectType,
+  "city": coalesce(city, null),
+  "about": coalesce(about, null),
+  locale,
+  "source_page": coalesce(sourcePage, null),
+  "status": coalesce(status, "new"),
+  "notes": coalesce(notes, null),
+  "email_sent": coalesce(emailSent, false)
+}`;
+
 /** The latest leads, newest first. */
 export async function listLeads(limit = 500): Promise<LeadRow[]> {
-  if (!storeConfigured) throw new Error("Supabase is not configured");
-  const res = await request(`leads?select=*&order=created_at.desc&limit=${limit}`, { method: "GET" });
-  if (!res.ok) throw new Error(`Supabase select failed: ${res.status} ${await res.text()}`);
-  return (await res.json()) as LeadRow[];
+  requireStore();
+  return client.fetch<LeadRow[]>(`*[_type == "lead"] | order(_createdAt desc) [0...$limit] ${ROW}`, { limit }, noStore);
 }
 
-/** Changes a lead's status and/or notes; returns the updated row, or null when there is no such lead. */
+/** Changes a lead's status and/or notes; returns the updated lead, or null when there is no such lead. */
 export async function updateLead(id: string, patch: { status?: LeadStatus; notes?: string | null }): Promise<LeadRow | null> {
-  if (!storeConfigured) throw new Error("Supabase is not configured");
-  const res = await request(`leads?id=eq.${encodeURIComponent(id)}&select=*`, {
-    method: "PATCH",
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify(patch),
-  });
-  if (!res.ok) throw new Error(`Supabase update failed: ${res.status} ${await res.text()}`);
-  const [row] = (await res.json()) as LeadRow[];
-  return row ?? null;
+  requireStore();
+  const exists = await client.fetch<boolean>(`defined(*[_type == "lead" && _id == $id][0]._id)`, { id }, noStore);
+  if (!exists) return null;
+  let change = client.patch(id);
+  if (patch.status) change = change.set({ status: patch.status });
+  if (patch.notes !== undefined) change = patch.notes ? change.set({ notes: patch.notes }) : change.unset(["notes"]);
+  await change.commit();
+  return client.fetch<LeadRow | null>(`*[_type == "lead" && _id == $id][0] ${ROW}`, { id }, noStore);
 }

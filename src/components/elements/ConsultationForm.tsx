@@ -13,7 +13,7 @@ const INITIAL: LeadState = { status: "idle" };
 /**
  * Consultation request (Paper "Book a Consultation — B Split", form half).
  * Underlined fields, project type as single-choice chips. Sends to the
- * submitLead server action (saved in Supabase, emailed to the studio).
+ * submitLead server action (saved in Sanity, emailed to the studio).
  * `email` is the studio's address, offered when sending fails.
  */
 export default function ConsultationForm({ email }: { email: string }) {
