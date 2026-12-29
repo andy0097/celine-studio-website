@@ -65,6 +65,22 @@ export function LeadsTool() {
     [api, toast],
   );
 
+  // GDPR erasure request: gone for good, no undo.
+  const remove = useCallback(
+    async (lead: LeadRow) => {
+      if (!window.confirm(`Delete ${lead.name}'s request for good? This cannot be undone.`)) return;
+      try {
+        await api(`leads/${lead.id}`, { method: "DELETE" });
+        setLeads((all) => all?.filter((l) => l.id !== lead.id) ?? null);
+        setOpenId(null);
+        toast.push({ status: "success", title: "Deleted" });
+      } catch (e) {
+        toast.push({ status: "error", title: "Not deleted", description: (e as Error).message });
+      }
+    },
+    [api, toast],
+  );
+
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: leads?.length ?? 0 };
     for (const l of leads ?? []) c[l.status] = (c[l.status] ?? 0) + 1;
@@ -91,7 +107,7 @@ export function LeadsTool() {
               Leads
             </Heading>
             <Text size={1} muted>
-              Consultation requests from the booking form
+              Consultation requests from the booking form. Those not won are deleted 12 months after their last change.
             </Text>
           </Stack>
           <Flex gap={2} align="center">
@@ -164,13 +180,21 @@ export function LeadsTool() {
             </Stack>
           )}
         </Box>
-        {open && <LeadDetail key={open.id} lead={open} onSave={(patch) => save(open.id, patch)} />}
+        {open && <LeadDetail key={open.id} lead={open} onSave={(patch) => save(open.id, patch)} onDelete={() => remove(open)} />}
       </Grid>
     </Flex>
   );
 }
 
-function LeadDetail({ lead, onSave }: { lead: LeadRow; onSave: (patch: { status?: LeadStatus; notes?: string | null }) => Promise<void> }) {
+function LeadDetail({
+  lead,
+  onSave,
+  onDelete,
+}: {
+  lead: LeadRow;
+  onSave: (patch: { status?: LeadStatus; notes?: string | null }) => Promise<void>;
+  onDelete: () => void;
+}) {
   const [notes, setNotes] = useState(lead.notes ?? "");
   const [saving, setSaving] = useState(false);
   const run = async (patch: Parameters<typeof onSave>[0]) => {
@@ -235,6 +259,14 @@ function LeadDetail({ lead, onSave }: { lead: LeadRow; onSave: (patch: { status?
             <Button text="Save notes" tone="primary" disabled={saving || notes === (lead.notes ?? "")} onClick={() => run({ notes: notes || null })} />
           </Flex>
         </Stack>
+        <Card borderTop paddingTop={4}>
+          <Flex align="center" justify="space-between" gap={3}>
+            <Text size={1} muted>
+              If this person asks to be forgotten
+            </Text>
+            <Button text="Delete" mode="ghost" tone="critical" disabled={saving} onClick={onDelete} />
+          </Flex>
+        </Card>
       </Stack>
     </Card>
   );

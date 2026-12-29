@@ -3,7 +3,7 @@
 import { getLocale } from "next-intl/server";
 import { parseLead } from "@/lib/leads/lead";
 import { emailConfigured, notifyStudio } from "@/lib/leads/notify";
-import { markEmailed, saveLead, storeConfigured } from "@/lib/leads/store";
+import { markEmailed, purgeOldLeads, saveLead, storeConfigured } from "@/lib/leads/store";
 import { getSettings } from "@/sanity/lib/site";
 
 export type LeadState = { status: "idle" | "sent" | "invalid" | "error" };
@@ -29,6 +29,8 @@ export async function submitLead(_prev: LeadState, form: FormData): Promise<Lead
     try {
       id = await saveLead(lead);
       console.info(`[leads] saved ${id}`);
+      // Storage limit: drop enquiries past the retention period while we're here.
+      await purgeOldLeads().catch((error) => console.error("[leads] purge failed", error));
     } catch (error) {
       console.error("[leads] save failed", error);
     }

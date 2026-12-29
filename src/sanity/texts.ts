@@ -36,6 +36,7 @@ const GROUPS: { name: string; title: string; from: Record<string, string[]> }[] 
       Form: [
         "name", "namePlaceholder", "email", "emailPlaceholder", "phone", "projectType", "types.residential", "types.horeca", "types.onSite",
         "city", "cityPlaceholder", "about", "aboutPlaceholder", "submit", "sending", "thanks", "thanksText", "thanksTextOnSite", "error",
+        "privacyNote", "privacyLink",
       ],
     },
   },
@@ -48,6 +49,7 @@ const NOTES: Record<string, string> = {
   "Form.thanksText": "After a request for a Residential or HORECA project.",
   "Form.thanksTextOnSite": "After a request for an on-site visit.",
   "Form.error": "{email} becomes the studio’s address.",
+  "Form.privacyNote": "Under the send button; the privacy policy link follows it.",
   "Footer.copyright": "{year} becomes the current year.",
   "Privacy.updated": "{date} becomes the date of the last update.",
   "Footer.tagRes": "Beside Residential projects in the footer.",

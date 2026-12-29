@@ -76,7 +76,9 @@
     "thanks": "Thank you.",
     "thanksText": "We’ll call you within one working day to talk about your project.",
     "thanksTextOnSite": "We’ll call you within one working day to talk about your site visit.",
-    "error": "Something went wrong. Please try again, or write to us at {email}."
+    "error": "Something went wrong. Please try again, or write to us at {email}.",
+    "privacyNote": "We use your details only to answer your request. If we don’t end up working together, we delete them after 12 months.",
+    "privacyLink": "Privacy policy"
   },
   "Footer": {
     "explore": "Explore",
@@ -94,9 +96,9 @@
   },
   "Consent": {
     "title": "Cookies",
-    "text": "We use Google Analytics and Microsoft Clarity to see how visitors use the site, so we can improve it. They set cookies only if you accept. You can change your mind at any time from the footer.",
-    "privacy": "Privacy policy",
-    "accept": "Accept",
+    "text": "With your consent, we use Google Analytics and Microsoft Clarity to see how the site is used.",
+    "privacy": "Details",
+    "accept": "Agree",
     "decline": "Decline"
   }
 }

@@ -35,6 +35,32 @@ export async function saveLead(lead: Lead): Promise<string> {
   return doc._id;
 }
 
+/**
+ * GDPR storage limit (privacy policy, "How long we keep it"): a lead that
+ * didn't become a project ("won") is deleted 12 months after its last change.
+ * Runs after each new lead and whenever the admin lists them, so no scheduled
+ * job is needed. Returns how many were deleted.
+ */
+export const RETENTION_MONTHS = 12;
+
+export async function purgeOldLeads(): Promise<number> {
+  requireStore();
+  const cutoff = new Date();
+  cutoff.setUTCMonth(cutoff.getUTCMonth() - RETENTION_MONTHS);
+  const res = await client.delete({
+    query: `*[_type == "lead" && status != "won" && _updatedAt < $cutoff]`,
+    params: { cutoff: cutoff.toISOString() },
+  });
+  return res.results.length;
+}
+
+/** Deletes one lead for good (a GDPR erasure request); false when there is no such lead. */
+export async function deleteLead(id: string): Promise<boolean> {
+  requireStore();
+  const res = await client.delete(id);
+  return res.results.length > 0;
+}
+
 /** Records that the studio was emailed about the lead. */
 export async function markEmailed(id: string) {
   requireStore();
@@ -82,6 +108,7 @@ const ROW = `{
 /** The latest leads, newest first. */
 export async function listLeads(limit = 500): Promise<LeadRow[]> {
   requireStore();
+  await purgeOldLeads().catch((error) => console.error("[leads] purge failed", error));
   return client.fetch<LeadRow[]>(`*[_type == "lead"] | order(_createdAt desc) [0...$limit] ${ROW}`, { limit }, noStore);
 }
 

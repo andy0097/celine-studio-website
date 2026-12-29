@@ -3,7 +3,6 @@
 import Script from "next/script";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import Button from "@/components/elements/Button";
 import { Link } from "@/i18n/navigation";
 
 /**
@@ -120,24 +119,25 @@ export function CookieConsent() {
     <>
       {choice === "granted" && <AnalyticsScripts />}
       {open && (
+        // Deliberately quiet: one sentence and two equal text links. Declining
+        // must stay as easy and as visible as agreeing (GDPR / ePrivacy).
         <section
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="cookie-consent-title"
-          className="fixed inset-x-space-md bottom-space-md z-[60] max-w-[520px] border border-line bg-surface p-space-lg text-ink shadow-[0_8px_32px_rgba(25,22,24,0.12)] sm:left-space-lg sm:right-auto sm:bottom-space-lg"
+          aria-label={t("title")}
+          className="fixed inset-x-space-md bottom-space-md z-[60] flex max-w-[440px] flex-col gap-space-sm border border-line bg-surface px-space-md py-space-sm text-ink sm:left-space-lg sm:right-auto sm:bottom-space-lg"
         >
-          <h2 id="cookie-consent-title" className="type-label">
-            {t("title")}
-          </h2>
-          <p className="type-label-caption mt-space-sm text-ink-muted normal-case tracking-[0.04em]">
+          <p className="type-label-caption text-ink-muted normal-case tracking-[0.04em]">
             {t("text")}{" "}
             <Link href="/privacy" className="underline underline-offset-4">
               {t("privacy")}
             </Link>
           </p>
-          <div className="mt-space-lg flex flex-wrap gap-space-lg">
-            <Button onClick={() => decide("granted")}>{t("accept")}</Button>
-            <Button outline onClick={() => decide("denied")}>{t("decline")}</Button>
+          <div className="flex gap-space-lg">
+            <button type="button" onClick={() => decide("granted")} className="type-label underline underline-offset-4 hover:text-ink-muted">
+              {t("accept")}
+            </button>
+            <button type="button" onClick={() => decide("denied")} className="type-label underline underline-offset-4 hover:text-ink-muted">
+              {t("decline")}
+            </button>
           </div>
         </section>
       )}

@@ -76,7 +76,9 @@
     "thanks": "Mulțumim.",
     "thanksText": "Te sunăm în cel mult o zi lucrătoare ca să vorbim despre proiectul tău.",
     "thanksTextOnSite": "Te sunăm în cel mult o zi lucrătoare ca să vorbim despre vizita pe șantier.",
-    "error": "Ceva nu a funcționat. Încearcă din nou sau scrie-ne la {email}."
+    "error": "Ceva nu a funcționat. Încearcă din nou sau scrie-ne la {email}.",
+    "privacyNote": "Folosim datele tale doar ca să răspundem cererii. Dacă nu ajungem să lucrăm împreună, le ștergem după 12 luni.",
+    "privacyLink": "Politica de confidențialitate"
   },
   "Footer": {
     "explore": "Explorează",
@@ -94,9 +96,9 @@
   },
   "Consent": {
     "title": "Cookie-uri",
-    "text": "Folosim Google Analytics și Microsoft Clarity ca să vedem cum este folosit site-ul și să îl îmbunătățim. Acestea setează cookie-uri doar dacă accepți. Îți poți schimba alegerea oricând din subsolul paginii.",
-    "privacy": "Politica de confidențialitate",
-    "accept": "Accept",
+    "text": "Cu acordul tău, folosim Google Analytics și Microsoft Clarity ca să vedem cum e folosit site-ul.",
+    "privacy": "Detalii",
+    "accept": "De acord",
     "decline": "Refuz"
   }
 }

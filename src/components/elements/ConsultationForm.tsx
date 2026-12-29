@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Button from "@/components/elements/Button";
 import Field, { fieldInput as input } from "@/components/elements/Field";
+import { Link } from "@/i18n/navigation";
 import { PROJECT_TYPES, type ProjectType } from "@/lib/leads/lead";
 import { submitLead, type LeadState } from "@/app/[locale]/(site)/book-a-consultation/actions";
 
@@ -105,6 +106,14 @@ export default function ConsultationForm({ email }: { email: string }) {
       <Button type="submit" arrow disabled={pending} aria-busy={pending} className="flex w-full items-center justify-between disabled:opacity-60">
         {pending ? t("sending") : t("submit")}
       </Button>
+
+      {/* GDPR: what happens to the details, before they are sent. No consent box: the legal basis is answering the request. */}
+      <p className="type-label-caption -mt-space-md text-ink-muted normal-case tracking-[0.04em]">
+        {t("privacyNote")}{" "}
+        <Link href="/privacy" className="underline underline-offset-4">
+          {t("privacyLink")}
+        </Link>
+      </p>
     </form>
   );
 }

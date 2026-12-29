@@ -1,5 +1,5 @@
 import { getAdmin, unauthorized } from "@/lib/admin/auth";
-import { LEAD_STATUSES, storeConfigured, updateLead, type LeadStatus } from "@/lib/leads/store";
+import { deleteLead, LEAD_STATUSES, storeConfigured, updateLead, type LeadStatus } from "@/lib/leads/store";
 
 /** Changes a lead's status or notes from the admin's Leads tool. */
 export async function PATCH(request: Request, { params }: RouteContext<"/api/admin/leads/[id]">) {
@@ -24,5 +24,22 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/adm
   } catch (error) {
     console.error("[admin/leads/:id]", error);
     return Response.json({ error: `Could not save the change. ${(error as Error).message}` }, { status: 502 });
+  }
+}
+
+/** Deletes a lead for good, e.g. when the person asks to be forgotten (GDPR art. 17). */
+export async function DELETE(request: Request, { params }: RouteContext<"/api/admin/leads/[id]">) {
+  const admin = await getAdmin(request);
+  if (!admin) return unauthorized();
+  if (!storeConfigured) return Response.json({ error: "The leads store is not connected (SANITY_API_WRITE_TOKEN)." }, { status: 503 });
+  const { id } = await params;
+  if (!/^lead\.[0-9a-f-]{36}$/i.test(id)) return Response.json({ error: "No such lead." }, { status: 404 });
+  try {
+    if (!(await deleteLead(id))) return Response.json({ error: "No such lead." }, { status: 404 });
+    console.info(`[admin/leads] ${id} deleted by ${admin.id}`);
+    return Response.json({ deleted: id });
+  } catch (error) {
+    console.error("[admin/leads/:id]", error);
+    return Response.json({ error: `Could not delete the lead. ${(error as Error).message}` }, { status: 502 });
   }
 }
