@@ -310,6 +310,15 @@ export const bookPage = page("bookPage", "Book a consultation", [
   faq(),
 ]);
 
+export const visitPage = page("visitPage", "Request a site visit", [
+  section("hero", "Form", [headline({ required: true }), subheadline("Above the form."), image()], {
+    canHide: false,
+    description: "The form’s own words (labels, thank-you message) are in Site settings → Website texts.",
+    settings: [imageSide()],
+  }),
+  faq(),
+]);
+
 export const privacyPage = page("privacyPage", "Privacy policy", [
   section(
     "text",
@@ -338,4 +347,4 @@ export const privacyPage = page("privacyPage", "Privacy policy", [
   ),
 ]);
 
-export const pageTypes = [homePage, residentialPage, horecaPage, processPage, studioPage, onSitePage, bookPage, privacyPage];
+export const pageTypes = [homePage, residentialPage, horecaPage, processPage, studioPage, onSitePage, bookPage, visitPage, privacyPage];

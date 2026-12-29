@@ -23,6 +23,7 @@ export const routing = defineRouting({
     "/studio": "/studio",
     "/book-a-consultation": { ro: "/programeaza-o-consultanta", en: "/book-a-consultation" },
     "/on-site-consultancy": { ro: "/consultanta-pe-santier", en: "/on-site-consultancy" },
+    "/site-visit": { ro: "/vizita-pe-santier", en: "/site-visit" },
     "/privacy": { ro: "/confidentialitate", en: "/privacy" },
   },
 });

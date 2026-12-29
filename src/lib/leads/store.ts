@@ -1,6 +1,6 @@
 import { createClient } from "next-sanity";
 import { apiVersion, projectId } from "@/sanity/env";
-import type { Answers, Lead, Meeting, ProjectType, Step } from "./lead";
+import type { Answers, Lead, LeadKind, Meeting, ProjectType, Step } from "./lead";
 
 /**
  * Leads are documents of type "lead" in a Sanity dataset of their own (default
@@ -77,13 +77,13 @@ export async function finishLead(id: string, answers: Answers): Promise<boolean>
   return true;
 }
 
-/** A finished lead in one go, when it could not be saved as the person went; returns its id. */
+/** A finished lead in one go: a site visit, or a consultation that could not be saved as the person went; returns its id. */
 export async function saveFinishedLead(lead: Lead): Promise<string> {
   requireStore();
   const doc = await client.create({
     _id: `lead.${crypto.randomUUID()}`,
     _type: "lead",
-    kind: "consultation",
+    kind: "consultation", // a site visit's own kind ("siteVisit") comes with the lead
     ...given(lead as Answers),
     status: "new",
     finished: true,
@@ -102,6 +102,7 @@ export async function getLead(id: string): Promise<Lead | null> {
       name, email, "phone": coalesce(phone, null), "projectType": coalesce(projectType, null),
       "meeting": coalesce(meeting, null), "place": coalesce(place, null), "slot": coalesce(slot, null),
       "calendly": coalesce(calendly, false), "city": coalesce(city, null), "about": coalesce(about, null),
+      "kind": coalesce(kind, "consultation"), "address": coalesce(address, null), "preferredDate": coalesce(preferredDate, null),
       locale, "sourcePage": coalesce(sourcePage, null)
     }`,
     { id },
@@ -154,6 +155,8 @@ export type LeadRow = {
   id: string;
   created_at: string;
   updated_at: string;
+  /** Which form it came from. */
+  kind: LeadKind;
   name: string;
   email: string;
   phone: string | null;
@@ -167,6 +170,9 @@ export type LeadRow = {
   /** The question an unfinished request stopped at ("done" once finished). */
   step: Step;
   city: string | null;
+  /** Site visits: where the site is, and the day they would like ("2027-01-15"). */
+  address: string | null;
+  preferred_date: string | null;
   about: string | null;
   locale: "ro" | "en";
   source_page: string | null;
@@ -180,6 +186,7 @@ const ROW = `{
   "id": _id,
   "created_at": _createdAt,
   "updated_at": _updatedAt,
+  "kind": coalesce(kind, select(projectType == "onSite" => "siteVisit", "consultation")),
   name,
   email,
   "phone": coalesce(phone, null),
@@ -191,6 +198,8 @@ const ROW = `{
   "finished": coalesce(finished, true),
   "step": coalesce(step, "done"),
   "city": coalesce(city, null),
+  "address": coalesce(address, null),
+  "preferred_date": coalesce(preferredDate, null),
   "about": coalesce(about, null),
   locale,
   "source_page": coalesce(sourcePage, null),

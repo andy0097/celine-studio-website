@@ -53,7 +53,8 @@
     "write": "Scrie",
     "testimonials": "Cuvinte frumoase de la clienții noștri",
     "previous": "Testimonialul anterior",
-    "next": "Testimonialul următor"
+    "next": "Testimonialul următor",
+    "visitForm": "Cerere de vizită pe șantier"
   },
   "Form": {
     "progress": "{current} / {total}",
@@ -109,7 +110,17 @@
     "thanksBooked": "Întâlnirea e programată. Invitația e în căsuța ta de e-mail.",
     "error": "Ceva nu a funcționat. Încearcă din nou sau scrie-ne la {email}.",
     "privacyNote": "Îți salvăm răspunsurile pe parcurs, doar ca să răspundem cererii. Dacă te oprești aici, le ștergem după 30 de zile; dacă nu ajungem să lucrăm împreună, după 12 luni.",
-    "privacyLink": "Politica de confidențialitate"
+    "privacyLink": "Politica de confidențialitate",
+    "visitPhone": "Telefon",
+    "address": "Adresa șantierului",
+    "addressPlaceholder": "Stradă, număr, localitate",
+    "goal": "Ce vrei să lămurim",
+    "goalPlaceholder": "Compartimentări, finisaje, lumină, întrebări pentru constructor…",
+    "date": "Data ideală",
+    "submitVisit": "Cere o vizită",
+    "visitSending": "Se trimite…",
+    "thanksVisit": "Te sunăm în cel mult o zi lucrătoare ca să stabilim ziua vizitei pe șantier.",
+    "visitPrivacyNote": "Folosim datele tale doar ca să răspundem cererii. Dacă nu ajungem să lucrăm împreună, le ștergem după 12 luni."
   },
   "Footer": {
     "explore": "Explorează",

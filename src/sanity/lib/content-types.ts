@@ -163,6 +163,11 @@ export type BookContent = Page & {
   faq: FaqSection;
 };
 
+export type VisitContent = Page & {
+  hero: HeroSection<{ imageSide: Side | null }>;
+  faq: FaqSection;
+};
+
 /** Portable Text, rendered with @portabletext/react (next-sanity re-exports it). */
 export type Blocks = { _key: string; _type: string; [k: string]: unknown }[];
 

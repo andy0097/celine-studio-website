@@ -19,6 +19,7 @@ export const ROUTES = {
   studio: "/studio",
   book: "/book-a-consultation",
   onSite: "/on-site-consultancy",
+  siteVisit: "/site-visit",
   privacy: "/privacy",
 } as const satisfies Record<string, StaticPathname>;
 

@@ -16,6 +16,7 @@ export const PAGE_ROUTES = [
   { title: "Studio", value: "/studio" },
   { title: "Book a consultation", value: "/book-a-consultation" },
   { title: "On-site consultancy", value: "/on-site-consultancy" },
+  { title: "Request a site visit", value: "/site-visit" },
   { title: "Privacy policy", value: "/privacy" },
 ];
 

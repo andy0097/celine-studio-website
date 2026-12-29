@@ -12,11 +12,14 @@ export const emailConfigured = Boolean(apiKey);
 
 const TYPE_LABEL: Record<NonNullable<Lead["projectType"]>, string> = { residential: "Residential", horeca: "HORECA", onSite: "On-site visit" };
 
+/** "Tuesday 6 January 2027" from "2027-01-06". */
+const dayLabel = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 /** "Tuesday 6 January 2027, 10:00" from "2027-01-06T10:00". */
 export function slotLabel(slot: string) {
   const [date, time] = slot.split("T");
-  const day = new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  return `${day}, ${time}`;
+  return `${dayLabel(date)}, ${time}`;
 }
 
 function meetingLabel(lead: Lead) {
@@ -29,15 +32,19 @@ const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)}
 /** Sends the email to `to`. Throws when Resend is not configured or refuses. */
 export async function notifyStudio(lead: Lead, to: string) {
   if (!apiKey) throw new Error("Resend is not configured (RESEND_API_KEY)");
+  const visit = lead.kind === "siteVisit";
   const rows: [string, string | null][] = [
+    ["Request", visit ? "Site visit" : "Consultation"],
     ["Name", lead.name],
     ["Email", lead.email],
     ["Phone", lead.phone],
-    ["Project", lead.projectType ? TYPE_LABEL[lead.projectType] : null],
+    ["Project", lead.projectType && !visit ? TYPE_LABEL[lead.projectType] : null],
+    ["Site address", lead.address ?? null],
+    ["Ideal date", lead.preferredDate ? dayLabel(lead.preferredDate) : null],
     ["Meeting", meetingLabel(lead)],
     ["When", lead.slot ? `${slotLabel(lead.slot)} (asked for, to confirm)` : lead.calendly ? "Booked in Calendly" : null],
     ["City", lead.city],
-    ["Note", lead.about],
+    [visit ? "To settle on site" : "Note", lead.about],
     ["Language", lead.locale.toUpperCase()],
     ["Sent from", lead.sourcePage],
   ];
@@ -50,7 +57,9 @@ export async function notifyStudio(lead: Lead, to: string) {
       from,
       to: [to],
       reply_to: lead.email,
-      subject: `New consultation: ${lead.name}${lead.meeting ? ` (${lead.meeting === "online" ? "online" : "in person"})` : ""}`,
+      subject: visit
+        ? `Site visit request: ${lead.name}`
+        : `New consultation: ${lead.name}${lead.meeting ? ` (${lead.meeting === "online" ? "online" : "in person"})` : ""}`,
       text: filled.map(([k, v]) => `${k}: ${v}`).join("\n"),
       html: `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${filled
         .map(([k, v]) => `<tr><td style="color:#777;vertical-align:top">${k}</td><td style="white-space:pre-wrap">${escape(v)}</td></tr>`)

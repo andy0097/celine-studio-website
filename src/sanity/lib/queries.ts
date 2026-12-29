@@ -187,6 +187,11 @@ export const BOOK_QUERY = page("bookPage", `
   ${FAQ_SECTION}
 `);
 
+export const VISIT_QUERY = page("visitPage", `
+  "hero": hero{ ${SECTION}, imageSide, ${photo()} },
+  ${FAQ_SECTION}
+`);
+
 export const PRIVACY_QUERY = page("privacyPage", `
   "text": text{
     "headline": ${t("headline")},

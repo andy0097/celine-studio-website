@@ -1,10 +1,18 @@
 /**
- * A booking request, as the step-by-step form sends it and the leads store
- * keeps it. The form saves it as soon as the person gives a name and an email
- * ("started"), then adds each answer; it is "finished" once a meeting is booked.
+ * A request from the site, as its form sends it and the leads store keeps it.
+ * Consultations come from the step-by-step booking form: saved as soon as the
+ * person gives a name and an email ("started"), then each answer; "finished"
+ * once a meeting is booked. Site visits come from the site-visit form, whole.
  */
 
-/** "onSite" only on requests sent through the old form. */
+/**
+ * Which form it came from. Leads saved before this field existed count as
+ * site visits when their project type is "onSite", consultations otherwise.
+ */
+export const LEAD_KINDS = ["consultation", "siteVisit"] as const;
+export type LeadKind = (typeof LEAD_KINDS)[number];
+
+/** "onSite": a site visit (and requests sent through the old form). */
 export const PROJECT_TYPES = ["residential", "horeca", "onSite"] as const;
 export type ProjectType = (typeof PROJECT_TYPES)[number];
 /** The two the form offers. */
@@ -18,6 +26,8 @@ export const STEPS = ["name", "contact", "project", "meeting", "place", "time", 
 export type Step = (typeof STEPS)[number];
 
 export type Lead = {
+  /** Consultation when left out. */
+  kind?: LeadKind;
   name: string;
   email: string;
   phone: string | null;
@@ -32,6 +42,10 @@ export type Lead = {
   city: string | null;
   /** The person's note before the meeting. */
   about: string | null;
+  /** Site visits: where the site is. */
+  address?: string | null;
+  /** Site visits: the day they would like, "2027-01-15". */
+  preferredDate?: string | null;
   locale: "ro" | "en";
   sourcePage: string | null;
 };
@@ -39,9 +53,10 @@ export type Lead = {
 /** The answers after name and email; each is checked before it is stored. */
 export type Answers = Partial<Pick<Lead, "projectType" | "meeting" | "place" | "slot" | "about" | "calendly">>;
 
-const LIMITS = { name: 200, email: 320, phone: 50, city: 200, about: 5000, sourcePage: 300, place: 200 };
+const LIMITS = { name: 200, email: 320, phone: 50, city: 200, about: 5000, sourcePage: 300, place: 200, address: 300 };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLOT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function clip(value: unknown, key: keyof typeof LIMITS) {
   if (typeof value !== "string") return null;
@@ -71,3 +86,29 @@ export function parseAnswers(input: Record<string, unknown> | null | undefined):
 }
 
 export const isStep = (value: unknown): value is Step => (STEPS as readonly unknown[]).includes(value);
+
+/**
+ * A site-visit request from its form. Null when a required answer is missing
+ * or malformed: a visit needs a place to go and a number to call before it.
+ */
+export function parseSiteVisit(form: FormData, locale: Lead["locale"]): Lead | null {
+  const get = (key: string) => form.get(key);
+  const contact = parseContact({ name: get("name"), email: get("email"), phone: get("phone"), sourcePage: get("sourcePage") });
+  const address = clip(get("address"), "address");
+  if (!contact || !contact.phone || !address) return null;
+  const date = get("date");
+  return {
+    kind: "siteVisit",
+    ...contact,
+    projectType: "onSite",
+    meeting: null,
+    place: null,
+    slot: null,
+    calendly: false,
+    city: null,
+    address,
+    preferredDate: typeof date === "string" && DATE.test(date) ? date : null,
+    about: clip(get("about"), "about"),
+    locale,
+  };
+}

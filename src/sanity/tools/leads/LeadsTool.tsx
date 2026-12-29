@@ -5,6 +5,7 @@ import { SearchIcon } from "@sanity/icons/Search";
 import { Badge, Box, Button, Card, Flex, Grid, Heading, Select, Spinner, Stack, Text, TextArea, TextInput } from "@sanity/ui";
 import { useToast } from "@sanity/ui/toast";
 import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
+import type { LeadKind } from "@/lib/leads/lead";
 import type { LeadRow, LeadStatus } from "@/lib/leads/store";
 import { useAdminApi } from "./useAdminApi";
 
@@ -18,6 +19,12 @@ const STATUSES: { value: LeadStatus; title: string; tone: ComponentProps<typeof 
 ];
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.value, s])) as Record<LeadStatus, (typeof STATUSES)[number]>;
 const TYPE: Record<NonNullable<LeadRow["project_type"]>, string> = { residential: "Residential", horeca: "HORECA", onSite: "On-site visit" };
+/** Which form a request came from. */
+const KINDS: { value: LeadKind; title: string; tone: ComponentProps<typeof Badge>["tone"] }[] = [
+  { value: "consultation", title: "Consultation", tone: "default" },
+  { value: "siteVisit", title: "Site visit", tone: "caution" },
+];
+const KIND = Object.fromEntries(KINDS.map((k) => [k.value, k])) as Record<LeadKind, (typeof KINDS)[number]>;
 const MEETING: Record<NonNullable<LeadRow["meeting"]>, string> = { online: "Online", inPerson: "In person" };
 /** The question an unfinished request stopped at. */
 const STEP: Record<LeadRow["step"], string> = {
@@ -48,12 +55,16 @@ const slot = (value: string) => {
 };
 const when = (l: LeadRow) => (l.slot ? slot(l.slot) : l.calendly ? "Booked in Calendly" : null);
 
+/** "Fri 15 Jan 2027" from "2027-01-15". */
+const day = (value: string) =>
+  new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+
 const date = (iso: string) =>
   new Date(iso).toLocaleString("ro-RO", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /**
- * The Leads tool: every request from the booking form, newest first. Filter
- * by status, search, open one to move it along (new → contacted → meeting →
+ * The Leads tool: every request from the booking and site-visit forms, newest
+ * first. Filter by form and status, search, open one to move it along (new → contacted → meeting →
  * proposal → won/lost) and keep notes. Data comes from /api/admin/leads.
  */
 export function LeadsTool() {
@@ -62,6 +73,7 @@ export function LeadsTool() {
   const [leads, setLeads] = useState<LeadRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("finished");
+  const [kind, setKind] = useState<LeadKind | "all">("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -110,19 +122,27 @@ export function LeadsTool() {
     [api, toast],
   );
 
-  const counts = useMemo(() => {
+  // The status counts follow the form chosen; the form counts cover every finished request.
+  const ofKind = useMemo(() => (leads ?? []).filter((l) => kind === "all" || l.kind === kind), [leads, kind]);
+  const kindCounts = useMemo(() => {
     const c: Record<string, number> = {};
-    for (const l of leads ?? []) for (const f of [...FORM_FILTERS.map((x) => x.value), ...STATUSES.map((x) => x.value)]) if (matches(l, f)) c[f] = (c[f] ?? 0) + 1;
+    for (const l of leads ?? []) if (l.finished) for (const k of ["all", l.kind]) c[k] = (c[k] ?? 0) + 1;
     return c;
   }, [leads]);
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const l of ofKind) for (const f of [...FORM_FILTERS.map((x) => x.value), ...STATUSES.map((x) => x.value)]) if (matches(l, f)) c[f] = (c[f] ?? 0) + 1;
+    return c;
+  }, [ofKind]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return (leads ?? []).filter(
+    return ofKind.filter(
       (l) =>
-        matches(l, filter) && (!q || [l.name, l.email, l.phone, l.city, l.place, l.about].some((v) => v?.toLowerCase().includes(q))),
+        matches(l, filter) &&
+        (!q || [l.name, l.email, l.phone, l.city, l.place, l.address, l.about].some((v) => v?.toLowerCase().includes(q))),
     );
-  }, [leads, filter, query]);
+  }, [ofKind, filter, query]);
 
   const open = leads?.find((l) => l.id === openId) ?? null;
 
@@ -135,7 +155,7 @@ export function LeadsTool() {
               Leads
             </Heading>
             <Text size={1} muted>
-              Requests from the booking form. Unfinished ones are people who gave their name and email but did not book; they are deleted
+              Requests from the booking and site-visit forms. Unfinished ones are people who gave their name and email but did not book; they are deleted
               after 30 days. Finished ones that are not won are deleted 12 months after their last change.
             </Text>
           </Stack>
@@ -145,6 +165,19 @@ export function LeadsTool() {
           </Flex>
         </Flex>
         <Flex gap={1} marginTop={4} wrap="wrap">
+          {[{ value: "all" as const, title: "All requests" }, ...KINDS].map((k) => (
+            <Button
+              key={k.value}
+              mode={kind === k.value ? "default" : "bleed"}
+              tone={kind === k.value ? "primary" : "default"}
+              fontSize={1}
+              padding={2}
+              text={`${k.title} ${kindCounts[k.value] ?? 0}`}
+              onClick={() => setKind(k.value)}
+            />
+          ))}
+        </Flex>
+        <Flex gap={1} marginTop={2} wrap="wrap">
           {[...FORM_FILTERS, ...STATUSES].map((s, i) => (
             <Button
               style={i === FORM_FILTERS.length ? { marginLeft: 12 } : undefined}
@@ -193,7 +226,9 @@ export function LeadsTool() {
                     <Stack gap={2} flex={1}>
                       <Text weight="semibold">{l.name}</Text>
                       <Text size={1} muted>
-                        {(l.finished
+                        {(l.kind === "siteVisit"
+                          ? [l.address, l.preferred_date && `Ideally ${day(l.preferred_date)}`, l.email]
+                          : l.finished
                           ? [l.project_type && TYPE[l.project_type], l.meeting && MEETING[l.meeting], when(l), l.email]
                           : [`Stopped at: ${STEP[l.step]}`, l.email]
                         )
@@ -202,9 +237,10 @@ export function LeadsTool() {
                       </Text>
                     </Stack>
                     <Stack gap={2} style={{ textAlign: "right" }}>
-                      <Box>
+                      <Flex gap={1} justify="flex-end">
+                        <Badge tone={KIND[l.kind].tone}>{KIND[l.kind].title}</Badge>
                         {l.finished ? <Badge tone={STATUS[l.status].tone}>{STATUS[l.status].title}</Badge> : <Badge tone="default">Unfinished</Badge>}
-                      </Box>
+                      </Flex>
                       <Text size={0} muted>
                         {date(l.created_at)}
                       </Text>
@@ -237,11 +273,22 @@ function LeadDetail({
     await onSave(patch);
     setSaving(false);
   };
+  const visit = lead.kind === "siteVisit";
   const rows: [string, React.ReactNode][] = [
+    ["Request", KIND[lead.kind].title],
     ["Email", <a key="e" href={`mailto:${lead.email}`}>{lead.email}</a>],
     ["Phone", lead.phone ? <a key="p" href={`tel:${lead.phone.replace(/\s/g, "")}`}>{lead.phone}</a> : null],
     ["Stopped at", lead.finished ? null : `${STEP[lead.step]} (last seen ${date(lead.updated_at)})`],
-    ["Project", lead.project_type ? TYPE[lead.project_type] : null],
+    ["Project", lead.project_type && !visit ? TYPE[lead.project_type] : null],
+    [
+      "Site",
+      lead.address ? (
+        <a key="a" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lead.address)}`} target="_blank" rel="noreferrer">
+          {lead.address}
+        </a>
+      ) : null,
+    ],
+    ["Ideal date", lead.preferred_date ? `${day(lead.preferred_date)} (to agree by phone)` : null],
     ["Meeting", lead.meeting ? MEETING[lead.meeting] : null],
     ["Where", lead.meeting === "inPerson" ? lead.place : null],
     ["When", when(lead) && `${when(lead)}${lead.slot ? " (asked for: confirm by email)" : ""}`],

@@ -53,7 +53,8 @@
     "write": "Write",
     "testimonials": "Kind words from our clients",
     "previous": "Previous testimonial",
-    "next": "Next testimonial"
+    "next": "Next testimonial",
+    "visitForm": "Site visit request"
   },
   "Form": {
     "progress": "{current} / {total}",
@@ -109,7 +110,17 @@
     "thanksBooked": "Your meeting is booked. The invitation is in your inbox.",
     "error": "Something went wrong. Please try again, or write to us at {email}.",
     "privacyNote": "We save your answers as you go, only to answer your request. If you stop here, we delete them after 30 days; if we don’t end up working together, after 12 months.",
-    "privacyLink": "Privacy policy"
+    "privacyLink": "Privacy policy",
+    "visitPhone": "Phone",
+    "address": "Site address",
+    "addressPlaceholder": "Street, number, town",
+    "goal": "What you’d like to settle",
+    "goalPlaceholder": "Layouts, finishes, lighting, questions for your builder…",
+    "date": "Ideal date",
+    "submitVisit": "Request a visit",
+    "visitSending": "Sending…",
+    "thanksVisit": "We’ll call you within one working day to agree on the day of the site visit.",
+    "visitPrivacyNote": "We use your details only to answer your request. If we don’t end up working together, we delete them after 12 months."
   },
   "Footer": {
     "explore": "Explore",

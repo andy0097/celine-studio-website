@@ -846,7 +846,7 @@ const horecaPage: Doc = {
   testimonial: { item: ref("testimonial-pizza-lab") },
   cta: {
     headline: L("Planifici un\nlocal nou?", "Planning a\nnew venue?"),
-    button: button(L("Programează o vizită pe șantier", "Book a site visit"), "/book-a-consultation", "primary"),
+    button: button(L("Programează o vizită pe șantier", "Book a site visit"), "/site-visit", "primary"),
   },
   seo: {
     title: L("HORECA — Celine Studio", "HORECA — Celine Studio"),
@@ -992,7 +992,7 @@ const onSitePage: Doc = {
       "Nu ești pregătit pentru un proiect complet? Un designer vine pe șantier, se uită la ce s-a construit și te ajută să decizi pe loc compartimentări, finisaje și lumină.",
       "Not ready for a full design? A designer comes to the site, looks at what’s built and helps you decide layouts, finishes and lighting on the spot.",
     ),
-    button: button(SITE_VISIT_CTA, "/book-a-consultation"),
+    button: button(SITE_VISIT_CTA, "/site-visit"),
     image: ref("photo-staircase"),
   },
   visit: {
@@ -1045,6 +1045,30 @@ const bookPage: Doc = {
   },
 };
 
+const visitPage: Doc = {
+  _id: "visitPage",
+  _type: "visitPage",
+  hero: {
+    headline: L("Hai să ne vedem pe șantier", "Let’s meet on your site"),
+    subheadline: L(
+      "Spune-ne unde e șantierul și ce vrei să lămurim. Te sunăm în cel mult o zi lucrătoare ca să stabilim ziua.",
+      "Tell us where the site is and what you’d like to settle. We’ll call you within one working day to agree on the day.",
+    ),
+    image: ref("photo-kitchen-joinery"),
+  },
+  faq: {
+    headline: L("Despre vizitele pe șantier", "About site visits"),
+    items: ["faq-onsite-scope", "faq-onsite-builder", "faq-onsite-travel", "faq-onsite-credit"].map(refItem),
+  },
+  seo: {
+    title: L("Programează o vizită pe șantier — Celine Studio", "Request a site visit — Celine Studio"),
+    description: L(
+      "Alex și Celine vin pe șantier și te ajută să decizi pe loc compartimentări, finisaje și lumină. Spune-ne unde și când.",
+      "Alex and Celine come to your site and help you decide layouts, finishes and lighting on the spot. Tell us where and when.",
+    ),
+  },
+};
+
 const privacyPage: Doc = {
   _id: "privacyPage",
   _type: "privacyPage",
@@ -1063,8 +1087,8 @@ const privacyPage: Doc = {
         title: L("Ce date colectăm", "Data we collect"),
         anchor: { _type: "slug", current: "data-we-collect" },
         body: richText(
-          "Când programezi o consultanță sau te abonezi la newsletter colectăm numele, adresa de e-mail, numărul de telefon, orașul și detaliile despre proiect pe care alegi să ni le dai. Colectăm și statistici de bază, anonime, despre cum este folosit site-ul.",
-          "When you book a consultation or join our newsletter we collect your name, email, phone number, city and the details you choose to share about your project. We also collect basic, anonymous analytics about how the site is used.",
+          "Când programezi o consultanță sau o vizită pe șantier, ori te abonezi la newsletter colectăm numele, adresa de e-mail, numărul de telefon, orașul sau adresa șantierului și detaliile despre proiect pe care alegi să ni le dai. Colectăm și statistici de bază, anonime, despre cum este folosit site-ul.",
+          "When you book a consultation or a site visit, or join our newsletter we collect your name, email, phone number, city or site address and the details you choose to share about your project. We also collect basic, anonymous analytics about how the site is used.",
         ),
       }),
       item("privacyChapter", {
@@ -1115,10 +1139,10 @@ const privacyPage: Doc = {
 };
 
 /** Every seed document, in import order (images first, then what references them). */
-/** Every section that can be hidden starts shown. The opening always shows; Book has no closing invitation. */
+/** Every section that can be hidden starts shown. The opening always shows; Book and Site visit have no closing invitation. */
 function withSectionsShown(page: Doc): Doc {
   const fixed = ["hero", "seo"];
-  const sections = page._type === "bookPage" ? page : { cta: {}, ...page };
+  const sections = ["bookPage", "visitPage"].includes(page._type as string) ? page : { cta: {}, ...page };
   return Object.fromEntries(
     Object.entries(sections).map(([name, value]) => [
       name,
@@ -1134,6 +1158,6 @@ export const SEED_DOCUMENTS: Doc[] = [
   ...team,
   ...caseStudies,
   siteSettings,
-  ...[homePage, residentialPage, horecaPage, processPage, studioPage, onSitePage, bookPage].map(withSectionsShown),
+  ...[homePage, residentialPage, horecaPage, processPage, studioPage, onSitePage, bookPage, visitPage].map(withSectionsShown),
   privacyPage,
 ];

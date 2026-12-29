@@ -43,6 +43,16 @@ const GROUPS: { name: string; title: string; from: Record<string, string[]> }[] 
       ],
     },
   },
+  {
+    name: "visitForm",
+    title: "Site-visit form",
+    from: {
+      Form: [
+        "visitPhone", "address", "addressPlaceholder", "goal", "goalPlaceholder", "date", "submitVisit", "visitSending",
+        "thanksVisit", "visitPrivacyNote",
+      ],
+    },
+  },
   { name: "footer", title: "Footer", from: { Footer: ["explore", "projects", "emailPlaceholder", "tagRes", "tagHoreca", "copyright", "cookieSettings"] } },
   { name: "privacy", title: "Privacy page and cookies", from: { Privacy: ["contents", "updated"], Consent: ["title", "text", "privacy", "accept", "decline"] } },
 ];
@@ -55,7 +65,9 @@ const NOTES: Record<string, string> = {
   "Form.timeText": "When the form offers its own days and hours (no Calendly link on the booking page).",
   "Form.calendarText": "Above the Calendly calendar, when the booking page has a Calendly link.",
   "Form.confirmQuestion": "The last question, before the meeting is booked. {name} becomes the first name.",
-  "Form.thanks": "{name} becomes the first name the person wrote.",
+  "Form.thanks": "{name} becomes the first name the person wrote. Also after a site-visit request.",
+  "Form.visitPhone": "Required: the studio calls before the visit.",
+  "Form.thanksVisit": "After a site-visit request, under “Thank you, {name}.”",
   "Form.thanksAsked": "After asking for a day and an hour in the form.",
   "Form.thanksBooked": "After booking in Calendly.",
   "Form.error": "{email} becomes the studio’s address.",
