@@ -159,7 +159,7 @@ export type BookingOptions = {
 
 export type BookContent = Page & {
   hero: HeroSection<{ imageSide: Side | null } & BookingOptions>;
-  testimonials: QuotesSection;
+  testimonials: QuotesSection & { imageSide: Side | null; image: Img | null };
   faq: FaqSection;
 };
 

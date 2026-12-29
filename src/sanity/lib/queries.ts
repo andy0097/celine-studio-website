@@ -183,7 +183,7 @@ export const ON_SITE_QUERY = page("onSitePage", `
 
 export const BOOK_QUERY = page("bookPage", `
   "hero": hero{ ${SECTION}, imageSide, ${photo()}, "places": places[]{ _key, name, address, map }, onlineCalendar, inPersonCalendar, hours },
-  "testimonials": testimonials{ ${SECTION}, limit, ${linked(TESTIMONIAL)} },
+  "testimonials": testimonials{ ${SECTION}, imageSide, ${photo()}, ${linked(TESTIMONIAL)} },
   ${FAQ_SECTION}
 `);
 

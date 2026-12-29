@@ -298,7 +298,15 @@ export const bookPage = page("bookPage", "Book a consultation", [
       ],
     },
   ),
-  section("testimonials", "Testimonials", [linked("items", "Linked testimonials", "testimonial")], { backgrounds: "all", settings: [limit(12)] }),
+  section(
+    "testimonials",
+    "Testimonial",
+    [
+      linked("items", "Linked testimonials", "testimonial", { description: "One is shown: the first that has its own photo, or else the first." }),
+      image("image", "Photo beside the quote", { description: "Used when the testimonial has no photo of its own." }),
+    ],
+    { backgrounds: "all", settings: [imageSide()] },
+  ),
   faq(),
 ]);
 

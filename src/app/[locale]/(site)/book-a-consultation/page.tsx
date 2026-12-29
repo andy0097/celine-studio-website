@@ -4,13 +4,15 @@ import PageShell from "@/components/layout/PageShell";
 import Section from "@/components/layout/Section";
 import JsonLd from "@/components/elements/JsonLd";
 import BookingSplit from "@/components/sections/BookingSplit";
-import TestimonialSlider from "@/components/sections/TestimonialSlider";
+import QuoteCentred from "@/components/sections/QuoteCentred";
+import QuotePhoto from "@/components/sections/QuotePhoto";
 import FaqSplit from "@/components/sections/FaqSplit";
 import { quoteProps } from "@/components/sections/quote";
 import { getContent, getFetchMode } from "@/sanity/lib/fetch";
 import { schemaMarkup } from "@/sanity/lib/schemaMarkup";
 import { BOOK_QUERY } from "@/sanity/lib/queries";
 import type { BookContent } from "@/sanity/lib/content-types";
+import { toImage } from "@/sanity/lib/image";
 import { getSettings, pageSeo, shown } from "@/sanity/lib/site";
 
 export const generateMetadata = pageSeo("/book-a-consultation", BOOK_QUERY);
@@ -26,7 +28,10 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
   ]);
   const hero = page?.hero;
   const contact = settings?.contact;
-  const quotes = shown(page?.testimonials).map(quoteProps);
+  // One testimonial, beside its client's photo as on HORECA: the first linked one that has a photo
+  const linkedQuotes = shown(page?.testimonials);
+  const quote = linkedQuotes.find((q) => toImage(q.image)) ?? linkedQuotes[0];
+  const quoteImage = toImage(quote?.image) ?? toImage(page?.testimonials?.image);
   const questions = page?.faq?.visible === false ? [] : shown(page?.faq);
   return (
     <PageShell>
@@ -45,10 +50,10 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
         />
       </Section>
 
-      {/* 02 Testimonials, stone unless another background is chosen */}
-      {quotes.length > 0 && (
+      {/* 02 Testimonial, beside the client's photo when there is one */}
+      {quote && (
         <Section data={page?.testimonials}>
-          <TestimonialSlider quotes={quotes} plain={!!page?.testimonials?.background} />
+          {quoteImage ? <QuotePhoto {...quoteProps(quote)} image={quoteImage} side={page?.testimonials?.imageSide ?? undefined} fig="FIG. 02" /> : <QuoteCentred {...quoteProps(quote)} />}
         </Section>
       )}
 

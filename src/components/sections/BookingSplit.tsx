@@ -69,9 +69,11 @@ export default function BookingSplit({
         className={`flex flex-col gap-space-xl py-[72px] lg:pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] ${left ? "pl-[var(--page-margin)] lg:pl-[72px]" : "pr-[var(--page-margin)] lg:pr-[72px]"}`}
         style={left ? { paddingRight: INSET } : { paddingLeft: INSET }}
       >
-        <p data-page-intro data-intro-item className="type-link-list max-w-[420px]">
-          {text}
-        </p>
+        {text && (
+          <p data-page-intro data-intro-item className="type-link-list max-w-[420px]">
+            {text}
+          </p>
+        )}
         <ConsultationForm email={email ?? ""} options={options} />
       </div>
     </section>
