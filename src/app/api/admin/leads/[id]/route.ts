@@ -6,7 +6,7 @@ export async function PATCH(request: Request, { params }: RouteContext<"/api/adm
   if (!(await getAdmin(request))) return unauthorized();
   if (!storeConfigured) return Response.json({ error: "The leads store is not connected (SANITY_API_WRITE_TOKEN)." }, { status: 503 });
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return Response.json({ error: "No such lead." }, { status: 404 });
+  if (!/^lead\.[0-9a-f-]{36}$/i.test(id)) return Response.json({ error: "No such lead." }, { status: 404 });
   const body = (await request.json().catch(() => null)) as { status?: unknown; notes?: unknown } | null;
   const patch: { status?: LeadStatus; notes?: string | null } = {};
   if (body?.status !== undefined) {

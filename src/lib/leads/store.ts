@@ -3,10 +3,12 @@ import { apiVersion, projectId } from "@/sanity/env";
 import type { Lead, ProjectType } from "./lead";
 
 /**
- * Leads are documents of type "lead" in a private Sanity dataset of their own
- * (default "leads"), not in the public "production" dataset the site reads:
- * they hold names, emails and phone numbers. Only the site's server reads and
- * writes them, with SANITY_API_WRITE_TOKEN (an Editor token).
+ * Leads are documents of type "lead" in a Sanity dataset of their own (default
+ * "leads"), not in "production", the dataset the site reads. They hold names,
+ * emails and phone numbers, and this project's plan has no private datasets,
+ * so every lead's id has a dot in it ("lead.<uuid>"): Sanity serves such
+ * documents only to signed-in requests, even from a public dataset. Only the
+ * site's server reads and writes them, with SANITY_API_WRITE_TOKEN (Editor).
  */
 const dataset = process.env.SANITY_LEADS_DATASET?.trim() || "leads";
 const token = process.env.SANITY_API_WRITE_TOKEN?.trim();
@@ -24,7 +26,7 @@ function requireStore() {
 export async function saveLead(lead: Lead): Promise<string> {
   requireStore();
   const doc = await client.create({
-    _id: crypto.randomUUID(),
+    _id: `lead.${crypto.randomUUID()}`, // the dot keeps it from anonymous requests
     _type: "lead",
     ...lead,
     status: "new",

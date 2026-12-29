@@ -9,7 +9,7 @@ import { getSettings } from "@/sanity/lib/site";
 export type LeadState = { status: "idle" | "sent" | "invalid" | "error" };
 
 /**
- * The booking form's action: save the lead in Sanity (private "leads" dataset) and email the studio.
+ * The booking form's action: save the lead in Sanity ("leads" dataset) and email the studio.
  * Counts as sent when either step worked, so a lead is never lost to one
  * failing service; fails only when both did.
  */

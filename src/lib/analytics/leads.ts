@@ -2,7 +2,7 @@ import { PROJECT_TYPES, type ProjectType } from "@/lib/leads/lead";
 import { listLeads } from "@/lib/leads/store";
 
 /**
- * Owned metrics from the leads (private Sanity dataset) (plan 3.6): enquiries per
+ * Owned metrics from the leads in Sanity (plan 3.6): enquiries per
  * month and per project type. Reads through listLeads() (src/lib/leads/store.ts);
  * a small studio has far fewer than LIMIT enquiries in two years.
  */

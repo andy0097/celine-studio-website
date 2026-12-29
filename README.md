@@ -1,6 +1,6 @@
 # Celine Studio website
 
-Website and admin for Celine Studio, an interior design studio in Oradea. Romanian and English, built with Next.js, with content in Sanity (the admin is at `/admin`) and booking requests in a private Sanity dataset.
+Website and admin for Celine Studio, an interior design studio in Oradea. Romanian and English, built with Next.js, with content in Sanity (the admin is at `/admin`) and booking requests in a separate Sanity dataset, hidden from the public.
 
 ## Run it
 
