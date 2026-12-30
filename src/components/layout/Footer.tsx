@@ -53,6 +53,9 @@ export default function Footer({ content }: { content: FooterContent }) {
   const c = useTranslations("Common");
   const bookButton = !NO_BOOK_BUTTON.includes(usePathname());
   const CONTACT = content.contact;
+  // Instagram stands under the address; the other links stay in the bottom bar.
+  const isInstagram = (link: FooterContent["legal"][number]) => "external" in link && link.external.includes("instagram.com");
+  const instagram = content.legal.find(isInstagram);
 
   useGSAP(
     () => {
@@ -96,6 +99,11 @@ export default function Footer({ content }: { content: FooterContent }) {
                 </a>
               )}
               {CONTACT.address && <span className="type-link-list font-normal text-ink-muted">{CONTACT.address}</span>}
+              {instagram && "external" in instagram && (
+                <a href={instagram.external} target="_blank" rel="noreferrer" className="type-link-list">
+                  {instagram.label}
+                </a>
+              )}
             </address>
             {bookButton && <ButtonLink href={ROUTES.book}>{c("bookConsultation")}</ButtonLink>}
           </div>
@@ -178,11 +186,11 @@ export default function Footer({ content }: { content: FooterContent }) {
       {/* 3. Bottom bar */}
       <div className="relative">
         <span aria-hidden className="guide-h absolute inset-x-0 top-0" />
-        <div className="container-page type-label flex flex-col gap-space-md pt-[22px] pb-space-2xl lg:flex-row lg:items-center lg:justify-between">
+        <div className="container-page type-label flex flex-col gap-space-md pt-[22px] pb-space-2xl lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
           <p>{f("copyright", { year: content.year })}</p>
-          <p>{content.tagline}</p>
+          {content.tagline && <p>{content.tagline}</p>}
           <ul className="flex gap-space-xl">
-            {content.legal.map((link) => (
+            {content.legal.filter((link) => !isInstagram(link)).map((link) => (
               <li key={link.label}>
                 {"external" in link ? (
                   <a href={link.external} target="_blank" rel="noreferrer">
@@ -202,6 +210,9 @@ export default function Footer({ content }: { content: FooterContent }) {
               </li>
             )}
           </ul>
+          <a href="https://www.ghdesign.studio" target="_blank" rel="noopener">
+            {f("credit")}
+          </a>
         </div>
       </div>
     </footer>
