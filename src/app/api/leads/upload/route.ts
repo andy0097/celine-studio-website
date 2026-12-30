@@ -1,5 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { blobConfigured, countLeadFiles } from "@/lib/leads/blob";
+import { blobConfigured, blobToken, countLeadFiles } from "@/lib/leads/blob";
 import { FILE_TYPES, leadFolder, MAX_FILE_BYTES, MAX_FILES } from "@/lib/leads/files";
 import { isLeadId, isOpenLead, storeConfigured } from "@/lib/leads/store";
 
@@ -15,6 +15,7 @@ export async function POST(request: Request) {
     const result = await handleUpload({
       body,
       request,
+      token: blobToken,
       onBeforeGenerateToken: async (pathname, leadId) => {
         if (!isLeadId(leadId) || !pathname.startsWith(leadFolder(leadId)) || pathname.includes("..")) throw new Error("Not allowed");
         if (!(await isOpenLead(leadId))) throw new Error("Not allowed");
