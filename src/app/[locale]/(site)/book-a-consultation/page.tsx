@@ -41,7 +41,6 @@ export default async function BookPage({ params }: PageProps<"/[locale]/book-a-c
       <Section data={hero}>
         <BookingSplit
           title={hero?.headline}
-          text={hero?.subheadline}
           image={hero?.image}
           side={hero?.imageSide ?? undefined}
           phone={contact?.phone}

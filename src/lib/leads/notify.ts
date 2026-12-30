@@ -29,7 +29,7 @@ function meetingLabel(lead: Lead) {
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Sends the email to `to`. Throws when Resend is not configured or refuses. */
+/** Sends the email to `to`, one address or several separated by commas. Throws when Resend is not configured or refuses. */
 export async function notifyStudio(lead: Lead, to: string) {
   if (!apiKey) throw new Error("Resend is not configured (RESEND_API_KEY)");
   const visit = lead.kind === "siteVisit";
@@ -56,7 +56,7 @@ export async function notifyStudio(lead: Lead, to: string) {
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from,
-      to: [to],
+      to: to.split(",").map((address) => address.trim()).filter(Boolean),
       reply_to: lead.email,
       subject: visit
         ? `Site visit request: ${lead.name}`

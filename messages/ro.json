@@ -145,7 +145,8 @@
     "copyright": "© {year} Celine Studio Art",
     "tagRes": "REZ",
     "tagHoreca": "HORECA",
-    "cookieSettings": "Setări cookie-uri"
+    "cookieSettings": "Setări cookie-uri",
+    "credit": "Design și dezvoltare: 🌱 greenhouse"
   },
   "Privacy": {
     "updated": "Ultima actualizare — {date}",
