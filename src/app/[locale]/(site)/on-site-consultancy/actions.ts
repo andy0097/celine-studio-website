@@ -2,6 +2,7 @@
 
 import { getLocale } from "next-intl/server";
 import { parseAnswers, parseContact, type Lead } from "@/lib/leads/lead";
+import { parseFiles } from "@/lib/leads/files";
 import { emailConfigured, notifyStudio } from "@/lib/leads/notify";
 import { finishLead, isLeadId, markEmailed, purgeOldLeads, saveFinishedLead, startLead, storeConfigured } from "@/lib/leads/store";
 import { getSettings } from "@/sanity/lib/site";
@@ -67,10 +68,14 @@ export async function finishVisit(
     locale: await locale(),
   };
 
+  // Only files in this lead's own folder; without a saved lead there are none
+  const files = isLeadId(id) ? parseFiles(answers.files, id) : [];
+  lead.files = files;
+
   let saved: string | null = null;
   if (storeConfigured) {
     try {
-      if (isLeadId(id) && (await finishLead(id, { ...given, projectType: "onSite" }))) saved = id;
+      if (isLeadId(id) && (await finishLead(id, { ...given, projectType: "onSite", files }))) saved = id;
       else saved = await saveFinishedLead(lead);
       console.info(`[leads] site visit ${saved}`);
       // Storage limit: drop requests past the retention period while we're here.

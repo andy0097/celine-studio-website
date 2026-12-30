@@ -1,5 +1,7 @@
 import { createClient } from "next-sanity";
 import { apiVersion, projectId } from "@/sanity/env";
+import { deleteLeadFiles } from "./blob";
+import type { LeadFile } from "./files";
 import type { Answers, Lead, LeadKind, Meeting, ProjectType, Step } from "./lead";
 
 /**
@@ -55,26 +57,30 @@ export async function startLead(
   return doc._id;
 }
 
+/** Sanity wants a key on every entry of a list. */
+const withKeys = <T extends { files?: LeadFile[] }>(data: T) => (data.files ? { ...data, files: data.files.map((f, i) => ({ _key: `file${i}`, ...f })) } : data);
+
 /** Whether the lead exists and its person is still answering. */
-async function isOpen(id: string) {
+export async function isOpenLead(id: string) {
+  requireStore();
   return client.fetch<boolean>(`defined(*[_type == "lead" && _id == $id && finished == false][0]._id)`, { id }, noStore);
 }
 
 /** Stores the answers so far and the question the person reached. False when the lead is finished or gone. */
 export async function progressLead(id: string, answers: Answers, step: Step): Promise<boolean> {
   requireStore();
-  if (!(await isOpen(id))) return false;
+  if (!(await isOpenLead(id))) return false;
   await client.patch(id).set({ ...given(answers), step }).unset(takenBack(answers)).commit();
   return true;
 }
 
 /** Stores the last answers and marks the lead finished. False when it is finished already or gone. */
-export async function finishLead(id: string, answers: Answers): Promise<boolean> {
+export async function finishLead(id: string, answers: Answers & { files?: LeadFile[] }): Promise<boolean> {
   requireStore();
-  if (!(await isOpen(id))) return false;
+  if (!(await isOpenLead(id))) return false;
   await client
     .patch(id)
-    .set({ ...given(answers), step: "done", finished: true, finishedAt: new Date().toISOString() })
+    .set({ ...given(withKeys(answers)), step: "done", finished: true, finishedAt: new Date().toISOString() })
     .unset(takenBack(answers))
     .commit();
   return true;
@@ -87,7 +93,7 @@ export async function saveFinishedLead(lead: Lead): Promise<string> {
     _id: `lead.${crypto.randomUUID()}`,
     _type: "lead",
     kind: "consultation", // a site visit's own kind ("siteVisit") comes with the lead
-    ...given(lead as Answers),
+    ...given(withKeys(lead) as Answers),
     status: "new",
     finished: true,
     finishedAt: new Date().toISOString(),
@@ -105,7 +111,7 @@ export async function getLead(id: string): Promise<Lead | null> {
       name, email, "phone": coalesce(phone, null), "projectType": coalesce(projectType, null),
       "meeting": coalesce(meeting, null), "place": coalesce(place, null), "slot": coalesce(slot, null),
       "calendly": coalesce(calendly, false), "city": coalesce(city, null), "about": coalesce(about, null),
-      "kind": coalesce(kind, "consultation"), "address": coalesce(address, null), "preferredDate": coalesce(preferredDate, null),
+      "kind": coalesce(kind, "consultation"), "address": coalesce(address, null), "preferredDate": coalesce(preferredDate, null), "files": coalesce(files[]{ path, name, size }, []),
       locale, "sourcePage": coalesce(sourcePage, null)
     }`,
     { id },
@@ -128,16 +134,21 @@ export async function purgeOldLeads(): Promise<number> {
   const cutoff = new Date();
   cutoff.setUTCMonth(cutoff.getUTCMonth() - RETENTION_MONTHS);
   const unfinishedCutoff = new Date(Date.now() - UNFINISHED_DAYS * 24 * 60 * 60 * 1000);
-  const res = await client.delete({
-    query: `*[_type == "lead" && status != "won" && (_updatedAt < $cutoff || (finished == false && _updatedAt < $unfinishedCutoff))]`,
-    params: { cutoff: cutoff.toISOString(), unfinishedCutoff: unfinishedCutoff.toISOString() },
-  });
-  return res.results.length;
+  const ids = await client.fetch<string[]>(
+    `*[_type == "lead" && status != "won" && (_updatedAt < $cutoff || (finished == false && _updatedAt < $unfinishedCutoff))]._id`,
+    { cutoff: cutoff.toISOString(), unfinishedCutoff: unfinishedCutoff.toISOString() },
+    noStore,
+  );
+  // Files first: if that fails the lead stays, and the next purge tries again
+  let deleted = 0;
+  for (const id of ids) if (await deleteLead(id)) deleted++;
+  return deleted;
 }
 
 /** Deletes one lead for good (a GDPR erasure request); false when there is no such lead. */
 export async function deleteLead(id: string): Promise<boolean> {
   requireStore();
+  await deleteLeadFiles(id);
   const res = await client.delete(id);
   return res.results.length > 0;
 }
@@ -176,6 +187,7 @@ export type LeadRow = {
   /** Site visits: where the site is, and the day they would like ("2027-01-15"). */
   address: string | null;
   preferred_date: string | null;
+  files: LeadFile[];
   about: string | null;
   locale: "ro" | "en";
   source_page: string | null;
@@ -203,6 +215,7 @@ const ROW = `{
   "city": coalesce(city, null),
   "address": coalesce(address, null),
   "preferred_date": coalesce(preferredDate, null),
+  "files": coalesce(files[]{ path, name, size }, []),
   "about": coalesce(about, null),
   locale,
   "source_page": coalesce(sourcePage, null),

@@ -26,3 +26,20 @@ export function useAdminApi() {
     [client],
   );
 }
+
+/** Downloads a file behind an admin API route, which needs the same token a plain link could not send. */
+export function useAdminFile() {
+  const client = useClient({ apiVersion });
+  return useCallback(
+    async (path: string, name: string) => {
+      const token = client.config().token;
+      const res = await fetch(`${siteUrl}/api/admin/${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `Request failed (${res.status})`);
+      const url = URL.createObjectURL(await res.blob());
+      const link = Object.assign(document.createElement("a"), { href: url, download: name });
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+    [client],
+  );
+}

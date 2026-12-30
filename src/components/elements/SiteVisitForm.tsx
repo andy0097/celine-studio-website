@@ -2,24 +2,27 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
+import { upload } from "@vercel/blob/client";
 import { useTranslations } from "next-intl";
 import Button from "@/components/elements/Button";
 import Field, { fieldInput as input } from "@/components/elements/Field";
+import FilePicker from "@/components/elements/FilePicker";
 import { Progress, Question } from "@/components/elements/FormSteps";
 import { Link } from "@/i18n/navigation";
+import { fileType, leadFolder, type LeadFile } from "@/lib/leads/files";
 import type { Step } from "@/lib/leads/lead";
 import { saveAnswers } from "@/app/[locale]/(site)/book-a-consultation/actions";
 import { finishVisit, startVisit } from "@/app/[locale]/(site)/on-site-consultancy/actions";
 
-const STEPS = ["contact", "location", "date"] as const satisfies readonly Step[];
+const STEPS = ["contact", "location", "date", "files"] as const satisfies readonly Step[];
 type VisitStep = (typeof STEPS)[number] | "done";
 
 /** Today as "YYYY-MM-DD", the earliest day the date picker offers. */
 const today = () => new Date().toLocaleDateString("sv-SE");
 
 /**
- * Site-visit request in three steps: who is asking, where the site is, then
- * the day that suits them. As on the booking form, the lead is saved after the
+ * Site-visit request in four steps: who is asking, where the site is, the
+ * day that suits them, then plans or photos and anything else to know. As on the booking form, the lead is saved after the
  * first step and each answer after it, so the admin sees requests that were
  * started and never finished. `email` is the studio's address, offered when
  * sending fails.
@@ -36,6 +39,10 @@ export default function SiteVisitForm({ email: studioEmail }: { email: string })
   const [address, setAddress] = useState("");
   const [about, setAbout] = useState("");
   const [date, setDate] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState<number | null>(null);
+  /** Files already sent, so trying again doesn't upload them twice. */
+  const uploaded = useRef(new Map<File, LeadFile>());
   const [leadId, setLeadId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const trap = useRef<HTMLInputElement>(null);
@@ -53,6 +60,27 @@ export default function SiteVisitForm({ email: studioEmail }: { email: string })
     body.current?.querySelector<HTMLElement>("input, textarea")?.focus({ preventScroll: true });
     body.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [step]);
+
+  /** Sends the chosen files to the private store, one after another. */
+  const uploadFiles = async (id: string) => {
+    const sent: LeadFile[] = [];
+    for (const [i, file] of files.entries()) {
+      let done = uploaded.current.get(file);
+      if (!done) {
+        setUploading(i + 1);
+        const blob = await upload(leadFolder(id) + file.name.replace(/[^\w.-]+/g, "-"), file, {
+          access: "private",
+          contentType: fileType(file.name) ?? undefined,
+          handleUploadUrl: "/api/leads/upload",
+          clientPayload: id,
+        });
+        done = { path: blob.pathname, name: file.name, size: file.size };
+        uploaded.current.set(file, done);
+      }
+      sent.push(done);
+    }
+    return sent;
+  };
 
   const goTo = (next: VisitStep) => {
     answered.current = true;
@@ -81,8 +109,26 @@ export default function SiteVisitForm({ email: studioEmail }: { email: string })
       if (leadId) void saveAnswers(leadId, answers(), "date");
       return goTo("date");
     }
+    if (step === "date") {
+      if (leadId) void saveAnswers(leadId, answers(), "files");
+      return goTo("files");
+    }
+    setProblem(null);
     startTransition(async () => {
-      const res = await finishVisit(leadId, contact(), answers());
+      let sent: LeadFile[] = [];
+      if (files.length) {
+        // Never send the request as if the files went with it
+        try {
+          if (!leadId) throw new Error("No saved request to attach the files to");
+          sent = await uploadFiles(leadId);
+        } catch (error) {
+          console.error(error);
+          return setProblem(t("filesFailed", { email: studioEmail }));
+        } finally {
+          setUploading(null);
+        }
+      }
+      const res = await finishVisit(leadId, contact(), { ...answers(), files: sent });
       if (res.status === "sent") goTo("done");
       else setProblem(t("error", { email: studioEmail }));
     });
@@ -133,9 +179,6 @@ export default function SiteVisitForm({ email: studioEmail }: { email: string })
             <Field label={t("address")} id="visit-address">
               <input id="visit-address" name="address" required autoComplete="street-address" placeholder={t("addressPlaceholder")} value={address} onChange={(e) => setAddress(e.target.value)} className={input} />
             </Field>
-            <Field label={t("goal")} id="visit-about">
-              <textarea id="visit-about" name="about" rows={3} placeholder={t("goalPlaceholder")} value={about} onChange={(e) => setAbout(e.target.value)} className={`${input} resize-none`} />
-            </Field>
           </Question>
         )}
 
@@ -156,6 +199,15 @@ export default function SiteVisitForm({ email: studioEmail }: { email: string })
             </Field>
           </Question>
         )}
+
+        {step === "files" && (
+          <Question title={t("filesQuestion", { name: firstName })} text={t("filesText")}>
+            <FilePicker files={files} onChange={setFiles} disabled={pending} />
+            <Field label={t("goal")} id="visit-about">
+              <textarea id="visit-about" name="about" rows={3} placeholder={t("goalPlaceholder")} value={about} onChange={(e) => setAbout(e.target.value)} className={`${input} resize-none`} />
+            </Field>
+          </Question>
+        )}
       </div>
 
       {problem && (
@@ -165,7 +217,7 @@ export default function SiteVisitForm({ email: studioEmail }: { email: string })
       )}
 
       <Button type="submit" arrow disabled={pending} aria-busy={pending} className="flex w-full items-center justify-between disabled:opacity-60">
-        {step === "date" ? (pending ? t("visitSending") : t("submitVisit")) : t("next")}
+        {step !== "files" ? t("next") : uploading ? t("filesUploading", { current: uploading, total: files.length }) : pending ? t("visitSending") : t("submitVisit")}
       </Button>
 
       {/* GDPR: what happens to the details, beside the button that first saves them. No consent box: the legal basis is answering the request. */}

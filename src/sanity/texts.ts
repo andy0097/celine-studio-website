@@ -50,6 +50,7 @@ const GROUPS: { name: string; title: string; from: Record<string, string[]> }[] 
       Form: [
         "startQuestion", "visitPhone", "phoneMissing", "locationQuestion", "address", "addressPlaceholder", "addressMissing", "goal",
         "goalPlaceholder", "dateQuestion", "dateText", "date", "submitVisit", "visitSending", "thanksVisit",
+        "filesQuestion", "filesText", "filesAdd", "filesHint", "filesRemove", "filesTooMany", "filesTooBig", "filesWrongType", "filesUploading", "filesFailed",
       ],
     },
   },
@@ -68,6 +69,10 @@ const NOTES: Record<string, string> = {
   "Form.thanks": "{name} becomes the first name the person wrote. Also after a site-visit request.",
   "Form.visitPhone": "Required: the studio calls before the visit.",
   "Form.thanksVisit": "After a site-visit request, under “Thank you, {name}.”",
+  "Form.filesQuestion": "The last step. {name} becomes the first name.",
+  "Form.filesHint": "Keep the numbers as they are: the form enforces them.",
+  "Form.filesTooBig": "{file} becomes the file’s name.",
+  "Form.filesFailed": "{email} becomes the studio’s address.",
   "Form.locationQuestion": "The second question. {name} becomes the first name.",
   "Form.thanksAsked": "After asking for a day and an hour in the form.",
   "Form.thanksBooked": "After booking in Calendly.",

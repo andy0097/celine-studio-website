@@ -7,7 +7,7 @@ import { useToast } from "@sanity/ui/toast";
 import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
 import type { LeadKind } from "@/lib/leads/lead";
 import type { LeadRow, LeadStatus } from "@/lib/leads/store";
-import { useAdminApi } from "./useAdminApi";
+import { useAdminApi, useAdminFile } from "./useAdminApi";
 
 const STATUSES: { value: LeadStatus; title: string; tone: ComponentProps<typeof Badge>["tone"] }[] = [
   { value: "new", title: "New", tone: "primary" },
@@ -37,6 +37,7 @@ const STEP: Record<LeadRow["step"], string> = {
   confirm: "Last note, before booking",
   location: "Where the site is",
   date: "Preferred date",
+  files: "Files and details",
   done: "Finished",
 };
 
@@ -270,6 +271,8 @@ function LeadDetail({
 }) {
   const [notes, setNotes] = useState(lead.notes ?? "");
   const [saving, setSaving] = useState(false);
+  const download = useAdminFile();
+  const toast = useToast();
   const run = async (patch: Parameters<typeof onSave>[0]) => {
     setSaving(true);
     await onSave(patch);
@@ -319,6 +322,25 @@ function LeadDetail({
               </Flex>
             ))}
         </Stack>
+        {lead.files.length > 0 && (
+          <Stack gap={2}>
+            <Text size={1} weight="semibold">
+              Files
+            </Text>
+            {lead.files.map((f) => (
+              <Button
+                key={f.path}
+                mode="ghost"
+                text={f.name}
+                onClick={() =>
+                  download(`leads/${lead.id}/file?path=${encodeURIComponent(f.path)}`, f.name).catch((e: Error) =>
+                    toast.push({ status: "error", title: "Not downloaded", description: e.message }),
+                  )
+                }
+              />
+            ))}
+          </Stack>
+        )}
         {lead.about && (
           <Card padding={3} radius={2} tone="transparent" border>
             <Text size={1} style={{ whiteSpace: "pre-wrap" }}>

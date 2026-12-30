@@ -3,8 +3,10 @@
  * Consultations come from the step-by-step booking form: saved as soon as the
  * person gives a name and an email ("started"), then each answer; "finished"
  * once a meeting is booked. Site visits go the same way through their own three
- * steps: who, where the site is, which day.
+ * steps: who, where the site is, which day, and any files and details.
  */
+
+import type { LeadFile } from "./files";
 
 /**
  * Which form it came from. Leads saved before this field existed count as
@@ -22,8 +24,8 @@ export const FORM_PROJECT_TYPES = ["residential", "horeca"] as const satisfies r
 export const MEETINGS = ["online", "inPerson"] as const;
 export type Meeting = (typeof MEETINGS)[number];
 
-/** The questions of both forms ("location" and "date" are the site visit's). A lead remembers the one its person reached. */
-export const STEPS = ["name", "contact", "project", "meeting", "place", "time", "confirm", "location", "date", "done"] as const;
+/** The questions of both forms ("location", "date" and "files" are the site visit's). A lead remembers the one its person reached. */
+export const STEPS = ["name", "contact", "project", "meeting", "place", "time", "confirm", "location", "date", "files", "done"] as const;
 export type Step = (typeof STEPS)[number];
 
 export type Lead = {
@@ -47,6 +49,8 @@ export type Lead = {
   address?: string | null;
   /** Site visits: the day they would like, "2027-01-15". */
   preferredDate?: string | null;
+  /** Site visits: plans and photos sent with the request. */
+  files?: LeadFile[];
   locale: "ro" | "en";
   sourcePage: string | null;
 };

@@ -41,6 +41,7 @@ export async function notifyStudio(lead: Lead, to: string) {
     ["Project", lead.projectType && !visit ? TYPE_LABEL[lead.projectType] : null],
     ["Site address", lead.address ?? null],
     ["Ideal date", lead.preferredDate ? dayLabel(lead.preferredDate) : null],
+    ["Files", lead.files?.length ? `${lead.files.map((f) => f.name).join(", ")} (open them in the admin, under Leads)` : null],
     ["Meeting", meetingLabel(lead)],
     ["When", lead.slot ? `${slotLabel(lead.slot)} (asked for, to confirm)` : lead.calendly ? "Booked in Calendly" : null],
     ["City", lead.city],
