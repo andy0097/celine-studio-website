@@ -137,11 +137,14 @@
     "filesUploading": "Se încarcă {current} / {total}…",
     "filesFailed": "Fișierele nu au putut fi încărcate. Încearcă din nou sau șterge-le și trimite-ni-le la {email}."
   },
+  "NotFound": {
+    "title": "Pagina nu există",
+    "text": "Pagina pe care o cauți a fost mutată sau nu mai există.",
+    "home": "Înapoi la prima pagină"
+  },
   "Footer": {
     "explore": "Explorează",
     "projects": "Proiecte",
-    "emailPlaceholder": "Adresa ta de e-mail",
-    "subscribe": "Abonează-te",
     "copyright": "© {year} Celine Studio Art",
     "tagRes": "REZ",
     "tagHoreca": "HORECA",

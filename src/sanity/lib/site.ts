@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
-import { pageMetadata, type PageHref } from "@/i18n/metadata";
+import { pageMetadata, SITE_URL, type PageHref } from "@/i18n/metadata";
 import { caseLink, ROUTES, type Href } from "@/i18n/links";
 import type { Locale, StaticPathname } from "@/i18n/routing";
 import type { FooterContent } from "@/components/layout/Footer";
@@ -70,8 +70,6 @@ export async function footerContent(settings: Settings | null): Promise<FooterCo
       tag: p.category === "horeca" ? "horeca" : "res",
       href: cardHref(p),
     })),
-    newsletterTitle: f?.newsletterTitle ?? "",
-    newsletterText: f?.newsletterText ?? "",
     tagline: f?.tagline ?? "",
     year: await currentYear(),
     legal: (f?.legalLinks ?? []).flatMap((l): FooterContent["legal"] => {
@@ -113,8 +111,9 @@ export function seoMetadata(
   const title = seo?.title || (fallback.title ? `${fallback.title} — ${name}` : defaults?.title) || name;
   const description = seo?.description || fallback.description || defaults?.description || "";
   const meta = pageMetadata(href, locale, { title, description });
-  const image = seo?.image || defaults?.image;
-  if (image) meta.openGraph = { ...meta.openGraph, images: [{ url: image, width: 1200, height: 630 }] };
+  // public/og.jpg stands in until a sharing image is set in Sanity
+  const image = seo?.image || defaults?.image || `${SITE_URL}/og.jpg`;
+  meta.openGraph = { ...meta.openGraph, images: [{ url: image, width: 1200, height: 630 }] };
   if (seo?.noIndex) meta.robots = { index: false, follow: true };
   return meta;
 }

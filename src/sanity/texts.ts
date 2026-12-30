@@ -54,7 +54,7 @@ const GROUPS: { name: string; title: string; from: Record<string, string[]> }[] 
       ],
     },
   },
-  { name: "footer", title: "Footer", from: { Footer: ["explore", "projects", "emailPlaceholder", "tagRes", "tagHoreca", "copyright", "cookieSettings"] } },
+  { name: "footer", title: "Footer", from: { Footer: ["explore", "projects", "tagRes", "tagHoreca", "copyright", "cookieSettings"] } },
   { name: "privacy", title: "Privacy page and cookies", from: { Privacy: ["contents", "updated"], Consent: ["title", "text", "privacy", "accept", "decline"] } },
 ];
 

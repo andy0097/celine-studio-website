@@ -103,8 +103,9 @@ export const siteSettings = defineType({
           validation: (rule) => rule.max(4).unique(),
         }),
         localized("tagline", "Tagline", { description: "Bottom bar, e.g. “Residential & HORECA interiors — Oradea, Romania”." }),
-        localized("newsletterTitle", "Newsletter title"),
-        localized("newsletterText", "Newsletter note"),
+        // Not shown: the newsletter form was removed. Kept hidden for the values already saved.
+        localized("newsletterTitle", "Newsletter title", { hidden: true }),
+        localized("newsletterText", "Newsletter note", { hidden: true }),
         defineField({
           name: "legalLinks",
           title: "Legal and social links",

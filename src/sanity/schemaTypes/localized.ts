@@ -136,6 +136,7 @@ type LocalizedFieldOptions = {
   description?: string;
   group?: string | string[];
   fieldset?: string;
+  hidden?: boolean;
   initialValue?: Partial<Record<SchemaLocale, string>>;
 };
 

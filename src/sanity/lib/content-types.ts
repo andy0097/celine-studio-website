@@ -81,8 +81,6 @@ export type Settings = {
   footer: {
     projects: CaseStudyCard[] | null;
     tagline: string | null;
-    newsletterTitle: string | null;
-    newsletterText: string | null;
     legalLinks: { label: string; kind: "page" | "caseStudy" | "external"; page: string | null; url: string | null; slug: string | null }[] | null;
   } | null;
   seo: Seo;

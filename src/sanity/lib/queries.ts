@@ -92,8 +92,6 @@ export const SETTINGS_QUERY = `*[_id == "siteSettings"][0]{
   "footer": footer{
     ${linked(PROJECT_CARD, "projects")},
     "tagline": ${t("tagline")},
-    "newsletterTitle": ${t("newsletterTitle")},
-    "newsletterText": ${t("newsletterText")},
     "legalLinks": legalLinks[]{
       "label": ${t("label")},
       kind,

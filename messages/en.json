@@ -137,11 +137,14 @@
     "filesUploading": "Uploading {current} / {total}…",
     "filesFailed": "The files could not be uploaded. Try again, or remove them and send them to us at {email}."
   },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for has moved or no longer exists.",
+    "home": "Back to the home page"
+  },
   "Footer": {
     "explore": "Explore",
     "projects": "Projects",
-    "emailPlaceholder": "Your email",
-    "subscribe": "Subscribe",
     "copyright": "© {year} Celine Studio Art",
     "tagRes": "RES",
     "tagHoreca": "HORECA",

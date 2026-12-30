@@ -689,8 +689,6 @@ const siteSettings: Doc = {
       refItem("caseStudy-family-house-cluj"),
     ],
     tagline: L("Interioare rezidențiale și HORECA — Oradea, România", "Residential & HORECA interiors — Oradea, Romania"),
-    newsletterTitle: L("Abonează-te la newsletter", "Join our newsletter"),
-    newsletterText: L("Proiecte noi și note din studio, de câteva ori pe an.", "New projects and studio notes, a few times a year."),
     legalLinks: [
       item("link", { label: L("Politica de confidențialitate", "Privacy policy"), kind: "page", page: "/privacy" }),
       item("link", { label: L("Instagram", "Instagram"), kind: "external", url: "https://www.instagram.com/" }),
@@ -1062,16 +1060,16 @@ const privacyPage: Doc = {
         title: L("Ce date colectăm", "Data we collect"),
         anchor: { _type: "slug", current: "data-we-collect" },
         body: richText(
-          "Când programezi o consultanță sau o vizită pe șantier, ori te abonezi la newsletter colectăm numele, adresa de e-mail, numărul de telefon, orașul sau adresa șantierului și detaliile despre proiect pe care alegi să ni le dai. Colectăm și statistici de bază, anonime, despre cum este folosit site-ul.",
-          "When you book a consultation or a site visit, or join our newsletter we collect your name, email, phone number, city or site address and the details you choose to share about your project. We also collect basic, anonymous analytics about how the site is used.",
+          "Când programezi o consultanță sau o vizită pe șantier colectăm numele, adresa de e-mail, numărul de telefon, orașul sau adresa șantierului și detaliile despre proiect pe care alegi să ni le dai. Colectăm și statistici de bază, anonime, despre cum este folosit site-ul.",
+          "When you book a consultation or a site visit we collect your name, email, phone number, city or site address and the details you choose to share about your project. We also collect basic, anonymous analytics about how the site is used.",
         ),
       }),
       item("privacyChapter", {
         title: L("De ce le folosim", "Why we use it"),
         anchor: { _type: "slug", current: "why-we-use-it" },
         body: richText(
-          "Doar ca să răspundem cererii tale, să pregătim o ofertă, să ducem proiectul la bun sfârșit dacă ne alegi și — dacă te-ai abonat — să îți trimitem câteva note din studio pe an. Nu vindem niciodată datele tale.",
-          "Only to reply to your request, prepare a proposal, run the project if you hire us, and — if you subscribed — send a few studio notes a year. We never sell your data.",
+          "Doar ca să răspundem cererii tale, să pregătim o ofertă, să ducem proiectul la bun sfârșit dacă ne alegi. Nu vindem niciodată datele tale.",
+          "Only to reply to your request, prepare a proposal, run the project if you hire us,. We never sell your data.",
         ),
       }),
       item("privacyChapter", {

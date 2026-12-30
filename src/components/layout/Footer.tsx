@@ -9,7 +9,6 @@ import { NAV as EXPLORE_LINKS, NO_BOOK_BUTTON, ROUTES, type Href } from "@/i18n/
 import { Link, usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import LanguageSwitch from "@/components/layout/LanguageSwitch";
-import { ArrowRight } from "@/components/elements/icons";
 import { ButtonLink } from "@/components/elements/links";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -17,19 +16,18 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 const ANALYTICS_ENABLED = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID);
 
 /** Column heading: small muted label, as in the design. */
-function Heading({ children, id, htmlFor }: { children: string; id?: string; htmlFor?: string }) {
-  const Tag = htmlFor ? "label" : "h2";
+function Heading({ children, id }: { children: string; id?: string }) {
   return (
-    <Tag id={id} htmlFor={htmlFor} className="type-label block text-ink-muted">
+    <h2 id={id} className="type-label block text-ink-muted">
       {children}
-    </Tag>
+    </h2>
   );
 }
 
 /**
  * Footer (Paper "Section — Footer"). Three bands, split by full-width dashed
  * lines between the page guides:
- * 1. Contact + CTA · Explore · Projects · Newsletter
+ * 1. Contact + CTA · Explore · Projects
  * 2. The "Celine" wordmark, which rises out of its band as you reach it
  * 3. Copyright, tagline, legal links
  * Below 1024px the columns become a 2-up / stacked grid.
@@ -38,8 +36,6 @@ export type FooterContent = {
   contact: { email: string; phone: string | null; address: string | null };
   /** Featured projects; RES / HORECA tag. Those without a page point at their category. */
   projects: { key: string; title: string; tag: "res" | "horeca"; href: Href }[];
-  newsletterTitle: string;
-  newsletterText: string;
   tagline: string;
   /** Copyright year. */
   year: number;
@@ -84,7 +80,7 @@ export default function Footer({ content }: { content: FooterContent }) {
       {/* Page guides + section top border */}
       <PageGuides border />
 
-      {/* 1. Columns: side by side from xl; on small laptops the four would not fit */}
+      {/* 1. Columns: side by side from xl; on small laptops the columns would not fit */}
       <div className="container-page pt-[calc(var(--section-border-offset)+var(--spacing-space-4xl)+var(--spacing-space-xs))] pb-space-5xl">
         <div className="grid grid-cols-1 gap-x-space-xl gap-y-space-2xl sm:grid-cols-2 xl:flex xl:items-start min-[1440px]:gap-x-space-3xl">
           {/* Contact + CTA */}
@@ -140,32 +136,6 @@ export default function Footer({ content }: { content: FooterContent }) {
               ))}
             </ul>
           </div>
-
-          {/* Newsletter */}
-          <form
-            className="flex flex-col gap-space-lg sm:col-span-2 xl:w-[260px] xl:shrink-0 xl:pt-[6px]"
-            onSubmit={(e) => {
-              // TODO: connect to the newsletter provider.
-              e.preventDefault();
-            }}
-          >
-            <Heading htmlFor="footer-newsletter-email">{content.newsletterTitle}</Heading>
-            <div className="flex items-center gap-space-sm border-b border-ink pb-[10px]">
-              <input
-                id="footer-newsletter-email"
-                type="email"
-                name="email"
-                required
-                autoComplete="email"
-                placeholder={f("emailPlaceholder")}
-                className="type-link-list min-w-0 flex-1 bg-transparent font-normal outline-none placeholder:text-ink-subtle"
-              />
-              <button type="submit" aria-label={f("subscribe")} className="-m-space-xs p-space-xs">
-                <ArrowRight />
-              </button>
-            </div>
-            <p className="type-label text-ink-muted">{content.newsletterText}</p>
-          </form>
         </div>
       </div>
 
