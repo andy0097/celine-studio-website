@@ -1,14 +1,16 @@
+import { createTransport } from "nodemailer";
 import type { Lead } from "./lead";
 
 /**
- * Emails the studio about a new lead, through Resend's API. The sender
- * (LEADS_FROM_EMAIL) must be on a domain verified in Resend; until then
- * Resend's test sender only delivers to the Resend account's own address.
+ * Emails the studio about a new lead, from the studio's Gmail address through
+ * Google's mail server. GMAIL_APP_PASSWORD is an app password of that account
+ * (needs 2-Step Verification), not the password used to sign in.
  */
-const apiKey = process.env.RESEND_API_KEY;
-const from = process.env.LEADS_FROM_EMAIL || "Celine Studio <onboarding@resend.dev>";
+const user = process.env.GMAIL_USER?.trim();
+// Google shows app passwords in groups of four; the spaces are not part of it.
+const pass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");
 
-export const emailConfigured = Boolean(apiKey);
+export const emailConfigured = Boolean(user && pass);
 
 const TYPE_LABEL: Record<NonNullable<Lead["projectType"]>, string> = { residential: "Residential", horeca: "HORECA", onSite: "On-site visit" };
 
@@ -29,9 +31,9 @@ function meetingLabel(lead: Lead) {
 
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Sends the email to `to`, one address or several separated by commas. Throws when Resend is not configured or refuses. */
+/** Sends the email to `to`, one address or several separated by commas. Throws when Gmail is not configured or refuses. */
 export async function notifyStudio(lead: Lead, to: string) {
-  if (!apiKey) throw new Error("Resend is not configured (RESEND_API_KEY)");
+  if (!user || !pass) throw new Error("Email is not configured (GMAIL_USER, GMAIL_APP_PASSWORD)");
   const visit = lead.kind === "siteVisit";
   const rows: [string, string | null][] = [
     ["Request", visit ? "Site visit" : "Consultation"],
@@ -50,22 +52,17 @@ export async function notifyStudio(lead: Lead, to: string) {
     ["Sent from", lead.sourcePage],
   ];
   const filled = rows.filter((r): r is [string, string] => Boolean(r[1]));
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    cache: "no-store",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: to.split(",").map((address) => address.trim()).filter(Boolean),
-      reply_to: lead.email,
-      subject: visit
-        ? `Site visit request: ${lead.name}`
-        : `New consultation: ${lead.name}${lead.meeting ? ` (${lead.meeting === "online" ? "online" : "in person"})` : ""}`,
-      text: filled.map(([k, v]) => `${k}: ${v}`).join("\n"),
-      html: `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${filled
-        .map(([k, v]) => `<tr><td style="color:#777;vertical-align:top">${k}</td><td style="white-space:pre-wrap">${escape(v)}</td></tr>`)
-        .join("")}</table>`,
-    }),
+  const transport = createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass }, connectionTimeout: 10_000, socketTimeout: 20_000 });
+  await transport.sendMail({
+    from: { name: "Celine Studio website", address: user },
+    to: to.split(",").map((address) => address.trim()).filter(Boolean),
+    replyTo: lead.email,
+    subject: visit
+      ? `Site visit request: ${lead.name}`
+      : `New consultation: ${lead.name}${lead.meeting ? ` (${lead.meeting === "online" ? "online" : "in person"})` : ""}`,
+    text: filled.map(([k, v]) => `${k}: ${v}`).join("\n"),
+    html: `<table cellpadding="6" style="font-family:sans-serif;font-size:14px">${filled
+      .map(([k, v]) => `<tr><td style="color:#777;vertical-align:top">${k}</td><td style="white-space:pre-wrap">${escape(v)}</td></tr>`)
+      .join("")}</table>`,
   });
-  if (!res.ok) throw new Error(`Resend failed: ${res.status} ${await res.text()}`);
 }

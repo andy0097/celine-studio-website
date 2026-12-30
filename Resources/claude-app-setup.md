@@ -4,19 +4,21 @@ Leads arrive by email from the website itself. Content changes are made by askin
 
 ## Part 1: lead emails (Andrei, once)
 
-1. Create an account at resend.com. The address you sign up with is the only one Resend delivers to until a domain is verified.
-2. Resend → Domains → add `celinestudio.ro`, then add the DNS records it shows where the domain is managed.
-3. Resend → API Keys → create a key with "Sending access".
-4. Vercel → the website project → Settings → Environment Variables (Production):
+The website sends from the studio's Gmail address.
+
+1. In that Google account, turn on 2-Step Verification (myaccount.google.com → Security).
+2. Open myaccount.google.com/apppasswords, create an app password named "Website" and copy the 16 characters. It is shown only once.
+3. Vercel → the website project → Settings → Environment Variables (Production):
 
    | Name | Value |
    |---|---|
-   | `RESEND_API_KEY` | the key from step 3 |
-   | `LEADS_FROM_EMAIL` | `Celine Studio <site@celinestudio.ro>` |
+   | `GMAIL_USER` | the Gmail address |
+   | `GMAIL_APP_PASSWORD` | the app password from step 2 |
    | `LEADS_NOTIFY_EMAIL` | the recipients, separated by commas |
 
-   Several recipients need the code change that comes with this guide. Before the domain is verified, leave `LEADS_FROM_EMAIL` empty and put only your Resend address in `LEADS_NOTIFY_EMAIL`.
-5. Redeploy, send a test request from the live site, and check the inbox and spam. Reply to the email: it should address the person who sent the request.
+4. Redeploy, send a test request from the live site, and check the inbox and spam. Reply to the email: it should address the person who sent the request.
+
+Changing the Google account's password removes its app passwords. If emails stop after that, create a new one and update Vercel. Requests are saved in the admin either way.
 
 ## Part 2: published changes appear at once (Andrei, once)
 

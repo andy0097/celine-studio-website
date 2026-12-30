@@ -100,7 +100,7 @@ export async function finishBooking(
   }
 
   if (!saved && !emailed) {
-    if (!storeConfigured && !emailConfigured) console.error("[leads] neither the leads store (SANITY_API_WRITE_TOKEN) nor Resend is configured");
+    if (!storeConfigured && !emailConfigured) console.error("[leads] neither the leads store (SANITY_API_WRITE_TOKEN) nor email is configured");
     return { status: "error" };
   }
   return { status: "sent" };
