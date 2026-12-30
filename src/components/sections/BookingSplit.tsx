@@ -9,7 +9,6 @@ const INSET = "max(var(--page-margin), calc((100vw - var(--content-max)) / 2))";
 /** Opens the booking page: the title and contact details over a photo on one half, the request form on the other. */
 export default function BookingSplit({
   title,
-  text,
   image,
   side = "left",
   phone,
@@ -17,7 +16,6 @@ export default function BookingSplit({
   options,
 }: {
   title?: string | null;
-  text?: string | null;
   image?: Img | null;
   /** Where the photo stands on wide screens. */
   side?: Side;
@@ -69,12 +67,9 @@ export default function BookingSplit({
         className={`flex flex-col gap-space-xl py-[72px] lg:pt-[calc(var(--header-h)+var(--spacing-space-4xl)+var(--spacing-space-xl))] ${left ? "pl-[var(--page-margin)] lg:pl-[72px]" : "pr-[var(--page-margin)] lg:pr-[72px]"}`}
         style={left ? { paddingRight: INSET } : { paddingLeft: INSET }}
       >
-        {text && (
-          <p data-page-intro data-intro-item className="type-link-list max-w-[420px]">
-            {text}
-          </p>
-        )}
+      
         <ConsultationForm email={email ?? ""} options={options} />
+
       </div>
     </section>
   );
